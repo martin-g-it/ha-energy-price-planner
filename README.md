@@ -41,7 +41,7 @@ Change the parameters later via *Configure → 💶 Price parameters*.
 |---|---|---|---|
 | Consumption | your supplier's *inkoopvergoeding* | 0.09161 | 21 % |
 | Feed-in until 31-12-2026 (net metering) | 0 | 0.09161 | 21 % |
-| Feed-in from 1-1-2027 | your supplier's feed-in fee (often negative) | 0 | per contract |
+| Feed-in from 1-1-2027 | your supplier's feed-in fee (often negative) | 0 | 21 % |
 
 Amounts in €/kWh excluding VAT.
 
