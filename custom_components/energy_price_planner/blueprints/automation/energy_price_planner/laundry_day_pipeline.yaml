@@ -305,7 +305,7 @@ actions:
                     title: "🧺 Laundry Day — Setup Required"
                     message: >
                       The Energy Price Planner integration is not installed or not
-                      configured. Install it and set up your Tibber
+                      configured. Install it and set up your Nord Pool
                       account before using this blueprint.
       - action: input_boolean.turn_off
         target:

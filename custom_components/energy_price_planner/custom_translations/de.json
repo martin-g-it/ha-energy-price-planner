@@ -26,7 +26,7 @@
     "missing_card": "Diese Karte braucht {card} aus {store}.",
     "today": "Heute",
     "tomorrow": "Morgen",
-    "connection_lost": "Keine Verbindung zu Tibber. Angezeigt werden die zuletzt bekannten Preise.",
+    "connection_lost": "Keine Verbindung zu Nord Pool. Angezeigt werden die zuletzt bekannten Preise.",
     "two_days": "2 Tage",
     "outlook": "Ausblick",
     "resolution_15min": "15 min",
@@ -35,15 +35,15 @@
       "title": "Energy Price Planner: Dashboard-Ansichten unvollständig",
       "intro": "Du hast gerade Dashboard-Ansichten mit der Aktion „Dashboard-YAML abrufen“ erzeugt. Einige Teile konnten nicht aufgenommen werden:",
       "cards": "**Fehlende Custom Cards** – Charts zeigen stattdessen einen Hinweis, Tab-Gruppen nur ihren ersten Tab:\n{cards}\n\nInstalliere sie aus {store}, lade den Browser neu, **erzeuge das YAML dann neu** und ersetze die eingefügten Ansichten.",
-      "entities": "**Deaktivierte Sensoren** – die Karten dazu wurden weggelassen:\n{entities}\n\n[Öffne die Tibber-Prices-Integration](https://my.home-assistant.io/redirect/integration/?domain=energy_price_planner), aktiviere die Sensoren und **erzeuge das YAML dann neu**.",
-      "removed": "**Entfernte Sensoren** – die Karten, die sie zeigen, wurden weggelassen:\n{entities}\n\n[Lade die Tibber-Prices-Integration neu](https://my.home-assistant.io/redirect/integration/?domain=energy_price_planner), um sie zurückzuholen, und **erzeuge das YAML danach neu**.",
-      "optional": "**Optionale Sensoren** – nichts wurde weggelassen, aber die Charts skalieren mit ihnen besser:\n{entities}\n\nAktiviere sie bei Bedarf in der [Tibber-Prices-Integration](https://my.home-assistant.io/redirect/integration/?domain=energy_price_planner); die Charts nutzen sie dann, ohne dass du das YAML neu erzeugen musst."
+      "entities": "**Deaktivierte Sensoren** – die Karten dazu wurden weggelassen:\n{entities}\n\n[Öffne die Nord Pool-Prices-Integration](https://my.home-assistant.io/redirect/integration/?domain=energy_price_planner), aktiviere die Sensoren und **erzeuge das YAML dann neu**.",
+      "removed": "**Entfernte Sensoren** – die Karten, die sie zeigen, wurden weggelassen:\n{entities}\n\n[Lade die Nord Pool-Prices-Integration neu](https://my.home-assistant.io/redirect/integration/?domain=energy_price_planner), um sie zurückzuholen, und **erzeuge das YAML danach neu**.",
+      "optional": "**Optionale Sensoren** – nichts wurde weggelassen, aber die Charts skalieren mit ihnen besser:\n{entities}\n\nAktiviere sie bei Bedarf in der [Nord Pool-Prices-Integration](https://my.home-assistant.io/redirect/integration/?domain=energy_price_planner); die Charts nutzen sie dann, ohne dass du das YAML neu erzeugen musst."
     }
   },
   "sensor": {
     "current_interval_price": {
       "description": "Der aktuelle Strompreis pro kWh",
-      "long_description": "Zeigt den aktuellen Preis pro kWh von deinem Tibber-Abonnement an",
+      "long_description": "Zeigt den aktuellen Preis pro kWh von deinem Nord Pool-Abonnement an",
       "usage_tips": "Nutze dies, um Preise zu verfolgen oder Automatisierungen zu erstellen, die bei günstigem Strom ausgeführt werden"
     },
     "current_interval_price_base": {
@@ -53,12 +53,12 @@
     },
     "next_interval_price": {
       "description": "Der Strompreis für das nächste 15-Minuten-Intervall pro kWh",
-      "long_description": "Zeigt den Preis für das nächste 15-Minuten-Intervall von deinem Tibber-Abonnement an",
+      "long_description": "Zeigt den Preis für das nächste 15-Minuten-Intervall von deinem Nord Pool-Abonnement an",
       "usage_tips": "Nutze dies, um dich auf kommende Preisänderungen vorzubereiten oder Geräte während günstigerer Intervalle zu planen"
     },
     "previous_interval_price": {
       "description": "Der Strompreis für das vorherige 15-Minuten-Intervall pro kWh",
-      "long_description": "Zeigt den Preis für das vorherige 15-Minuten-Intervall von deinem Tibber-Abonnement an",
+      "long_description": "Zeigt den Preis für das vorherige 15-Minuten-Intervall von deinem Nord Pool-Abonnement an",
       "usage_tips": "Nutze dies, um vergangene Preisänderungen zu überprüfen oder den Preisverlauf zu verfolgen"
     },
     "current_hour_average_price": {
@@ -73,12 +73,12 @@
     },
     "lowest_price_today": {
       "description": "Der niedrigste Strompreis für heute pro kWh",
-      "long_description": "Zeigt den niedrigsten Preis pro kWh für den aktuellen Tag von deinem Tibber-Abonnement an",
+      "long_description": "Zeigt den niedrigsten Preis pro kWh für den aktuellen Tag von deinem Nord Pool-Abonnement an",
       "usage_tips": "Nutze dies, um aktuelle Preise mit der günstigsten Zeit des Tages zu vergleichen"
     },
     "highest_price_today": {
       "description": "Der höchste Strompreis für heute pro kWh",
-      "long_description": "Zeigt den höchsten Preis pro kWh für den aktuellen Tag von deinem Tibber-Abonnement an",
+      "long_description": "Zeigt den höchsten Preis pro kWh für den aktuellen Tag von deinem Nord Pool-Abonnement an",
       "usage_tips": "Nutze dies, um den Betrieb von Geräten während Spitzenpreiszeiten zu vermeiden"
     },
     "average_price_today": {
@@ -88,17 +88,17 @@
     },
     "lowest_price_tomorrow": {
       "description": "Der niedrigste Strompreis für morgen pro kWh",
-      "long_description": "Zeigt den niedrigsten Preis pro kWh für den morgigen Tag von deinem Tibber-Abonnement an. Dieser Sensor wird nicht verfügbar, bis die Preise für morgen von Tibber veröffentlicht werden (typischerweise zwischen 13:00 und 14:00 Uhr MEZ).",
+      "long_description": "Zeigt den niedrigsten Preis pro kWh für den morgigen Tag von deinem Nord Pool-Abonnement an. Dieser Sensor wird nicht verfügbar, bis die Preise für morgen von Nord Pool veröffentlicht werden (typischerweise zwischen 13:00 und 14:00 Uhr MEZ).",
       "usage_tips": "Nutze dies zur Planung energieintensiver Aktivitäten wie das Laden von Elektrofahrzeugen oder das Aufheizen von Warmwasserspeichern für morgen. Wenn der morgige Mindestpreis deutlich niedriger ist als der heutige, kannst du den Verbrauch verschieben."
     },
     "highest_price_tomorrow": {
       "description": "Der höchste Strompreis für morgen pro kWh",
-      "long_description": "Zeigt den höchsten Preis pro kWh für den morgigen Tag von deinem Tibber-Abonnement an. Dieser Sensor wird nicht verfügbar, bis die Preise für morgen von Tibber veröffentlicht werden (typischerweise zwischen 13:00 und 14:00 Uhr MEZ).",
+      "long_description": "Zeigt den höchsten Preis pro kWh für den morgigen Tag von deinem Nord Pool-Abonnement an. Dieser Sensor wird nicht verfügbar, bis die Preise für morgen von Nord Pool veröffentlicht werden (typischerweise zwischen 13:00 und 14:00 Uhr MEZ).",
       "usage_tips": "Nutze dies, um den Betrieb von Geräten während der teuersten Stunden morgen zu vermeiden. Plane nicht-essentielle Lasten außerhalb dieser Spitzenpreiszeiten."
     },
     "average_price_tomorrow": {
       "description": "Der typische Strompreis für morgen pro kWh (konfigurierbares Anzeigeformat)",
-      "long_description": "Zeigt den typischen Preis pro kWh für morgen. **Standardmäßig zeigt der Status den Median** (resistent gegen extreme Preisspitzen). Du kannst dies in den Integrationsoptionen ändern, um stattdessen das arithmetische Mittel anzuzeigen. Der alternative Wert ist als Attribut verfügbar. Dieser Sensor wird nicht verfügbar, bis die Preise für morgen von Tibber veröffentlicht werden (typischerweise zwischen 13:00 und 14:00 Uhr MEZ).",
+      "long_description": "Zeigt den typischen Preis pro kWh für morgen. **Standardmäßig zeigt der Status den Median** (resistent gegen extreme Preisspitzen). Du kannst dies in den Integrationsoptionen ändern, um stattdessen das arithmetische Mittel anzuzeigen. Der alternative Wert ist als Attribut verfügbar. Dieser Sensor wird nicht verfügbar, bis die Preise für morgen von Nord Pool veröffentlicht werden (typischerweise zwischen 13:00 und 14:00 Uhr MEZ).",
       "usage_tips": "Nutze den Status-Wert für Anzeige und schnelle Vergleiche. Für Automatisierungen, die exakte Kostenberechnungen benötigen, nutze das Attribut `price_mean`: {{ state_attr('sensor.average_price_tomorrow', 'price_mean') }}"
     },
     "yesterday_price_level": {
@@ -113,7 +113,7 @@
     },
     "tomorrow_price_level": {
       "description": "Aggregiertes Preisniveau für morgen",
-      "long_description": "Zeigt das aggregierte Preisniveau für alle Intervalle von morgen. Verwendet die gleiche Logik wie die Stundensensoren, um das Gesamtpreisniveau für den ganzen Tag zu ermitteln. Dieser Sensor wird nicht verfügbar, bis die Preise für morgen von Tibber veröffentlicht werden (typischerweise zwischen 13:00 und 14:00 Uhr MEZ).",
+      "long_description": "Zeigt das aggregierte Preisniveau für alle Intervalle von morgen. Verwendet die gleiche Logik wie die Stundensensoren, um das Gesamtpreisniveau für den ganzen Tag zu ermitteln. Dieser Sensor wird nicht verfügbar, bis die Preise für morgen von Nord Pool veröffentlicht werden (typischerweise zwischen 13:00 und 14:00 Uhr MEZ).",
       "usage_tips": "Nutze dies, um die morgige Preissituation zu verstehen. Vergleiche mit heute, um zu sehen, ob morgen günstiger oder teurer für den Energieverbrauch wird."
     },
     "yesterday_price_rating": {
@@ -128,7 +128,7 @@
     },
     "tomorrow_price_rating": {
       "description": "Aggregierte Preisbewertung für morgen",
-      "long_description": "Zeigt die aggregierte Preisbewertung (niedrig/normal/hoch) für alle Intervalle von morgen, basierend auf deinen konfigurierten Schwellenwerten. Verwendet die gleiche Logik wie die Stundensensoren, um die Gesamtbewertung für den ganzen Tag zu ermitteln. Dieser Sensor wird nicht verfügbar, bis die Preise für morgen von Tibber veröffentlicht werden (typischerweise zwischen 13:00 und 14:00 Uhr MEZ).",
+      "long_description": "Zeigt die aggregierte Preisbewertung (niedrig/normal/hoch) für alle Intervalle von morgen, basierend auf deinen konfigurierten Schwellenwerten. Verwendet die gleiche Logik wie die Stundensensoren, um die Gesamtbewertung für den ganzen Tag zu ermitteln. Dieser Sensor wird nicht verfügbar, bis die Preise für morgen von Nord Pool veröffentlicht werden (typischerweise zwischen 13:00 und 14:00 Uhr MEZ).",
       "usage_tips": "Nutze dies, um den morgigen Energieverbrauch basierend auf deinen persönlichen Preisschwellenwerten zu planen. Vergleiche mit heute, um zu entscheiden, ob du den Verbrauch auf morgen verschieben oder heute nutzen solltest."
     },
     "trailing_price_average": {
@@ -143,27 +143,27 @@
     },
     "trailing_price_min": {
       "description": "Der niedrigste Strompreis für die letzten 24 Stunden pro kWh",
-      "long_description": "Zeigt den niedrigsten Preis pro kWh aus den letzten 24 Stunden (nachlaufendes Minimum) von deinem Tibber-Abonnement an. Dies bietet den niedrigsten Preis, der in den letzten 24 Stunden gesehen wurde.",
+      "long_description": "Zeigt den niedrigsten Preis pro kWh aus den letzten 24 Stunden (nachlaufendes Minimum) von deinem Nord Pool-Abonnement an. Dies bietet den niedrigsten Preis, der in den letzten 24 Stunden gesehen wurde.",
       "usage_tips": "Nutze dies, um die beste Preisgelegenheit zu sehen, die du in den letzten 24 Stunden hattest, und vergleiche sie mit den aktuellen Preisen."
     },
     "trailing_price_max": {
       "description": "Der höchste Strompreis für die letzten 24 Stunden pro kWh",
-      "long_description": "Zeigt den höchsten Preis pro kWh aus den letzten 24 Stunden (nachlaufendes Maximum) von deinem Tibber-Abonnement an. Dies bietet den höchsten Preis, der in den letzten 24 Stunden gesehen wurde.",
+      "long_description": "Zeigt den höchsten Preis pro kWh aus den letzten 24 Stunden (nachlaufendes Maximum) von deinem Nord Pool-Abonnement an. Dies bietet den höchsten Preis, der in den letzten 24 Stunden gesehen wurde.",
       "usage_tips": "Nutze dies, um den Spitzenpreis in den letzten 24 Stunden zu sehen und die Preisvolatilität zu bewerten."
     },
     "leading_price_min": {
       "description": "Der niedrigste Strompreis für die nächsten 24 Stunden pro kWh",
-      "long_description": "Zeigt den niedrigsten Preis pro kWh für die nächsten 24 Stunden (vorlaufendes Minimum) von deinem Tibber-Abonnement an. Dies bietet den niedrigsten erwarteten Preis in den nächsten 24 Stunden basierend auf Prognosedaten.",
+      "long_description": "Zeigt den niedrigsten Preis pro kWh für die nächsten 24 Stunden (vorlaufendes Minimum) von deinem Nord Pool-Abonnement an. Dies bietet den niedrigsten erwarteten Preis in den nächsten 24 Stunden basierend auf Prognosedaten.",
       "usage_tips": "Nutze dies, um die beste kommende Preisgelegenheit zu identifizieren und energieintensive Aufgaben entsprechend zu planen."
     },
     "leading_price_max": {
       "description": "Der höchste Strompreis für die nächsten 24 Stunden pro kWh",
-      "long_description": "Zeigt den höchsten Preis pro kWh für die nächsten 24 Stunden (vorlaufendes Maximum) von deinem Tibber-Abonnement an. Dies bietet den höchsten erwarteten Preis in den nächsten 24 Stunden basierend auf Prognosedaten.",
+      "long_description": "Zeigt den höchsten Preis pro kWh für die nächsten 24 Stunden (vorlaufendes Maximum) von deinem Nord Pool-Abonnement an. Dies bietet den höchsten erwarteten Preis in den nächsten 24 Stunden basierend auf Prognosedaten.",
       "usage_tips": "Nutze dies, um den Betrieb von Geräten während kommender Spitzenpreiszeiten zu vermeiden."
     },
     "current_interval_price_level": {
       "description": "Die aktuelle Preislevelklassifikation",
-      "long_description": "Zeigt die Klassifizierung von Tibber für den aktuellen Preis im Vergleich zu historischen Preisen an",
+      "long_description": "Zeigt die Klassifizierung von Nord Pool für den aktuellen Preis im Vergleich zu historischen Preisen an",
       "usage_tips": "Nutze dies, um Automatisierungen auf Basis des relativen Preisniveaus anstelle der absoluten Preise zu erstellen"
     },
     "next_interval_price_level": {
@@ -353,7 +353,7 @@
     },
     "data_timestamp": {
       "description": "Zeitstempel des letzten verfügbaren Preisintervalls",
-      "long_description": "Zeigt den Zeitstempel des letzten verfügbaren Preisdatenintervalls von deinem Tibber-Abonnement"
+      "long_description": "Zeigt den Zeitstempel des letzten verfügbaren Preisdatenintervalls von deinem Nord Pool-Abonnement"
     },
     "today_volatility": {
       "description": "Wie stark sich die Strompreise heute verändern",
@@ -377,7 +377,7 @@
     },
     "data_lifecycle_status": {
       "description": "Aktueller Status des Preisdaten-Lebenszyklus und der Zwischenspeicherung",
-      "long_description": "Zeigt an, ob die Integration zwischengespeicherte Daten oder frische Daten von der API verwendet. Zeigt aktuellen Lebenszyklus-Status: 'cached' (verwendet gespeicherte Daten), 'fresh' (gerade von API abgerufen), 'refreshing' (wird gerade abgerufen), 'searching_tomorrow' (sucht aktiv nach Morgendaten nach 13:00 Uhr), 'turnover_pending' (innerhalb 15 Minuten vor Mitternacht, 23:45-00:00) oder 'error' (Abruf fehlgeschlagen). Enthält umfassende Attribute wie Cache-Alter, nächste API-Abfragezeit, Datenvollständigkeit und API-Aufruf-Statistiken. Zeigt außerdem 'awaiting_subscription', solange dein Tibber-Vertrag noch nicht begonnen hat (dann gibt es keine Preise, also wird nichts abgerufen), und 'subscription_ended', sobald er beendet ist (die Entitäten bleiben auf dem letzten Tag des Vertrags stehen).",
+      "long_description": "Zeigt an, ob die Integration zwischengespeicherte Daten oder frische Daten von der API verwendet. Zeigt aktuellen Lebenszyklus-Status: 'cached' (verwendet gespeicherte Daten), 'fresh' (gerade von API abgerufen), 'refreshing' (wird gerade abgerufen), 'searching_tomorrow' (sucht aktiv nach Morgendaten nach 13:00 Uhr), 'turnover_pending' (innerhalb 15 Minuten vor Mitternacht, 23:45-00:00) oder 'error' (Abruf fehlgeschlagen). Enthält umfassende Attribute wie Cache-Alter, nächste API-Abfragezeit, Datenvollständigkeit und API-Aufruf-Statistiken. Zeigt außerdem 'awaiting_subscription', solange dein Nord Pool-Vertrag noch nicht begonnen hat (dann gibt es keine Preise, also wird nichts abgerufen), und 'subscription_ended', sobald er beendet ist (die Entitäten bleiben auf dem letzten Tag des Vertrags stehen).",
       "usage_tips": "Verwende diesen Diagnosesensor, um Datenaktualität und API-Aufrufmuster zu verstehen. Prüfe das 'cache_age'-Attribut, um zu sehen, wie alt die aktuellen Daten sind. Überwache 'next_api_poll', um zu wissen, wann das nächste Update geplant ist. Verwende 'data_completeness', um zu sehen, ob Daten für gestern/heute/morgen verfügbar sind. Der 'api_calls_today'-Zähler hilft, die API-Nutzung zu verfolgen. Perfekt zur Fehlersuche oder zum Verständnis des Integrationsverhaltens."
     },
     "best_price_end_time": {
@@ -442,12 +442,12 @@
     },
     "home_type": {
       "description": "Art der Wohnung (Wohnung, Haus usw.)",
-      "long_description": "Zeigt den Wohnungstyp, wie in deinem Tibber-Konto konfiguriert. Diese Metadaten können nützlich sein, um Energieverbrauchsmuster zu kategorisieren.",
+      "long_description": "Zeigt den Wohnungstyp, wie in deinem Nord Pool-Konto konfiguriert. Diese Metadaten können nützlich sein, um Energieverbrauchsmuster zu kategorisieren.",
       "usage_tips": "Nutze dies zur Organisation deines Smart-Home-Systems oder für Analysezwecke."
     },
     "home_size": {
       "description": "Wohnfläche in Quadratmetern",
-      "long_description": "Zeigt die Größe deiner Wohnung in Quadratmetern, wie in deinem Tibber-Konto konfiguriert. Kann verwendet werden, um den Energieverbrauch pro Quadratmeter zu berechnen.",
+      "long_description": "Zeigt die Größe deiner Wohnung in Quadratmetern, wie in deinem Nord Pool-Konto konfiguriert. Kann verwendet werden, um den Energieverbrauch pro Quadratmeter zu berechnen.",
       "usage_tips": "Nutze dies für Energieeffizienzberechnungen: 'Meine Wohnung verbraucht X kWh pro Quadratmeter pro Jahr'."
     },
     "main_fuse_size": {
@@ -457,12 +457,12 @@
     },
     "number_of_residents": {
       "description": "Anzahl der im Haushalt lebenden Personen",
-      "long_description": "Zeigt die Anzahl der Bewohner, wie in deinem Tibber-Konto konfiguriert. Nützlich für Pro-Kopf-Energieverbrauchsberechnungen.",
+      "long_description": "Zeigt die Anzahl der Bewohner, wie in deinem Nord Pool-Konto konfiguriert. Nützlich für Pro-Kopf-Energieverbrauchsberechnungen.",
       "usage_tips": "Nutze dies für Haushalts-Energieanalysen: 'Energieverbrauch pro Person pro Tag'."
     },
     "primary_heating_source": {
       "description": "Primärer Heizungstyp",
-      "long_description": "Zeigt den Typ des in deiner Wohnung verwendeten Heizsystems, wie in deinem Tibber-Konto konfiguriert. Dies kann eine Wärmepumpe, Elektroheizung, Gas, Öl oder andere Heizquellen sein.",
+      "long_description": "Zeigt den Typ des in deiner Wohnung verwendeten Heizsystems, wie in deinem Nord Pool-Konto konfiguriert. Dies kann eine Wärmepumpe, Elektroheizung, Gas, Öl oder andere Heizquellen sein.",
       "usage_tips": "Nutze dies zur Kategorisierung heizungsbezogener Automatisierungen oder für Energieverbrauchsanalysen nach Heizungsart."
     },
     "grid_company": {
@@ -502,12 +502,12 @@
     },
     "estimated_annual_consumption": {
       "description": "Geschätzter jährlicher Stromverbrauch in kWh",
-      "long_description": "Zeigt deinen geschätzten jährlichen Stromverbrauch in Kilowattstunden, wie in deinem Tibber-Konto berechnet oder konfiguriert. Diese Schätzung wird verwendet, um den tatsächlichen Verbrauch mit den erwarteten Werten zu vergleichen.",
+      "long_description": "Zeigt deinen geschätzten jährlichen Stromverbrauch in Kilowattstunden, wie in deinem Nord Pool-Konto berechnet oder konfiguriert. Diese Schätzung wird verwendet, um den tatsächlichen Verbrauch mit den erwarteten Werten zu vergleichen.",
       "usage_tips": "Nutze dies, um zu verfolgen, ob dein tatsächlicher Verbrauch über oder unter den Erwartungen liegt. Vergleiche den monatlichen Verbrauch mit 1/12 dieses Wertes, um ungewöhnliche Muster zu identifizieren."
     },
     "subscription_status": {
-      "description": "Status deines Tibber-Abonnements",
-      "long_description": "Zeigt, ob dein Tibber-Abonnement derzeit aktiv ist, beendet wurde oder auf Aktivierung wartet. Ein Status 'Aktiv' bedeutet, dass du aktiv Strom über Tibber beziehst.",
+      "description": "Status deines Nord Pool-Abonnements",
+      "long_description": "Zeigt, ob dein Nord Pool-Abonnement derzeit aktiv ist, beendet wurde oder auf Aktivierung wartet. Ein Status 'Aktiv' bedeutet, dass du aktiv Strom über Nord Pool beziehst.",
       "usage_tips": "Nutze dies zur Überwachung deines Abonnementstatus. Richte Benachrichtigungen ein, wenn sich der Status von 'Aktiv' ändert, um einen unterbrechungsfreien Service sicherzustellen."
     },
     "day_pattern_yesterday": {
@@ -654,7 +654,7 @@
   "binary_sensor": {
     "tomorrow_data_available": {
       "description": "Ob Preisdaten für morgen verfügbar sind",
-      "long_description": "Gibt an, ob Preisdaten für den folgenden Tag von Tibber empfangen wurden",
+      "long_description": "Gibt an, ob Preisdaten für den folgenden Tag von Nord Pool empfangen wurden",
       "usage_tips": "Nutze dies, um zu überprüfen, ob die Preise für morgen für die Planung verfügbar sind"
     },
     "peak_price_period": {
@@ -683,18 +683,18 @@
       "usage_tips": "Nutze es für Verbraucher, denen die Preisrichtung egal ist, die aber Stabilität bevorzugen: Wärmepumpen im stationären Betrieb, Hintergrundladen oder Nachheizen des Warmwasserspeichers. Kombiniere mit current_price_phase_end_time, um zu wissen, wie lange das stabile Fenster anhält."
     },
     "connection": {
-      "description": "Ob die Verbindung zur Tibber API funktioniert",
-      "long_description": "Zeigt an, ob die Integration erfolgreich eine Verbindung zur Tibber API herstellen kann",
-      "usage_tips": "Nutze dies, um den Verbindungsstatus zur Tibber API zu überwachen"
+      "description": "Ob die Verbindung zur Nord Pool API funktioniert",
+      "long_description": "Zeigt an, ob die Integration erfolgreich eine Verbindung zur Nord Pool API herstellen kann",
+      "usage_tips": "Nutze dies, um den Verbindungsstatus zur Nord Pool API zu überwachen"
     },
     "has_ventilation_system": {
       "description": "Ob deine Wohnung über eine Lüftungsanlage verfügt",
-      "long_description": "Zeigt an, ob eine Lüftungsanlage für deine Wohnung im Tibber-Konto registriert ist. Lüftungsanlagen können erhebliche Stromverbraucher sein, die von intelligenter Planung profitieren können.",
+      "long_description": "Zeigt an, ob eine Lüftungsanlage für deine Wohnung im Nord Pool-Konto registriert ist. Lüftungsanlagen können erhebliche Stromverbraucher sein, die von intelligenter Planung profitieren können.",
       "usage_tips": "Nutze dies, um lüftungsspezifische Automatisierungen oder Energieüberwachung zu aktivieren. Falls aktiv, erwäge die Planung der Lüftung während Niedrigpreisphasen."
     },
     "realtime_consumption_enabled": {
       "description": "Ob die Echtzeit-Verbrauchsüberwachung aktiv ist",
-      "long_description": "Zeigt an, ob die Echtzeit-Stromverbrauchsüberwachung für dein Tibber-Zuhause aktiviert und aktiv ist. Dies erfordert kompatible Messhardware (z. B. Tibber Pulse) und ein aktives Abonnement.",
+      "long_description": "Zeigt an, ob die Echtzeit-Stromverbrauchsüberwachung für dein Nord Pool-Zuhause aktiviert und aktiv ist. Dies erfordert kompatible Messhardware (z. B. Nord Pool Pulse) und ein aktives Abonnement.",
       "usage_tips": "Verwende dies, um zu überprüfen, ob Echtzeit-Verbrauchsdaten verfügbar sind. Aktiviere Benachrichtigungen, falls dies unerwartet auf 'Aus' wechselt, was auf potenzielle Hardware- oder Verbindungsprobleme hinweist."
     }
   },
@@ -790,5 +790,5 @@
     "year": "{count} Jahr",
     "years": "{count} Jahren"
   },
-  "attribution": "Daten bereitgestellt von Tibber"
+  "attribution": "Daten bereitgestellt von Nord Pool"
 }

@@ -98,7 +98,7 @@ def get_source_schema(hass: HomeAssistant, user_input: Mapping[str, Any] | None 
                 translation_key="price_type",
             )
         ),
-        vol.Required(CONF_NAME, default=values.get(CONF_NAME, "")): TextSelector(),
+        vol.Optional(CONF_NAME, description={"suggested_value": values.get(CONF_NAME, "")}): TextSelector(),
     }
     fields.update(pricing_schema_fields(values))
     return vol.Schema(fields)

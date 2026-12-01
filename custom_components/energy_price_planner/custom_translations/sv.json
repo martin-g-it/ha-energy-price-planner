@@ -26,7 +26,7 @@
     "missing_card": "Det här kortet behöver {card} från {store}.",
     "today": "Idag",
     "tomorrow": "Imorgon",
-    "connection_lost": "Ingen anslutning till Tibber. Visar senast kända priser.",
+    "connection_lost": "Ingen anslutning till Nord Pool. Visar senast kända priser.",
     "two_days": "2 dagar",
     "outlook": "Framåt",
     "resolution_15min": "15 min",
@@ -43,7 +43,7 @@
   "sensor": {
     "current_interval_price": {
       "description": "Det nuvarande elpriset per kWh",
-      "long_description": "Visar nuvarande pris per kWh från ditt Tibber-abonnemang",
+      "long_description": "Visar nuvarande pris per kWh från ditt Nord Pool-abonnemang",
       "usage_tips": "Använd detta för att spåra priser eller skapa automationer som körs när el är billig"
     },
     "current_interval_price_base": {
@@ -53,12 +53,12 @@
     },
     "next_interval_price": {
       "description": "Nästa intervalls elpris per kWh",
-      "long_description": "Visar priset för nästa 15-minuters intervall från ditt Tibber-abonnemang",
+      "long_description": "Visar priset för nästa 15-minuters intervall från ditt Nord Pool-abonnemang",
       "usage_tips": "Använd detta för att förbereda dig för kommande prisändringar eller schemalägga enheter att köras under billigare intervaller"
     },
     "previous_interval_price": {
       "description": "Föregående intervalls elpris per kWh",
-      "long_description": "Visar priset för föregående 15-minuters intervall från ditt Tibber-abonnemang",
+      "long_description": "Visar priset för föregående 15-minuters intervall från ditt Nord Pool-abonnemang",
       "usage_tips": "Använd detta för att granska tidigare prisändringar eller spåra prishistorik"
     },
     "current_hour_average_price": {
@@ -73,32 +73,32 @@
     },
     "lowest_price_today": {
       "description": "Det lägsta elpriset för idag per kWh",
-      "long_description": "Visar det lägsta priset per kWh för nuvarande dag från ditt Tibber-abonnemang",
+      "long_description": "Visar det lägsta priset per kWh för nuvarande dag från ditt Nord Pool-abonnemang",
       "usage_tips": "Använd detta för att jämföra nuvarande priser med den billigaste tiden på dagen"
     },
     "highest_price_today": {
       "description": "Det högsta elpriset för idag per kWh",
-      "long_description": "Visar det högsta priset per kWh för nuvarande dag från ditt Tibber-abonnemang",
+      "long_description": "Visar det högsta priset per kWh för nuvarande dag från ditt Nord Pool-abonnemang",
       "usage_tips": "Använd detta för att undvika att köra apparater under topppristider"
     },
     "average_price_today": {
       "description": "Typiskt elpris för idag per kWh (konfigurerbart visningsformat)",
-      "long_description": "Visar priset per kWh för nuvarande dag från ditt Tibber-abonnemang. **Som standard visar statusen medianen** (motståndskraftig mot extrema prispikar, visar typisk prisnåvå). Du kan ändra detta i integrationsinstllningarna för att visa det aritmetiska medelvärdet istället. Det alternativa värdet är tillgängligt som attribut.",
+      "long_description": "Visar priset per kWh för nuvarande dag från ditt Nord Pool-abonnemang. **Som standard visar statusen medianen** (motståndskraftig mot extrema prispikar, visar typisk prisnåvå). Du kan ändra detta i integrationsinstllningarna för att visa det aritmetiska medelvärdet istället. Det alternativa värdet är tillgängligt som attribut.",
       "usage_tips": "Använd detta som baslinje för att jämföra nuvarande priser. För beräkningar använd: {{ state_attr('sensor.average_price_today', 'price_mean') }}"
     },
     "lowest_price_tomorrow": {
       "description": "Det lägsta elpriset för imorgon per kWh",
-      "long_description": "Visar det lägsta priset per kWh för morgondagen från ditt Tibber-abonnemang. Denna sensor blir otillgänglig tills morgondagens data publiceras av Tibber (vanligtvis runt 13:00-14:00 CET).",
+      "long_description": "Visar det lägsta priset per kWh för morgondagen från ditt Nord Pool-abonnemang. Denna sensor blir otillgänglig tills morgondagens data publiceras av Nord Pool (vanligtvis runt 13:00-14:00 CET).",
       "usage_tips": "Använd detta för att planera energikrävande aktiviteter för morgondagens billigaste tid. Perfekt för förhandsplanering av uppvärmning, EV-laddning eller apparater."
     },
     "highest_price_tomorrow": {
       "description": "Det högsta elpriset för imorgon per kWh",
-      "long_description": "Visar det högsta priset per kWh för morgondagen från ditt Tibber-abonnemang. Denna sensor blir otillgänglig tills morgondagens data publiceras av Tibber (vanligtvis runt 13:00-14:00 CET).",
+      "long_description": "Visar det högsta priset per kWh för morgondagen från ditt Nord Pool-abonnemang. Denna sensor blir otillgänglig tills morgondagens data publiceras av Nord Pool (vanligtvis runt 13:00-14:00 CET).",
       "usage_tips": "Använd detta för att undvika att köra apparater under morgondagens topppristider. Användbart för att planera runt dyra perioder."
     },
     "average_price_tomorrow": {
       "description": "Typiskt elpris för imorgon per kWh (konfigurerbart visningsformat)",
-      "long_description": "Visar priset per kWh för morgondagen från ditt Tibber-abonnemang. **Som standard visar statusen medianen** (motståndskraftig mot extrema prispikar). Du kan ändra detta i integrationsinstllningarna för att visa det aritmetiska medelvärdet istället. Det alternativa värdet är tillgängligt som attribut. Denna sensor blir otillgänglig tills morgondagens data publiceras av Tibber (vanligtvis runt 13:00-14:00 CET).",
+      "long_description": "Visar priset per kWh för morgondagen från ditt Nord Pool-abonnemang. **Som standard visar statusen medianen** (motståndskraftig mot extrema prispikar). Du kan ändra detta i integrationsinstllningarna för att visa det aritmetiska medelvärdet istället. Det alternativa värdet är tillgängligt som attribut. Denna sensor blir otillgänglig tills morgondagens data publiceras av Nord Pool (vanligtvis runt 13:00-14:00 CET).",
       "usage_tips": "Använd detta som baslinje för att jämföra morgondagens priser och planera konsumtion. Jämför med dagens median för att se om morgondagen kommer att bli dyrare eller billigare totalt sett."
     },
     "yesterday_price_level": {
@@ -113,7 +113,7 @@
     },
     "tomorrow_price_level": {
       "description": "Aggregerad prisnivå för imorgon",
-      "long_description": "Visar den aggregerade prisnivån för alla intervall imorgon. Använder samma logik som timsensorerna för att bestämma den totala prisnivån för hela dagen. Denna sensor blir otillgänglig tills morgondagens data publiceras av Tibber (vanligtvis runt 13:00-14:00 CET).",
+      "long_description": "Visar den aggregerade prisnivån för alla intervall imorgon. Använder samma logik som timsensorerna för att bestämma den totala prisnivån för hela dagen. Denna sensor blir otillgänglig tills morgondagens data publiceras av Nord Pool (vanligtvis runt 13:00-14:00 CET).",
       "usage_tips": "Använd detta för att förstå imorgonens prissituation. Jämför med idag för att se om imorgon blir mer eller mindre gynnsamt för energiförbrukning."
     },
     "yesterday_price_rating": {
@@ -128,7 +128,7 @@
     },
     "tomorrow_price_rating": {
       "description": "Aggregerad prisvärdering för imorgon",
-      "long_description": "Visar den aggregerade prisvärderingen (låg/normal/hög) för alla intervall imorgon, baserat på dina konfigurerade tröskelvärden. Använder samma logik som timsensorerna för att bestämma den totala värderingen för hela dagen. Denna sensor blir otillgänglig tills morgondagens data publiceras av Tibber (vanligtvis runt 13:00-14:00 CET).",
+      "long_description": "Visar den aggregerade prisvärderingen (låg/normal/hög) för alla intervall imorgon, baserat på dina konfigurerade tröskelvärden. Använder samma logik som timsensorerna för att bestämma den totala värderingen för hela dagen. Denna sensor blir otillgänglig tills morgondagens data publiceras av Nord Pool (vanligtvis runt 13:00-14:00 CET).",
       "usage_tips": "Använd detta för att planera imorgonens energiförbrukning baserat på dina personliga priströskelvärden. Jämför med idag för att avgöra om du ska skjuta upp förbrukning till imorgon eller använda energi idag."
     },
     "trailing_price_average": {
@@ -143,27 +143,27 @@
     },
     "trailing_price_min": {
       "description": "Det minsta elpriset för de senaste 24 timmarna per kWh",
-      "long_description": "Visar minimipriset per kWh från de senaste 24 timmarna (rullande minimum) från ditt Tibber-abonnemang. Detta ger det lägsta priset som setts de senaste 24 timmarna.",
+      "long_description": "Visar minimipriset per kWh från de senaste 24 timmarna (rullande minimum) från ditt Nord Pool-abonnemang. Detta ger det lägsta priset som setts de senaste 24 timmarna.",
       "usage_tips": "Använd detta för att se den bästa prismöjligheten du hade de senaste 24 timmarna och jämför med nuvarande priser."
     },
     "trailing_price_max": {
       "description": "Det maximala elpriset för de senaste 24 timmarna per kWh",
-      "long_description": "Visar maximipriset per kWh från de senaste 24 timmarna (rullande maximum) från ditt Tibber-abonnemang. Detta ger det högsta priset som setts de senaste 24 timmarna.",
+      "long_description": "Visar maximipriset per kWh från de senaste 24 timmarna (rullande maximum) från ditt Nord Pool-abonnemang. Detta ger det högsta priset som setts de senaste 24 timmarna.",
       "usage_tips": "Använd detta för att se topppriset de senaste 24 timmarna och bedöma prisvolatilitet."
     },
     "leading_price_min": {
       "description": "Det minsta elpriset för nästa 24 timmar per kWh",
-      "long_description": "Visar minimipriset per kWh från nästa 24 timmar (framåtblickande minimum) från ditt Tibber-abonnemang. Detta ger det lägsta priset som förväntas nästa 24 timmar baserat på prognosdata.",
+      "long_description": "Visar minimipriset per kWh från nästa 24 timmar (framåtblickande minimum) från ditt Nord Pool-abonnemang. Detta ger det lägsta priset som förväntas nästa 24 timmar baserat på prognosdata.",
       "usage_tips": "Använd detta för att identifiera den bästa prismöjligheten som kommer och planera energikrävande uppgifter därefter."
     },
     "leading_price_max": {
       "description": "Det maximala elpriset för nästa 24 timmar per kWh",
-      "long_description": "Visar maximipriset per kWh från nästa 24 timmar (framåtblickande maximum) från ditt Tibber-abonnemang. Detta ger det högsta priset som förväntas nästa 24 timmar baserat på prognosdata.",
+      "long_description": "Visar maximipriset per kWh från nästa 24 timmar (framåtblickande maximum) från ditt Nord Pool-abonnemang. Detta ger det högsta priset som förväntas nästa 24 timmar baserat på prognosdata.",
       "usage_tips": "Använd detta för att undvika att köra apparater under kommande toppprisperioder."
     },
     "current_interval_price_level": {
       "description": "Den nuvarande prisnivåklassificeringen",
-      "long_description": "Visar Tibbers klassificering av nuvarande pris jämfört med historiska priser",
+      "long_description": "Visar Nord Pools klassificering av nuvarande pris jämfört med historiska priser",
       "usage_tips": "Använd detta för att skapa automationer baserade på relativa prisnivåer istället för absoluta priser"
     },
     "next_interval_price_level": {
@@ -353,7 +353,7 @@
     },
     "data_timestamp": {
       "description": "Tidsstämpel för senaste tillgängliga prisdataintervall",
-      "long_description": "Visar tidsstämpeln för det senaste tillgängliga prisdataintervallet från ditt Tibber-abonnemang"
+      "long_description": "Visar tidsstämpeln för det senaste tillgängliga prisdataintervallet från ditt Nord Pool-abonnemang"
     },
     "today_volatility": {
       "description": "Hur mycket elpriserna varierar idag",
@@ -377,7 +377,7 @@
     },
     "data_lifecycle_status": {
       "description": "Gjeldende tilstand for prisdatalivssyklus og hurtigbufring",
-      "long_description": "Viser om integrasjonen bruker hurtigbufrede data eller ferske data fra API-et. Viser gjeldende livssyklustilstand: 'cached' (bruker lagrede data), 'fresh' (nettopp hentet fra API), 'refreshing' (henter for øyeblikket), 'searching_tomorrow' (søker aktivt etter morgendagens data etter 13:00), 'turnover_pending' (innen 15 minutter før midnatt, 23:45-00:00), eller 'error' (henting mislyktes). Inkluderer omfattende attributter som cache-alder, neste API-spørring, datafullstendighet og API-anropsstatistikk. Visar också 'awaiting_subscription' så länge ditt Tibber-avtal inte har startat än (då finns inga priser, så inget hämtas) och 'subscription_ended' när det har avslutats (entiteterna blir kvar på avtalets sista dag).",
+      "long_description": "Viser om integrasjonen bruker hurtigbufrede data eller ferske data fra API-et. Viser gjeldende livssyklustilstand: 'cached' (bruker lagrede data), 'fresh' (nettopp hentet fra API), 'refreshing' (henter for øyeblikket), 'searching_tomorrow' (søker aktivt etter morgendagens data etter 13:00), 'turnover_pending' (innen 15 minutter før midnatt, 23:45-00:00), eller 'error' (henting mislyktes). Inkluderer omfattende attributter som cache-alder, neste API-spørring, datafullstendighet og API-anropsstatistikk. Visar också 'awaiting_subscription' så länge ditt Nord Pool-avtal inte har startat än (då finns inga priser, så inget hämtas) och 'subscription_ended' när det har avslutats (entiteterna blir kvar på avtalets sista dag).",
       "usage_tips": "Bruk denne diagnosesensoren for å forstå dataferskhet og API-anropsmønstre. Sjekk 'cache_age'-attributtet for å se hvor gamle de nåværende dataene er. Overvåk 'next_api_poll' for å vite når neste oppdatering er planlagt. Bruk 'data_completeness' for å se om data for i går/i dag/i morgen er tilgjengelig. 'api_calls_today'-telleren hjelper med å spore API-bruk. Perfekt for feilsøking eller forståelse av integrasjonens oppførsel."
     },
     "best_price_end_time": {
@@ -442,12 +442,12 @@
     },
     "home_type": {
       "description": "Bostadstyp (lägenhet, hus osv.)",
-      "long_description": "Visar bostadstypen som konfigurerats i ditt Tibber-konto. Denna metadata kan vara användbar för att kategorisera energiförbrukningsmönster.",
+      "long_description": "Visar bostadstypen som konfigurerats i ditt Nord Pool-konto. Denna metadata kan vara användbar för att kategorisera energiförbrukningsmönster.",
       "usage_tips": "Använd detta för att organisera ditt smarthussystem eller för analysändamål."
     },
     "home_size": {
       "description": "Boyta i kvadratmeter",
-      "long_description": "Visar storleken på din bostad i kvadratmeter som konfigurerats i ditt Tibber-konto. Kan användas för att beräkna energiförbrukning per kvadratmeter.",
+      "long_description": "Visar storleken på din bostad i kvadratmeter som konfigurerats i ditt Nord Pool-konto. Kan användas för att beräkna energiförbrukning per kvadratmeter.",
       "usage_tips": "Använd detta i energieffektivitetsberäkningar: 'Min bostad använder X kWh per kvadratmeter per år'."
     },
     "main_fuse_size": {
@@ -457,12 +457,12 @@
     },
     "number_of_residents": {
       "description": "Antal personer som bor i bostaden",
-      "long_description": "Visar antalet boende som konfigurerats i ditt Tibber-konto. Användbart för beräkningar av energiförbrukning per person.",
+      "long_description": "Visar antalet boende som konfigurerats i ditt Nord Pool-konto. Användbart för beräkningar av energiförbrukning per person.",
       "usage_tips": "Använd detta för hushållets energianalyser: 'Energiförbrukning per person per dag'."
     },
     "primary_heating_source": {
       "description": "Primär värmesystemtyp",
-      "long_description": "Visar typen av värmesystem som används i din bostad som konfigurerats i ditt Tibber-konto. Detta kan vara en värmepump, elektrisk uppvärmning, gas, olja eller andra värmekällor.",
+      "long_description": "Visar typen av värmesystem som används i din bostad som konfigurerats i ditt Nord Pool-konto. Detta kan vara en värmepump, elektrisk uppvärmning, gas, olja eller andra värmekällor.",
       "usage_tips": "Använd detta för att kategorisera värmerelaterade automationer eller för energiförbrukningsanalys efter värmetyp."
     },
     "grid_company": {
@@ -502,12 +502,12 @@
     },
     "estimated_annual_consumption": {
       "description": "Uppskattat årligt elförbrukning i kWh",
-      "long_description": "Visar din uppskattade årliga elförbrukning i kilowattimmar som beräknats eller konfigurerats i ditt Tibber-konto. Denna uppskattning används för att jämföra faktisk förbrukning med förväntade värden.",
+      "long_description": "Visar din uppskattade årliga elförbrukning i kilowattimmar som beräknats eller konfigurerats i ditt Nord Pool-konto. Denna uppskattning används för att jämföra faktisk förbrukning med förväntade värden.",
       "usage_tips": "Använd detta för att spåra om din faktiska förbrukning är över eller under förväntningarna. Jämför månatlig förbrukning med 1/12 av detta värde för att identifiera ovanliga mönster."
     },
     "subscription_status": {
-      "description": "Status för ditt Tibber-abonnemang",
-      "long_description": "Visar om ditt Tibber-abonnemang för närvarande är aktivt, har avslutats eller väntar på aktivering. En status 'Aktiv' betyder att du aktivt tar emot elektricitet genom Tibber.",
+      "description": "Status för ditt Nord Pool-abonnemang",
+      "long_description": "Visar om ditt Nord Pool-abonnemang för närvarande är aktivt, har avslutats eller väntar på aktivering. En status 'Aktiv' betyder att du aktivt tar emot elektricitet genom Nord Pool.",
       "usage_tips": "Använd detta för att övervaka din abonnemangsstatus. Ställ in varningar om statusen ändras från 'Aktiv' för att säkerställa oavbruten service."
     },
     "day_pattern_yesterday": {
@@ -654,7 +654,7 @@
   "binary_sensor": {
     "tomorrow_data_available": {
       "description": "Om prisdata för morgondagen är tillgänglig",
-      "long_description": "Indikerar om prisdata för följande dag har mottagits från Tibber",
+      "long_description": "Indikerar om prisdata för följande dag har mottagits från Nord Pool",
       "usage_tips": "Använd detta för att kontrollera om morgondagens priser är tillgängliga för planering"
     },
     "peak_price_period": {
@@ -683,18 +683,18 @@
       "usage_tips": "Använd det för laster som är likgiltiga för prisriktningen men föredrar stabilitet: värmepumpar i stabilt läge, bakgrundsladdning eller påfyllning av varmvattenberedaren. Kombinera med current_price_phase_end_time för att veta hur länge det stabila fönstret varar."
     },
     "connection": {
-      "description": "Om anslutningen till Tibber API fungerar",
-      "long_description": "Indikerar om integrationen framgångsrikt kan ansluta till Tibber API",
-      "usage_tips": "Använd detta för att övervaka anslutningsstatus till Tibber API"
+      "description": "Om anslutningen till Nord Pool API fungerar",
+      "long_description": "Indikerar om integrationen framgångsrikt kan ansluta till Nord Pool API",
+      "usage_tips": "Använd detta för att övervaka anslutningsstatus till Nord Pool API"
     },
     "has_ventilation_system": {
       "description": "Om din bostad har ventilationssystem",
-      "long_description": "Indikerar om ett ventilationssystem är registrerat för din bostad i Tibber-kontot. Ventilationssystem kan vara betydande elförbrukare som kan dra nytta av smart schemaläggning.",
+      "long_description": "Indikerar om ett ventilationssystem är registrerat för din bostad i Nord Pool-kontot. Ventilationssystem kan vara betydande elförbrukare som kan dra nytta av smart schemaläggning.",
       "usage_tips": "Använd detta för att aktivera ventilationsspecifika automationer eller energiövervakning. Om aktivt, överväg att schemalägga ventilation under lågprisperioder."
     },
     "realtime_consumption_enabled": {
       "description": "Om realtidsförbrukningsövervakning är aktiv",
-      "long_description": "Indikerar om realtidsövervakning av elförbrukning är aktiverad och aktiv för ditt Tibber-hem. Detta kräver kompatibel mätutrustning (t.ex. Tibber Pulse) och en aktiv prenumeration.",
+      "long_description": "Indikerar om realtidsövervakning av elförbrukning är aktiverad och aktiv för ditt Nord Pool-hem. Detta kräver kompatibel mätutrustning (t.ex. Nord Pool Pulse) och en aktiv prenumeration.",
       "usage_tips": "Använd detta för att verifiera att realtidsförbrukningen är tillgänglig. Aktivera meddelanden om detta oväntat ändras till 'av', vilket indikerar potentiella hårdvaru- eller anslutningsproblem."
     }
   },
@@ -790,5 +790,5 @@
     "year": "{count} år",
     "years": "{count} år"
   },
-  "attribution": "Data tillhandahålls av Tibber"
+  "attribution": "Data tillhandahålls av Nord Pool"
 }

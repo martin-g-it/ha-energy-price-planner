@@ -3,7 +3,7 @@
     "step": {
       "account_choice": {
         "title": "Kies Account",
-        "description": "Je kunt een ander huis van een bestaand Tibber-account toevoegen of een nieuw API-token invoeren voor een ander account.",
+        "description": "Je kunt een ander huis van een bestaand Nord Pool-account toevoegen of een nieuw API-token invoeren voor een ander account.",
         "data": {
           "account_choice": "Account"
         },
@@ -55,8 +55,8 @@
         "submit": "Huis selecteren"
       },
       "reauth_confirm": {
-        "title": "Tibber Price Integratie Opnieuw Authenticeren",
-        "description": "Het toegangstoken voor Tibber is niet langer geldig. Voer een nieuw API-toegangstoken in om deze integratie te blijven gebruiken.\n\nOm een nieuw API-toegangstoken te genereren, bezoek [{tibber_url}]({tibber_url}).",
+        "title": "Nord Pool Price Integratie Opnieuw Authenticeren",
+        "description": "Het toegangstoken voor Nord Pool is niet langer geldig. Voer een nieuw API-toegangstoken in om deze integratie te blijven gebruiken.\n\nOm een nieuw API-toegangstoken te genereren, bezoek [{tibber_url}]({tibber_url}).",
         "data": {
           "access_token": "API-toegangstoken"
         },
@@ -64,20 +64,20 @@
       }
     },
     "error": {
-      "auth": "Het Tibber-toegangstoken is ongeldig.",
-      "connection": "Kan geen verbinding maken met Tibber. Controleer je internetverbinding.",
+      "auth": "Het Nord Pool-toegangstoken is ongeldig.",
+      "connection": "Kan geen verbinding maken met Nord Pool. Controleer je internetverbinding.",
       "unknown": "Onverwachte fout",
       "cannot_connect": "Verbinding mislukt",
       "invalid_access_token": "Ongeldig toegangstoken",
-      "missing_homes": "Het nieuwe toegangstoken heeft geen toegang tot alle geconfigureerde huizen. Gebruik een toegangstoken dat toegang heeft tot dezelfde Tibber-huizen.",
+      "missing_homes": "Het nieuwe toegangstoken heeft geen toegang tot alle geconfigureerde huizen. Gebruik een toegangstoken dat toegang heeft tot dezelfde Nord Pool-huizen.",
       "home_already_configured": "Dit huis is al geconfigureerd in een ander item. Elk huis kan slechts één keer worden geconfigureerd.",
-      "no_active_subscription": "Dit huis heeft geen actief Tibber-contract. Alleen huizen met actieve elektriciteitscontracten kunnen worden toegevoegd aan Home Assistant.",
-      "subscription_expired": "Het Tibber-contract voor dit huis is verlopen. Alleen huizen met actieve of toekomstige elektriciteitscontracten kunnen worden toegevoegd aan Home Assistant.",
-      "future_subscription_warning": "Let op: Het Tibber-contract van dit huis is nog niet gestart. De functionaliteit kan beperkt zijn totdat het contract actief wordt."
+      "no_active_subscription": "Dit huis heeft geen actief Nord Pool-contract. Alleen huizen met actieve elektriciteitscontracten kunnen worden toegevoegd aan Home Assistant.",
+      "subscription_expired": "Het Nord Pool-contract voor dit huis is verlopen. Alleen huizen met actieve of toekomstige elektriciteitscontracten kunnen worden toegevoegd aan Home Assistant.",
+      "future_subscription_warning": "Let op: Het Nord Pool-contract van dit huis is nog niet gestart. De functionaliteit kan beperkt zijn totdat het contract actief wordt."
     },
     "abort": {
-      "already_configured": "Alle beschikbare Tibber-huizen zijn al geconfigureerd. Elk huis kan slechts één keer worden geconfigureerd.",
-      "entry_not_found": "Tibber-configuratie-item niet gevonden.",
+      "already_configured": "Alle beschikbare Nord Pool-huizen zijn al geconfigureerd. Elk huis kan slechts één keer worden geconfigureerd.",
+      "entry_not_found": "Nord Pool-configuratie-item niet gevonden.",
       "setup_complete": "Installatie voltooid! Je kunt extra opties voor Energy Price Planner wijzigen in de integratie-opties na het sluiten van dit dialoogvenster.",
       "reauth_successful": "Herauthenticatie geslaagd. De integratie is bijgewerkt met het nieuwe toegangstoken.",
       "no_nordpool": "Geen geladen Nord Pool-integratie gevonden. Voeg eerst de Nord Pool-integratie toe (Instellingen → Apparaten & diensten)."
@@ -119,7 +119,7 @@
         },
         "offset": {
           "title": "Tijdreis-weergave instellen",
-          "description": "Bepaal hoe ver deze weergave teruggaat en hoe zij zich gedraagt.\n\nKwartierprijzen bestaan vanaf {earliest_date}, dus momenteel is maximaal **{max_days} dagen** mogelijk (**{max_years} jaar** in jaarmodus).\n\n**Aanbevolen:** minstens 2 dagen, zodat de weergave niet overlapt met de \"gisteren\"-entiteiten van het live-apparaat.\n\n**Bewaartermijn:** Tibbers historie is niet onbeperkt. Voorbij ongeveer {retention_days} dagen vindt een weergave mogelijk niets en blijven haar entiteiten onbeschikbaar.",
+          "description": "Bepaal hoe ver deze weergave teruggaat en hoe zij zich gedraagt.\n\nKwartierprijzen bestaan vanaf {earliest_date}, dus momenteel is maximaal **{max_days} dagen** mogelijk (**{max_years} jaar** in jaarmodus).\n\n**Aanbevolen:** minstens 2 dagen, zodat de weergave niet overlapt met de \"gisteren\"-entiteiten van het live-apparaat.\n\n**Bewaartermijn:** Nord Pools historie is niet onbeperkt. Voorbij ongeveer {retention_days} dagen vindt een weergave mogelijk niets en blijven haar entiteiten onbeschikbaar.",
           "data": {
             "virtual_time_offset_days": "Dagen terug",
             "virtual_time_offset_years": "Jaren terug",
@@ -133,13 +133,13 @@
             "virtual_time_offset_years": "Hoeveel jaren terug, op dezelfde maand en dag. Op 29 februari is de weergave in niet-schrikkeljaren onbeschikbaar in plaats van een nabije datum te tonen.",
             "time_offset": "Optionele fijnafstelling in uren en minuten, bovenop de verschuiving hierboven. Seconden worden genegeerd.",
             "realistic_tomorrow": "Bootst het oorspronkelijke dagverloop na: de prijzen van morgen blijven verborgen tot de klok van de weergave het publicatie-uur bereikt.",
-            "tomorrow_arrival_hour": "Het uur waarop de prijzen van morgen verschijnen. Tibber publiceert ze rond 13:00 lokale tijd.",
+            "tomorrow_arrival_hour": "Het uur waarop de prijzen van morgen verschijnen. Nord Pool publiceert ze rond 13:00 lokale tijd.",
             "headless": "Maakt geen prijsentiteiten aan voor deze weergave. De gegevens worden wel opgehaald en blijven beschikbaar via de services en grafieken."
           }
         },
         "reconfigure": {
           "title": "Tijdreis-weergave opnieuw instellen",
-          "description": "Pas de verschuiving en het gedrag van deze weergave aan. De verschuivingsmodus blijft ongewijzigd.\n\n**Toont nu:** {preview}\n\n**Bewaartermijn:** Tibbers historie is niet onbeperkt. Voorbij ongeveer {retention_days} dagen vindt een weergave mogelijk niets en blijven haar entiteiten onbeschikbaar.",
+          "description": "Pas de verschuiving en het gedrag van deze weergave aan. De verschuivingsmodus blijft ongewijzigd.\n\n**Toont nu:** {preview}\n\n**Bewaartermijn:** Nord Pools historie is niet onbeperkt. Voorbij ongeveer {retention_days} dagen vindt een weergave mogelijk niets en blijven haar entiteiten onbeschikbaar.",
           "data": {
             "virtual_time_offset_days": "Dagen terug",
             "virtual_time_offset_years": "Jaren terug",
@@ -153,14 +153,14 @@
             "virtual_time_offset_years": "Hoeveel jaren terug, op dezelfde maand en dag. Op 29 februari is de weergave in niet-schrikkeljaren onbeschikbaar in plaats van een nabije datum te tonen.",
             "time_offset": "Optionele fijnafstelling in uren en minuten, bovenop de verschuiving hierboven. Seconden worden genegeerd.",
             "realistic_tomorrow": "Bootst het oorspronkelijke dagverloop na: de prijzen van morgen blijven verborgen tot de klok van de weergave het publicatie-uur bereikt.",
-            "tomorrow_arrival_hour": "Het uur waarop de prijzen van morgen verschijnen. Tibber publiceert ze rond 13:00 lokale tijd.",
+            "tomorrow_arrival_hour": "Het uur waarop de prijzen van morgen verschijnen. Nord Pool publiceert ze rond 13:00 lokale tijd.",
             "headless": "Maakt geen prijsentiteiten aan voor deze weergave. De gegevens worden wel opgehaald en blijven beschikbaar via de services en grafieken."
           }
         }
       },
       "error": {
         "no_time_offset": "Een weergave zonder verschuiving toont precies wat het live-apparaat al toont. Kies hoe ver terug hij moet reizen, of voeg een tijdverschuiving toe.",
-        "before_quarter_hourly": "**Geen kwartierprijzen voor die datum.**\n\nTibber schakelde op {earliest_date} over op kwartierprijzen; deze weergave zou niets kunnen tonen. Kies een kleinere verschuiving."
+        "before_quarter_hourly": "**Geen kwartierprijzen voor die datum.**\n\nNord Pool schakelde op {earliest_date} over op kwartierprijzen; deze weergave zou niets kunnen tonen. Kies een kleinere verschuiving."
       },
       "abort": {
         "already_configured": "**Een tijdreisweergave met exact deze tijdverschuiving bestaat al.**\n\nKies een andere verschuiving.",
@@ -229,7 +229,7 @@
       },
       "price_level": {
         "title": "🏷️ Prijsniveau-instellingen",
-        "description": "**Configureer stabilisatie voor Tibbers prijsniveau-classificatie (zeer goedkoop/goedkoop/normaal/duur/zeer duur).**\n\nTibbers API levert een prijsniveau-veld voor elk interval. Deze instelling egaliseer korte fluctuaties om instabiliteit in automatiseringen te voorkomen.{entity_warning}",
+        "description": "**Configureer stabilisatie voor Nord Pools prijsniveau-classificatie (zeer goedkoop/goedkoop/normaal/duur/zeer duur).**\n\nNord Pools API levert een prijsniveau-veld voor elk interval. Deze instelling egaliseer korte fluctuaties om instabiliteit in automatiseringen te voorkomen.{entity_warning}",
         "data": {
           "price_level_gap_tolerance": "Gap-tolerantie"
         },
@@ -413,7 +413,7 @@
       },
       "reset_to_defaults": {
         "title": "🔄 Standaardwaarden Herstellen",
-        "description": "⚠️ **Waarschuwing:** Dit zal **ALLE** instellingen naar fabrieksinstellingen terugzetten.\n\n**Wat wordt gereset:**\n• Alle prijsbeoordeling drempelwaarden\n• Alle volatiliteit drempelwaarden\n• Alle prijstrend drempelwaarden\n• Alle beste prijsperiode instellingen\n• Alle piekprijs periode instellingen\n• Weergave-instellingen\n• Algemene instellingen\n\n**Wat wordt NIET gereset:**\n• Je Tibber API-token\n• Geselecteerd huis\n• Valuta\n\n**💡 Tip:** Dit is handig als je opnieuw wilt beginnen na het experimenteren met instellingen.",
+        "description": "⚠️ **Waarschuwing:** Dit zal **ALLE** instellingen naar fabrieksinstellingen terugzetten.\n\n**Wat wordt gereset:**\n• Alle prijsbeoordeling drempelwaarden\n• Alle volatiliteit drempelwaarden\n• Alle prijstrend drempelwaarden\n• Alle beste prijsperiode instellingen\n• Alle piekprijs periode instellingen\n• Weergave-instellingen\n• Algemene instellingen\n\n**Wat wordt NIET gereset:**\n• Je Nord Pool API-token\n• Geselecteerd huis\n• Valuta\n\n**💡 Tip:** Dit is handig als je opnieuw wilt beginnen na het experimenteren met instellingen.",
         "data": {
           "confirm_reset": "Ja, reset alles naar standaardwaarden"
         },
@@ -435,8 +435,8 @@
       }
     },
     "error": {
-      "auth": "Het Tibber-toegangstoken is ongeldig.",
-      "connection": "Kan geen verbinding maken met Tibber. Controleer je internetverbinding.",
+      "auth": "Het Nord Pool-toegangstoken is ongeldig.",
+      "connection": "Kan geen verbinding maken met Nord Pool. Controleer je internetverbinding.",
       "unknown": "Er is een onverwachte fout opgetreden. Controleer de logs voor details.",
       "cannot_connect": "Verbinding mislukt",
       "invalid_access_token": "Ongeldig toegangstoken",
@@ -463,7 +463,7 @@
       "invalid_trend_strongly_falling_greater_than_falling": "Sterk dalende drempel moet lager (meer negatief) zijn dan dalende drempel"
     },
     "abort": {
-      "entry_not_found": "Tibber-configuratie-item niet gevonden.",
+      "entry_not_found": "Nord Pool-configuratie-item niet gevonden.",
       "reset_cancelled": "Reset geannuleerd. Er zijn geen wijzigingen aangebracht in je configuratie.",
       "reset_successful": "✅ Alle instellingen zijn teruggezet naar fabrieksinstellingen. Je configuratie is nu als een nieuwe installatie.",
       "finished": "Configuratie voltooid."
@@ -5397,23 +5397,23 @@
   "issues": {
     "tomorrow_data_missing": {
       "title": "Morgen prijsgegevens ontbreken voor {home_name}",
-      "description": "Morgen elektriciteitsprijs gegevens zijn nog steeds niet beschikbaar na {warning_hour}:00. Dit is ongebruikelijk, omdat Tibber normaal gesproken morgen prijzen publiceert in de middag (rond 13:00-14:00 CET).\n\nMogelijke oorzaken:\n- Tibber heeft morgen prijzen nog niet gepubliceerd\n- Tijdelijke API-problemen\n- Je elektriciteitsleverancier heeft nog geen prijzen ingediend bij Tibber\n\nDit probleem lost zich automatisch op zodra morgen gegevens beschikbaar worden. Als dit na 20:00 aanhoudt, controleer dan de Tibber-app of neem contact op met Tibber support."
+      "description": "Morgen elektriciteitsprijs gegevens zijn nog steeds niet beschikbaar na {warning_hour}:00. Dit is ongebruikelijk, omdat Nord Pool normaal gesproken morgen prijzen publiceert in de middag (rond 13:00-14:00 CET).\n\nMogelijke oorzaken:\n- Nord Pool heeft morgen prijzen nog niet gepubliceerd\n- Tijdelijke API-problemen\n- Je elektriciteitsleverancier heeft nog geen prijzen ingediend bij Nord Pool\n\nDit probleem lost zich automatisch op zodra morgen gegevens beschikbaar worden. Als dit na 20:00 aanhoudt, controleer dan de Nord Pool-app of neem contact op met Nord Pool support."
     },
     "rate_limit_exceeded": {
       "title": "API rate limiet overschreden voor {home_name}",
-      "description": "De Tibber API heeft deze integratie beperkt na {error_count} opeenvolgende fouten. Dit betekent dat verzoeken te frequent worden gedaan.\n\nDe integratie zal automatisch opnieuw proberen met toenemende vertragingen. Dit probleem lost zich op zodra de rate limiet verloopt.\n\nAls dit meerdere uren aanhoudt, overweeg dan:\n- Te controleren of meerdere Home Assistant instanties hetzelfde API-token gebruiken\n- Te verifiëren dat geen andere applicaties intensief je Tibber API-token gebruiken\n- De update frequentie te verlagen als je deze hebt aangepast"
+      "description": "De Nord Pool API heeft deze integratie beperkt na {error_count} opeenvolgende fouten. Dit betekent dat verzoeken te frequent worden gedaan.\n\nDe integratie zal automatisch opnieuw proberen met toenemende vertragingen. Dit probleem lost zich op zodra de rate limiet verloopt.\n\nAls dit meerdere uren aanhoudt, overweeg dan:\n- Te controleren of meerdere Home Assistant instanties hetzelfde API-token gebruiken\n- Te verifiëren dat geen andere applicaties intensief je Nord Pool API-token gebruiken\n- De update frequentie te verlagen als je deze hebt aangepast"
     },
     "api_outage": {
-      "title": "Tibber API niet beschikbaar voor {home_name}",
-      "description": "Sinds {since} zijn er geen verse prijsgegevens meer van Tibber ontvangen. De integratie blijft lokaal gecachete prijzen gebruiken waar beschikbaar, dus je sensoren kunnen blijven werken - maar ze kunnen onbeschikbaar worden als de storing aanhoudt (de prijzen van morgen kunnen bijvoorbeeld ontbreken).\n\nDit wordt meestal veroorzaakt door een tijdelijke Tibber-storing of een netwerkprobleem. De integratie probeert bij elke updatecyclus automatisch opnieuw en lost dit probleem op zodra er weer verse gegevens binnenkomen.\n\nAls dit aanhoudt, controleer de Tibber servicestatus, je internetverbinding en of je API-token nog geldig is (authenticeer opnieuw indien gevraagd)."
+      "title": "Nord Pool API niet beschikbaar voor {home_name}",
+      "description": "Sinds {since} zijn er geen verse prijsgegevens meer van Nord Pool ontvangen. De integratie blijft lokaal gecachete prijzen gebruiken waar beschikbaar, dus je sensoren kunnen blijven werken - maar ze kunnen onbeschikbaar worden als de storing aanhoudt (de prijzen van morgen kunnen bijvoorbeeld ontbreken).\n\nDit wordt meestal veroorzaakt door een tijdelijke Nord Pool-storing of een netwerkprobleem. De integratie probeert bij elke updatecyclus automatisch opnieuw en lost dit probleem op zodra er weer verse gegevens binnenkomen.\n\nAls dit aanhoudt, controleer de Nord Pool servicestatus, je internetverbinding en of je API-token nog geldig is (authenticeer opnieuw indien gevraagd)."
     },
     "home_not_found": {
-      "title": "Huis {home_name} niet gevonden in Tibber-account",
+      "title": "Huis {home_name} niet gevonden in Nord Pool-account",
       "fix_flow": {
         "step": {
           "confirm": {
             "title": "{home_name} verwijderen?",
-            "description": "De woning die in deze integratie is ingesteld (item-ID: {entry_id}) is niet meer beschikbaar in je Tibber-account. Dat gebeurt meestal als:\n- de woning uit je Tibber-account is verwijderd\n- de woning naar een ander Tibber-account is verplaatst\n- de toegang tot deze woning is ingetrokken\n\nBevestig je, dan wordt het item {home_name} uit Home Assistant verwijderd, met zijn apparaten en entiteiten (de opgeslagen geschiedenis blijft). Voeg de woning opnieuw toe als je hem wilt blijven volgen. Komt hij terug in je account (bijv. omdat de toegang is hersteld), dan verdwijnt deze melding vanzelf."
+            "description": "De woning die in deze integratie is ingesteld (item-ID: {entry_id}) is niet meer beschikbaar in je Nord Pool-account. Dat gebeurt meestal als:\n- de woning uit je Nord Pool-account is verwijderd\n- de woning naar een ander Nord Pool-account is verplaatst\n- de toegang tot deze woning is ingetrokken\n\nBevestig je, dan wordt het item {home_name} uit Home Assistant verwijderd, met zijn apparaten en entiteiten (de opgeslagen geschiedenis blijft). Voeg de woning opnieuw toe als je hem wilt blijven volgen. Komt hij terug in je account (bijv. omdat de toegang is hersteld), dan verdwijnt deze melding vanzelf."
           }
         }
       }
@@ -5491,7 +5491,7 @@
       "message": "Gebruikersgegevens zijn nog niet beschikbaar. Wacht tot de eerste gegevensupdate is voltooid."
     },
     "timezone_not_found": {
-      "message": "Kon de tijdzone van het huis niet bepalen. Controleer de huisconfiguratie in je Tibber-account."
+      "message": "Kon de tijdzone van het huis niet bepalen. Controleer de huisconfiguratie in je Nord Pool-account."
     },
     "end_before_start": {
       "message": "Het eindtijdstip ({search_end}) moet na het starttijdstip ({search_start}) liggen. Controleer je tijdparameters en eventuele day-offsets."
@@ -5633,7 +5633,7 @@
       "fields": {
         "entry_id": {
           "name": "Item-ID",
-          "description": "De configuratie entry ID voor de Tibber integratie."
+          "description": "De configuratie entry ID voor de Nord Pool integratie."
         },
         "view_id": {
           "name": "Tijdreisweergave",
@@ -5655,7 +5655,7 @@
       "fields": {
         "entry_id": {
           "name": "Invoer-ID",
-          "description": "Het configuratie-invoer-ID voor de Tibber-integratie."
+          "description": "Het configuratie-invoer-ID voor de Nord Pool-integratie."
         },
         "view_id": {
           "name": "Tijdreisweergave",
@@ -5667,7 +5667,7 @@
         },
         "level_type": {
           "name": "Niveautype",
-          "description": "Selecteer welke prijsniveauclassificatie gevisualiseerd moet worden: 'rating_level' (laag/normaal/hoog op basis van jouw geconfigureerde drempelwaarden) of 'level' (Tibber API-niveaus: zeer goedkoop/goedkoop/normaal/duur/zeer duur)."
+          "description": "Selecteer welke prijsniveauclassificatie gevisualiseerd moet worden: 'rating_level' (laag/normaal/hoog op basis van jouw geconfigureerde drempelwaarden) of 'level' (Nord Pool API-niveaus: zeer goedkoop/goedkoop/normaal/duur/zeer duur)."
         },
         "resolution": {
           "name": "Resolutie",
@@ -5697,7 +5697,7 @@
       "fields": {
         "entry_id": {
           "name": "Invoer-ID",
-          "description": "Het configuratie-invoer-ID voor de Tibber-integratie."
+          "description": "Het configuratie-invoer-ID voor de Nord Pool-integratie."
         },
         "view_id": {
           "name": "Tijdreisweergave",
@@ -5723,7 +5723,7 @@
     },
     "get_chartdata": {
       "name": "Grafiekdata Ophalen",
-      "description": "Geeft prijsgegevens terug in een eenvoudig grafiekvriendelijk formaat compatibel met de Tibber Core-integratie outputstructuur. Perfect voor gebruik met populaire grafiekkaarten zoals ha-price-timeline-card, ApexCharts Card, Plotly Graph Card, Mini Graph Card of de ingebouwde History Graph Card. Veldnamen en gegevensstructuur kunnen worden aangepast aan de vereisten van je grafiek.",
+      "description": "Geeft prijsgegevens terug in een eenvoudig grafiekvriendelijk formaat compatibel met de Nord Pool Core-integratie outputstructuur. Perfect voor gebruik met populaire grafiekkaarten zoals ha-price-timeline-card, ApexCharts Card, Plotly Graph Card, Mini Graph Card of de ingebouwde History Graph Card. Veldnamen en gegevensstructuur kunnen worden aangepast aan de vereisten van je grafiek.",
       "sections": {
         "general": {
           "name": "Algemeen",
@@ -5757,7 +5757,7 @@
       "fields": {
         "entry_id": {
           "name": "Item-ID",
-          "description": "De config-item-ID voor de Tibber-integratie."
+          "description": "De config-item-ID voor de Nord Pool-integratie."
         },
         "view_id": {
           "name": "Tijdreisweergave",
@@ -5797,7 +5797,7 @@
         },
         "include_level": {
           "name": "Prijsniveau opnemen",
-          "description": "Voeg het Tibber-prijsniveauveld (zeer goedkoop/goedkoop/normaal/duur/zeer duur) toe aan elk gegevenspunt."
+          "description": "Voeg het Nord Pool-prijsniveauveld (zeer goedkoop/goedkoop/normaal/duur/zeer duur) toe aan elk gegevenspunt."
         },
         "include_rating_level": {
           "name": "Prijsbeoordeling opnemen",
@@ -5809,15 +5809,15 @@
         },
         "include_energy": {
           "name": "Energieprijs opnemen",
-          "description": "De kale energie-/spotprijs (exclusief belastingen en heffingen) opnemen in elk gegevenspunt. Dit is het 'energy'-veld uit de Tibber-API, handig voor teruglever-/salderingsberekeningen."
+          "description": "De kale energie-/spotprijs (exclusief belastingen en heffingen) opnemen in elk gegevenspunt. Dit is het 'energy'-veld uit de Nord Pool-API, handig voor teruglever-/salderingsberekeningen."
         },
         "include_tax": {
           "name": "Belasting opnemen",
-          "description": "Het belastingdeel van de prijs opnemen in elk gegevenspunt. Dit is het 'tax'-veld uit de Tibber-API, dat heffingen, belastingen en netwerkkosten vertegenwoordigt."
+          "description": "Het belastingdeel van de prijs opnemen in elk gegevenspunt. Dit is het 'tax'-veld uit de Nord Pool-API, dat heffingen, belastingen en netwerkkosten vertegenwoordigt."
         },
         "level_filter": {
           "name": "Prijsniveaufilter",
-          "description": "Intervallen filteren om alleen specifieke Tibber-prijsniveaus op te nemen (zeer goedkoop/goedkoop/normaal/duur/zeer duur). Indien niet opgegeven, worden alle niveaus opgenomen."
+          "description": "Intervallen filteren om alleen specifieke Nord Pool-prijsniveaus op te nemen (zeer goedkoop/goedkoop/normaal/duur/zeer duur). Indien niet opgegeven, worden alle niveaus opgenomen."
         },
         "rating_level_filter": {
           "name": "Prijsbeoordeling Filter",
@@ -5879,11 +5879,11 @@
     },
     "refresh_user_data": {
       "name": "Gebruikersgegevens vernieuwen",
-      "description": "Forceert een vernieuwing van de gebruikersgegevens (huizen, profielinformatie) van de Tibber API. Dit kan handig zijn na het maken van wijzigingen in je Tibber-account of bij het oplossen van verbindingsproblemen.",
+      "description": "Forceert een vernieuwing van de gebruikersgegevens (huizen, profielinformatie) van de Nord Pool API. Dit kan handig zijn na het maken van wijzigingen in je Nord Pool-account of bij het oplossen van verbindingsproblemen.",
       "fields": {
         "entry_id": {
           "name": "Item-ID",
-          "description": "De config-item-ID voor de Tibber-integratie."
+          "description": "De config-item-ID voor de Nord Pool-integratie."
         }
       }
     },
@@ -5901,7 +5901,7 @@
         },
         "price_filter": {
           "name": "Prijsniveaufilter",
-          "description": "Beperk het zoeken tot intervallen binnen het opgegeven Tibber-prijsniveaubereik."
+          "description": "Beperk het zoeken tot intervallen binnen het opgegeven Nord Pool-prijsniveaubereik."
         },
         "search_tuning": {
           "name": "Zoekalgoritme-fijnafstelling",
@@ -5919,7 +5919,7 @@
       "fields": {
         "entry_id": {
           "name": "Item-ID",
-          "description": "De config-item-ID voor de Tibber-integratie."
+          "description": "De config-item-ID voor de Nord Pool-integratie."
         },
         "view_id": {
           "name": "Tijdreisweergave",
@@ -5979,11 +5979,11 @@
         },
         "max_price_level": {
           "name": "Maximaal prijsniveau",
-          "description": "Overweeg alleen intervallen op of onder dit Tibber-prijsniveau. very_cheap = meest restrictief, very_expensive = geen beperking."
+          "description": "Overweeg alleen intervallen op of onder dit Nord Pool-prijsniveau. very_cheap = meest restrictief, very_expensive = geen beperking."
         },
         "min_price_level": {
           "name": "Minimaal prijsniveau",
-          "description": "Overweeg alleen intervallen op of boven dit Tibber-prijsniveau. Nuttig voor find_most_expensive om te focussen op echt dure intervallen."
+          "description": "Overweeg alleen intervallen op of boven dit Nord Pool-prijsniveau. Nuttig voor find_most_expensive om te focussen op echt dure intervallen."
         },
         "include_comparison_details": {
           "name": "Vergelijkingsdetails meenemen",
@@ -6025,7 +6025,7 @@
         },
         "price_filter": {
           "name": "Prijsniveaufilter",
-          "description": "Beperk het zoeken tot intervallen binnen het opgegeven Tibber-prijsniveaubereik."
+          "description": "Beperk het zoeken tot intervallen binnen het opgegeven Nord Pool-prijsniveaubereik."
         },
         "search_tuning": {
           "name": "Zoekalgoritme-fijnafstelling",
@@ -6043,7 +6043,7 @@
       "fields": {
         "entry_id": {
           "name": "Item-ID",
-          "description": "De config-item-ID voor de Tibber-integratie."
+          "description": "De config-item-ID voor de Nord Pool-integratie."
         },
         "view_id": {
           "name": "Tijdreisweergave",
@@ -6103,11 +6103,11 @@
         },
         "max_price_level": {
           "name": "Maximaal prijsniveau",
-          "description": "Overweeg alleen intervallen op of onder dit Tibber-prijsniveau. very_cheap = meest restrictief, very_expensive = geen beperking."
+          "description": "Overweeg alleen intervallen op of onder dit Nord Pool-prijsniveau. very_cheap = meest restrictief, very_expensive = geen beperking."
         },
         "min_price_level": {
           "name": "Minimaal prijsniveau",
-          "description": "Overweeg alleen intervallen op of boven dit Tibber-prijsniveau. Nuttig voor find_most_expensive om te focussen op echt dure intervallen."
+          "description": "Overweeg alleen intervallen op of boven dit Nord Pool-prijsniveau. Nuttig voor find_most_expensive om te focussen op echt dure intervallen."
         },
         "include_comparison_details": {
           "name": "Vergelijkingsdetails meenemen",
@@ -6149,7 +6149,7 @@
         },
         "price_filter": {
           "name": "Prijsniveaufilter",
-          "description": "Beperk het zoeken tot intervallen binnen het opgegeven Tibber-prijsniveaubereik."
+          "description": "Beperk het zoeken tot intervallen binnen het opgegeven Nord Pool-prijsniveaubereik."
         },
         "search_tuning": {
           "name": "Zoekalgoritme-fijnafstelling",
@@ -6167,7 +6167,7 @@
       "fields": {
         "entry_id": {
           "name": "Item-ID",
-          "description": "De config-item-ID voor de Tibber-integratie."
+          "description": "De config-item-ID voor de Nord Pool-integratie."
         },
         "view_id": {
           "name": "Tijdreisweergave",
@@ -6231,11 +6231,11 @@
         },
         "max_price_level": {
           "name": "Maximaal prijsniveau",
-          "description": "Overweeg alleen intervallen op of onder dit Tibber-prijsniveau. very_cheap = meest restrictief, very_expensive = geen beperking."
+          "description": "Overweeg alleen intervallen op of onder dit Nord Pool-prijsniveau. very_cheap = meest restrictief, very_expensive = geen beperking."
         },
         "min_price_level": {
           "name": "Minimaal prijsniveau",
-          "description": "Overweeg alleen intervallen op of boven dit Tibber-prijsniveau. Nuttig voor find_most_expensive om te focussen op echt dure intervallen."
+          "description": "Overweeg alleen intervallen op of boven dit Nord Pool-prijsniveau. Nuttig voor find_most_expensive om te focussen op echt dure intervallen."
         },
         "include_comparison_details": {
           "name": "Vergelijkingsdetails meenemen",
@@ -6277,7 +6277,7 @@
         },
         "price_filter": {
           "name": "Prijsniveaufilter",
-          "description": "Beperk het zoeken tot intervallen binnen het opgegeven Tibber-prijsniveaubereik."
+          "description": "Beperk het zoeken tot intervallen binnen het opgegeven Nord Pool-prijsniveaubereik."
         },
         "search_tuning": {
           "name": "Zoekalgoritme-fijnafstelling",
@@ -6295,7 +6295,7 @@
       "fields": {
         "entry_id": {
           "name": "Item-ID",
-          "description": "De config-item-ID voor de Tibber-integratie."
+          "description": "De config-item-ID voor de Nord Pool-integratie."
         },
         "view_id": {
           "name": "Tijdreisweergave",
@@ -6359,11 +6359,11 @@
         },
         "max_price_level": {
           "name": "Maximaal prijsniveau",
-          "description": "Overweeg alleen intervallen op of onder dit Tibber-prijsniveau. very_cheap = meest restrictief, very_expensive = geen beperking."
+          "description": "Overweeg alleen intervallen op of onder dit Nord Pool-prijsniveau. very_cheap = meest restrictief, very_expensive = geen beperking."
         },
         "min_price_level": {
           "name": "Minimaal prijsniveau",
-          "description": "Overweeg alleen intervallen op of boven dit Tibber-prijsniveau. Nuttig voor find_most_expensive om te focussen op echt dure intervallen."
+          "description": "Overweeg alleen intervallen op of boven dit Nord Pool-prijsniveau. Nuttig voor find_most_expensive om te focussen op echt dure intervallen."
         },
         "include_comparison_details": {
           "name": "Vergelijkingsdetails meenemen",
@@ -6405,7 +6405,7 @@
         },
         "price_filter": {
           "name": "Prijsniveaufilter",
-          "description": "Beperk het zoeken tot intervallen binnen het opgegeven Tibber-prijsniveaubereik."
+          "description": "Beperk het zoeken tot intervallen binnen het opgegeven Nord Pool-prijsniveaubereik."
         },
         "search_tuning": {
           "name": "Zoekalgoritme-fijnafstelling",
@@ -6419,7 +6419,7 @@
       "fields": {
         "entry_id": {
           "name": "Item-ID",
-          "description": "De config-item-ID voor de Tibber-integratie."
+          "description": "De config-item-ID voor de Nord Pool-integratie."
         },
         "view_id": {
           "name": "Tijdreisweergave",
@@ -6483,11 +6483,11 @@
         },
         "max_price_level": {
           "name": "Maximaal prijsniveau",
-          "description": "Overweeg alleen intervallen op of onder dit Tibber-prijsniveau. very_cheap = meest restrictief, very_expensive = geen beperking."
+          "description": "Overweeg alleen intervallen op of onder dit Nord Pool-prijsniveau. very_cheap = meest restrictief, very_expensive = geen beperking."
         },
         "min_price_level": {
           "name": "Minimaal prijsniveau",
-          "description": "Overweeg alleen intervallen op of boven dit Tibber-prijsniveau. Nuttig voor find_most_expensive om te focussen op echt dure intervallen."
+          "description": "Overweeg alleen intervallen op of boven dit Nord Pool-prijsniveau. Nuttig voor find_most_expensive om te focussen op echt dure intervallen."
         },
         "include_comparison_details": {
           "name": "Vergelijkingsdetails opnemen",
@@ -6537,7 +6537,7 @@
         },
         "price_filter": {
           "name": "Prijsniveaufilter",
-          "description": "Beperk het zoeken tot intervallen binnen het opgegeven Tibber-prijsniveau."
+          "description": "Beperk het zoeken tot intervallen binnen het opgegeven Nord Pool-prijsniveau."
         },
         "search_tuning": {
           "name": "Zoekalgoritme-afstemming",
@@ -6555,7 +6555,7 @@
       "fields": {
         "entry_id": {
           "name": "Item-ID",
-          "description": "De configuratie-item-ID voor de Tibber-integratie."
+          "description": "De configuratie-item-ID voor de Nord Pool-integratie."
         },
         "view_id": {
           "name": "Tijdreisweergave",
@@ -6635,11 +6635,11 @@
         },
         "max_price_level": {
           "name": "Maximaal prijsniveau",
-          "description": "Overweeg alleen intervallen op of onder dit Tibber-prijsniveau. very_cheap = meest beperkend, very_expensive = geen beperking."
+          "description": "Overweeg alleen intervallen op of onder dit Nord Pool-prijsniveau. very_cheap = meest beperkend, very_expensive = geen beperking."
         },
         "min_price_level": {
           "name": "Minimaal prijsniveau",
-          "description": "Overweeg alleen intervallen op of boven dit Tibber-prijsniveau. Handig om onrealistisch goedkope vensters met alleen negatieve prijzen uit te sluiten bij gemengde zoekopdrachten."
+          "description": "Overweeg alleen intervallen op of boven dit Nord Pool-prijsniveau. Handig om onrealistisch goedkope vensters met alleen negatieve prijzen uit te sluiten bij gemengde zoekopdrachten."
         },
         "include_comparison_details": {
           "name": "Vergelijkingsdetails opnemen",
@@ -6733,7 +6733,7 @@
   "selector": {
     "account_choice": {
       "options": {
-        "new_token": "Nieuw Tibber account API-token toevoegen"
+        "new_token": "Nieuw Nord Pool account API-token toevoegen"
       }
     },
     "day": {
@@ -6760,7 +6760,7 @@
     "level_type": {
       "options": {
         "rating_level": "Beoordelingsniveau (laag/normaal/hoog)",
-        "level": "Tibber Niveau (zeer goedkoop tot zeer duur)"
+        "level": "Nord Pool Niveau (zeer goedkoop tot zeer duur)"
       }
     },
     "level_filter": {

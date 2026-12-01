@@ -27,7 +27,11 @@ come from upstream unchanged. Only the **price source** is different:
 - `config_flow_handlers/user_flow.py` – `async_step_user` now asks for the Nord Pool source.
 - `config_flow_handlers/options_flow.py` – extra menu item *Price parameters*.
 - `__init__.py`, `const.py` – drop caches when price parameters change.
-- `manifest.json`, translations – fork metadata and new strings.
+- `manifest.json`, translations – fork metadata and new strings; user-visible "Tibber" reads
+  "Nord Pool" (applied by `tools/fork/rebrand.sh`).
+- `frontend/cards/compare-chart.js` – chart card option `compare_device_id`: a second, dashed
+  price line (e.g. feed-in next to consumption); the header shows ↓ own price and ↑ compared
+  price for the slot under the cursor, or now. `chart-card.js` got two small hooks for it.
 - `tests/test_fork_nordpool_source.py` – tests for the above.
 
 ## Updating from upstream
@@ -53,6 +57,6 @@ Conflicts are normally limited to the files listed above.
 - Automated tests: the full upstream suite passes, plus fork tests that run the config
   flow, setup and options flow against a simulated Nord Pool action.
 - Real-world testing: in progress (Home Assistant 2026.11, area NL).
-- Known limitations: some UI texts and descriptions still mention Tibber; metadata
+- Known limitations: metadata
   sensors that only Tibber provides (e.g. estimated annual consumption) stay unavailable.
 - Maturity: **experimental**.

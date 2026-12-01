@@ -19,7 +19,7 @@ import { FEATURE_NAMES, languageStrings } from "./strings.js";
 import { TibberPricesCardWindow } from "./base.js";
 import { TibberPricesForecastCard } from "./forecast-card.js";
 import { TibberPricesNowCard } from "./now-card.js";
-import { TibberPricesChartCard } from "./chart-card.js";
+import { EnergyPricePlannerCompareChartCard } from "./compare-chart.js";
 import { TibberPricesEnergyCard } from "./energy-card.js";
 import { TibberPricesOutlookFeature } from "./outlook-feature.js";
 
@@ -46,7 +46,7 @@ function registerElements() {
     customElements.define("energy-price-planner-now-card", TibberPricesNowCard);
   }
   if (!customElements.get("energy-price-planner-chart-card")) {
-    customElements.define("energy-price-planner-chart-card", TibberPricesChartCard);
+    customElements.define("energy-price-planner-chart-card", EnergyPricePlannerCompareChartCard);
   }
   if (!customElements.get("energy-price-planner-energy-card")) {
     customElements.define("energy-price-planner-energy-card", TibberPricesEnergyCard);

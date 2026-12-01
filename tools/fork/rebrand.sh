@@ -24,3 +24,12 @@ find custom_components tests scripts -depth \( -name "*tibber_prices*" -o -name 
 done
 # the module rename changes import order; let ruff re-sort if available
 command -v ruff >/dev/null && ruff check --select I --fix -q custom_components tests scripts || true
+# user-visible texts: the price source is Nord Pool, not Tibber (identifiers like TibberPrices* stay)
+for f in custom_components/energy_price_planner/translations/*.json \
+         custom_components/energy_price_planner/custom_translations/*.json \
+         custom_components/energy_price_planner/frontend/cards/strings.js \
+         custom_components/energy_price_planner/services.yaml \
+         $(find custom_components/energy_price_planner/blueprints -name "*.yaml" 2>/dev/null); do
+  [ -f "$f" ] || continue
+  perl -pi -e "s/(?<![A-Za-mo-z])Tibber(?=['’]s\b)/Nord Pool/g; s/(?<![A-Za-mo-z])Tibbers\b/Nord Pools/g; s/(?<![A-Za-mo-z])Tibber(?![A-Za-z])/Nord Pool/g" "$f"
+done

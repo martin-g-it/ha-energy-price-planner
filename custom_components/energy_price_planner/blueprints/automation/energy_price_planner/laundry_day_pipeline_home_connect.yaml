@@ -346,7 +346,7 @@ actions:
           _n_title: "🧺 Laundry Day — Setup Required"
           _n_message: >
             Install the Energy Price Planner integration and
-            configure your Tibber account.
+            configure your Nord Pool account.
       - choose:
           - conditions:
               - condition: template

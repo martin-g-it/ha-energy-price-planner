@@ -196,7 +196,7 @@ actions:
                     title: "👕 Washing Machine — Setup Required"
                     message: >
                       The Energy Price Planner integration is not installed or not
-                      configured. Install it and set up your Tibber
+                      configured. Install it and set up your Nord Pool
                       account before using this blueprint.
       - stop: "Energy Price Planner integration not found"
 

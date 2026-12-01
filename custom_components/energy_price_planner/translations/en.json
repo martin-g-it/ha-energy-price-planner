@@ -3,7 +3,7 @@
     "step": {
       "account_choice": {
         "title": "Choose Account",
-        "description": "You can add another home of an existing Tibber account or enter a new API token for a different account.",
+        "description": "You can add another home of an existing Nord Pool account or enter a new API token for a different account.",
         "data": {
           "account_choice": "Account"
         },
@@ -55,8 +55,8 @@
         "submit": "Select Home"
       },
       "reauth_confirm": {
-        "title": "Reauthenticate Tibber Price Integration",
-        "description": "The access token for Tibber is no longer valid. Please enter a new API access token to continue using this integration.\n\nTo generate a new API access token, visit [{tibber_url}]({tibber_url}).",
+        "title": "Reauthenticate Nord Pool Price Integration",
+        "description": "The access token for Nord Pool is no longer valid. Please enter a new API access token to continue using this integration.\n\nTo generate a new API access token, visit [{tibber_url}]({tibber_url}).",
         "data": {
           "access_token": "API access token"
         },
@@ -64,20 +64,20 @@
       }
     },
     "error": {
-      "auth": "The Tibber Access Token is invalid.",
-      "connection": "Unable to connect to Tibber. Please check your internet connection.",
+      "auth": "The Nord Pool Access Token is invalid.",
+      "connection": "Unable to connect to Nord Pool. Please check your internet connection.",
       "unknown": "Unexpected error",
       "cannot_connect": "Failed to connect",
       "invalid_access_token": "Invalid access token",
-      "missing_homes": "The new access token does not have access to all configured homes. Please use an access token that has access to the same Tibber homes.",
+      "missing_homes": "The new access token does not have access to all configured homes. Please use an access token that has access to the same Nord Pool homes.",
       "home_already_configured": "This home is already configured in another entry. Each home can only be configured once.",
-      "no_active_subscription": "This home does not have an active Tibber contract. Only homes with active electricity contracts can be added to Home Assistant.",
-      "subscription_expired": "The Tibber contract for this home has expired. Only homes with active or future electricity contracts can be added to Home Assistant.",
-      "future_subscription_warning": "Note: This home's Tibber contract has not started yet. Functionality may be limited until the contract becomes active."
+      "no_active_subscription": "This home does not have an active Nord Pool contract. Only homes with active electricity contracts can be added to Home Assistant.",
+      "subscription_expired": "The Nord Pool contract for this home has expired. Only homes with active or future electricity contracts can be added to Home Assistant.",
+      "future_subscription_warning": "Note: This home's Nord Pool contract has not started yet. Functionality may be limited until the contract becomes active."
     },
     "abort": {
-      "already_configured": "All available Tibber homes are already configured. Each home can only be configured once.",
-      "entry_not_found": "Tibber configuration entry not found.",
+      "already_configured": "All available Nord Pool homes are already configured. Each home can only be configured once.",
+      "entry_not_found": "Nord Pool configuration entry not found.",
       "setup_complete": "Setup complete! You can change additional options for Energy Price Planner in the integration's options after closing this dialog.",
       "reauth_successful": "Reauthentication successful. The integration has been updated with the new access token.",
       "no_nordpool": "No loaded Nord Pool integration found. Add the Nord Pool integration (Settings → Devices & services) first."
@@ -119,7 +119,7 @@
         },
         "offset": {
           "title": "Configure Time-Travel View",
-          "description": "Choose how far back this view should travel and how it should behave.\n\nQuarter-hourly prices start on {earliest_date}, so at the moment you can go back at most **{max_days} days** (**{max_years} year(s)** in yearly mode).\n\n**Recommended:** at least 2 days, so the view does not overlap the \"yesterday\" entities of the live device.\n\n**Retention:** Tibber's history is not unlimited. Beyond about {retention_days} days a view may find nothing to show and its entities stay unavailable.",
+          "description": "Choose how far back this view should travel and how it should behave.\n\nQuarter-hourly prices start on {earliest_date}, so at the moment you can go back at most **{max_days} days** (**{max_years} year(s)** in yearly mode).\n\n**Recommended:** at least 2 days, so the view does not overlap the \"yesterday\" entities of the live device.\n\n**Retention:** Nord Pool's history is not unlimited. Beyond about {retention_days} days a view may find nothing to show and its entities stay unavailable.",
           "data": {
             "virtual_time_offset_days": "Days Back",
             "virtual_time_offset_years": "Years Back",
@@ -129,17 +129,17 @@
             "headless": "Headless (diagnostic sensors only)"
           },
           "data_description": {
-            "virtual_time_offset_days": "How many days to travel back. Currently limited to {max_days} days by the amount of quarter-hourly data Tibber has.",
+            "virtual_time_offset_days": "How many days to travel back. Currently limited to {max_days} days by the amount of quarter-hourly data Nord Pool has.",
             "virtual_time_offset_years": "How many years to travel back, landing on the same month and day. On 29 February the view is unavailable in non-leap target years rather than showing a nearby date.",
             "time_offset": "Optional fine-tuning in hours and minutes, subtracted on top of the offset above. Seconds are ignored.",
             "realistic_tomorrow": "Reproduces the original day: tomorrow's prices stay hidden until the view's own clock reaches the arrival hour. Turn off to always show the full historical range.",
-            "tomorrow_arrival_hour": "The hour at which tomorrow's prices appear. Tibber publishes them around 13:00 local time.",
+            "tomorrow_arrival_hour": "The hour at which tomorrow's prices appear. Nord Pool publishes them around 13:00 local time.",
             "headless": "Creates no price entities for this view. The data is still fetched and remains available through the services and charts — useful for comparison views that would otherwise add dozens of entities."
           }
         },
         "reconfigure": {
           "title": "Reconfigure Time-Travel View",
-          "description": "Update this view's offset and behaviour. The offset mode stays as configured — create a second view to compare a different mode.\n\n**Currently showing:** {preview}\n\n**Retention:** Tibber's history is not unlimited. Beyond about {retention_days} days a view may find nothing to show and its entities stay unavailable.",
+          "description": "Update this view's offset and behaviour. The offset mode stays as configured — create a second view to compare a different mode.\n\n**Currently showing:** {preview}\n\n**Retention:** Nord Pool's history is not unlimited. Beyond about {retention_days} days a view may find nothing to show and its entities stay unavailable.",
           "data": {
             "virtual_time_offset_days": "Days Back",
             "virtual_time_offset_years": "Years Back",
@@ -149,18 +149,18 @@
             "headless": "Headless (diagnostic sensors only)"
           },
           "data_description": {
-            "virtual_time_offset_days": "How many days to travel back. Currently limited to {max_days} days by the amount of quarter-hourly data Tibber has.",
+            "virtual_time_offset_days": "How many days to travel back. Currently limited to {max_days} days by the amount of quarter-hourly data Nord Pool has.",
             "virtual_time_offset_years": "How many years to travel back, landing on the same month and day. On 29 February the view is unavailable in non-leap target years rather than showing a nearby date.",
             "time_offset": "Optional fine-tuning in hours and minutes, subtracted on top of the offset above. Seconds are ignored.",
             "realistic_tomorrow": "Reproduces the original day: tomorrow's prices stay hidden until the view's own clock reaches the arrival hour. Turn off to always show the full historical range.",
-            "tomorrow_arrival_hour": "The hour at which tomorrow's prices appear. Tibber publishes them around 13:00 local time.",
+            "tomorrow_arrival_hour": "The hour at which tomorrow's prices appear. Nord Pool publishes them around 13:00 local time.",
             "headless": "Creates no price entities for this view. The data is still fetched and remains available through the services and charts — useful for comparison views that would otherwise add dozens of entities."
           }
         }
       },
       "error": {
         "no_time_offset": "A view with no offset would show exactly what the live device already shows. Choose how far back it should travel, or add a time offset.",
-        "before_quarter_hourly": "**No quarter-hourly price data for that date.**\n\nTibber switched to quarter-hourly prices on {earliest_date}; this view would have nothing to show. Choose a smaller offset."
+        "before_quarter_hourly": "**No quarter-hourly price data for that date.**\n\nNord Pool switched to quarter-hourly prices on {earliest_date}; this view would have nothing to show. Choose a smaller offset."
       },
       "abort": {
         "already_configured": "**A time-travel view with this exact time offset already exists.**\n\nPlease choose a different offset.",
@@ -229,7 +229,7 @@
       },
       "price_level": {
         "title": "🏷️ Price Level Settings",
-        "description": "**Configure stabilization for Tibber's price level classification (very cheap/cheap/normal/expensive/very expensive).**\n\nTibber's API provides a price level field for each interval. This setting smooths out brief fluctuations to prevent automation instability.{entity_warning}",
+        "description": "**Configure stabilization for Nord Pool's price level classification (very cheap/cheap/normal/expensive/very expensive).**\n\nNord Pool's API provides a price level field for each interval. This setting smooths out brief fluctuations to prevent automation instability.{entity_warning}",
         "data": {
           "price_level_gap_tolerance": "Gap Tolerance"
         },
@@ -413,7 +413,7 @@
       },
       "reset_to_defaults": {
         "title": "🔄 Reset to Defaults",
-        "description": "⚠️ **Warning:** This will reset **ALL** settings to factory defaults.\n\n**What will be reset:**\n• All price rating thresholds\n• All volatility thresholds\n• All price trend thresholds\n• All best price period settings\n• All peak price period settings\n• Display settings\n• General settings\n\n**What will NOT be reset:**\n• Your Tibber API token\n• Selected home\n• Currency\n\n**💡 Tip:** This is useful if you want to start fresh after experimenting with settings.",
+        "description": "⚠️ **Warning:** This will reset **ALL** settings to factory defaults.\n\n**What will be reset:**\n• All price rating thresholds\n• All volatility thresholds\n• All price trend thresholds\n• All best price period settings\n• All peak price period settings\n• Display settings\n• General settings\n\n**What will NOT be reset:**\n• Your Nord Pool API token\n• Selected home\n• Currency\n\n**💡 Tip:** This is useful if you want to start fresh after experimenting with settings.",
         "data": {
           "confirm_reset": "Yes, reset everything to defaults"
         },
@@ -435,8 +435,8 @@
       }
     },
     "error": {
-      "auth": "The Tibber Access Token is invalid.",
-      "connection": "Unable to connect to Tibber. Please check your internet connection.",
+      "auth": "The Nord Pool Access Token is invalid.",
+      "connection": "Unable to connect to Nord Pool. Please check your internet connection.",
       "unknown": "An unexpected error occurred. Please check the logs for details.",
       "cannot_connect": "Failed to connect",
       "invalid_access_token": "Invalid access token",
@@ -463,7 +463,7 @@
       "invalid_trend_strongly_falling_greater_than_falling": "Strongly falling threshold must be less (more negative) than falling threshold"
     },
     "abort": {
-      "entry_not_found": "Tibber configuration entry not found.",
+      "entry_not_found": "Nord Pool configuration entry not found.",
       "reset_cancelled": "Reset cancelled. No changes were made to your configuration.",
       "reset_successful": "✅ All settings have been reset to factory defaults. Your configuration is now like a fresh installation.",
       "finished": "Configuration completed."
@@ -5397,23 +5397,23 @@
   "issues": {
     "tomorrow_data_missing": {
       "title": "Tomorrow's price data missing for {home_name}",
-      "description": "Tomorrow's electricity price data is still unavailable after {warning_hour}:00. This is unusual, as Tibber typically publishes tomorrow's prices in the afternoon (around 13:00-14:00 CET).\n\nPossible causes:\n- Tibber has not yet published tomorrow's prices\n- Temporary API issues\n- Your electricity provider has not submitted prices to Tibber\n\nThis issue will automatically resolve once tomorrow's data becomes available. If this persists beyond 20:00, please check the Tibber app or contact Tibber support."
+      "description": "Tomorrow's electricity price data is still unavailable after {warning_hour}:00. This is unusual, as Nord Pool typically publishes tomorrow's prices in the afternoon (around 13:00-14:00 CET).\n\nPossible causes:\n- Nord Pool has not yet published tomorrow's prices\n- Temporary API issues\n- Your electricity provider has not submitted prices to Nord Pool\n\nThis issue will automatically resolve once tomorrow's data becomes available. If this persists beyond 20:00, please check the Nord Pool app or contact Nord Pool support."
     },
     "rate_limit_exceeded": {
       "title": "API rate limit exceeded for {home_name}",
-      "description": "The Tibber API has rate-limited this integration after {error_count} consecutive errors. This means requests are being made too frequently.\n\nThe integration will automatically retry with increasing delays. This issue will resolve once the rate limit expires.\n\nIf this persists for several hours, consider:\n- Checking if multiple Home Assistant instances are using the same API token\n- Verifying no other applications are heavily using your Tibber API token\n- Reducing the update frequency if you've customized it"
+      "description": "The Nord Pool API has rate-limited this integration after {error_count} consecutive errors. This means requests are being made too frequently.\n\nThe integration will automatically retry with increasing delays. This issue will resolve once the rate limit expires.\n\nIf this persists for several hours, consider:\n- Checking if multiple Home Assistant instances are using the same API token\n- Verifying no other applications are heavily using your Nord Pool API token\n- Reducing the update frequency if you've customized it"
     },
     "api_outage": {
-      "title": "Tibber API unavailable for {home_name}",
-      "description": "No fresh price data has been received from Tibber since {since}. The integration keeps using locally cached prices where available, so your sensors may continue to work, but they can become unavailable if the outage continues (for example, tomorrow's prices may be missing).\n\nThis is usually caused by a temporary Tibber outage or a network problem. The integration retries automatically on every update cycle and clears this issue as soon as fresh data arrives.\n\nIf this persists, check the Tibber service status, your internet connection, and that your API token is still valid (re-authenticate if prompted)."
+      "title": "Nord Pool API unavailable for {home_name}",
+      "description": "No fresh price data has been received from Nord Pool since {since}. The integration keeps using locally cached prices where available, so your sensors may continue to work, but they can become unavailable if the outage continues (for example, tomorrow's prices may be missing).\n\nThis is usually caused by a temporary Nord Pool outage or a network problem. The integration retries automatically on every update cycle and clears this issue as soon as fresh data arrives.\n\nIf this persists, check the Nord Pool service status, your internet connection, and that your API token is still valid (re-authenticate if prompted)."
     },
     "home_not_found": {
-      "title": "Home {home_name} not found in Tibber account",
+      "title": "Home {home_name} not found in Nord Pool account",
       "fix_flow": {
         "step": {
           "confirm": {
             "title": "Remove {home_name}?",
-            "description": "The home configured in this integration (entry ID: {entry_id}) is no longer available in your Tibber account. This typically happens when:\n- The home was deleted from your Tibber account\n- The home was moved to a different Tibber account\n- Access to this home was revoked\n\nConfirming removes the {home_name} entry from Home Assistant, with its devices and entities (the recorded history stays). Add the home again if it should still be monitored. Should it come back to your account (e.g. access restored), this notice disappears by itself."
+            "description": "The home configured in this integration (entry ID: {entry_id}) is no longer available in your Nord Pool account. This typically happens when:\n- The home was deleted from your Nord Pool account\n- The home was moved to a different Nord Pool account\n- Access to this home was revoked\n\nConfirming removes the {home_name} entry from Home Assistant, with its devices and entities (the recorded history stays). Add the home again if it should still be monitored. Should it come back to your account (e.g. access restored), this notice disappears by itself."
           }
         }
       }
@@ -5491,7 +5491,7 @@
       "message": "User data is not yet available. Please wait for the first data update to complete."
     },
     "timezone_not_found": {
-      "message": "Could not determine the home timezone. Please verify the home configuration in your Tibber account."
+      "message": "Could not determine the home timezone. Please verify the home configuration in your Nord Pool account."
     },
     "end_before_start": {
       "message": "End time ({search_end}) must be after start time ({search_start}). Check your time parameters and any day offsets."
@@ -5633,7 +5633,7 @@
       "fields": {
         "entry_id": {
           "name": "Entry ID",
-          "description": "The config entry ID for the Tibber integration."
+          "description": "The config entry ID for the Nord Pool integration."
         },
         "view_id": {
           "name": "Time-travel view",
@@ -5655,7 +5655,7 @@
       "fields": {
         "entry_id": {
           "name": "Entry ID",
-          "description": "The config entry ID for the Tibber integration."
+          "description": "The config entry ID for the Nord Pool integration."
         },
         "view_id": {
           "name": "Time-travel view",
@@ -5667,7 +5667,7 @@
         },
         "level_type": {
           "name": "Level Type",
-          "description": "Select which price level classification to visualize: 'rating_level' (low/normal/high based on your configured thresholds) or 'level' (Tibber API levels: very cheap/cheap/normal/expensive/very expensive)."
+          "description": "Select which price level classification to visualize: 'rating_level' (low/normal/high based on your configured thresholds) or 'level' (Nord Pool API levels: very cheap/cheap/normal/expensive/very expensive)."
         },
         "resolution": {
           "name": "Resolution",
@@ -5697,7 +5697,7 @@
       "fields": {
         "entry_id": {
           "name": "Entry ID",
-          "description": "The config entry ID for the Tibber integration."
+          "description": "The config entry ID for the Nord Pool integration."
         },
         "view_id": {
           "name": "Time-travel view",
@@ -5723,7 +5723,7 @@
     },
     "get_chartdata": {
       "name": "Get Chart Data",
-      "description": "Returns price data in a simple chart-friendly format compatible with the Tibber Core integration output structure. Perfect for use with popular chart cards like ha-price-timeline-card, ApexCharts Card, Plotly Graph Card, Mini Graph Card, or the built-in History Graph Card. Field names and data structure can be customized to match your specific chart requirements.",
+      "description": "Returns price data in a simple chart-friendly format compatible with the Nord Pool Core integration output structure. Perfect for use with popular chart cards like ha-price-timeline-card, ApexCharts Card, Plotly Graph Card, Mini Graph Card, or the built-in History Graph Card. Field names and data structure can be customized to match your specific chart requirements.",
       "sections": {
         "general": {
           "name": "General",
@@ -5757,7 +5757,7 @@
       "fields": {
         "entry_id": {
           "name": "Entry ID",
-          "description": "The config entry ID for the Tibber integration."
+          "description": "The config entry ID for the Nord Pool integration."
         },
         "view_id": {
           "name": "Time-travel view",
@@ -5797,7 +5797,7 @@
         },
         "include_level": {
           "name": "Include Level",
-          "description": "Include the Tibber price level field (very cheap/cheap/normal/expensive/very expensive) in each data point."
+          "description": "Include the Nord Pool price level field (very cheap/cheap/normal/expensive/very expensive) in each data point."
         },
         "include_rating_level": {
           "name": "Include Rating Level",
@@ -5809,15 +5809,15 @@
         },
         "include_energy": {
           "name": "Include Energy Price",
-          "description": "Include the raw energy/spot price (excluding taxes and fees) in each data point. This is the 'energy' field from the Tibber API, useful for feed-in/net metering calculations."
+          "description": "Include the raw energy/spot price (excluding taxes and fees) in each data point. This is the 'energy' field from the Nord Pool API, useful for feed-in/net metering calculations."
         },
         "include_tax": {
           "name": "Include Tax",
-          "description": "Include the tax component of the price in each data point. This is the 'tax' field from the Tibber API, representing fees, taxes, and grid charges."
+          "description": "Include the tax component of the price in each data point. This is the 'tax' field from the Nord Pool API, representing fees, taxes, and grid charges."
         },
         "level_filter": {
           "name": "Level Filter",
-          "description": "Filter intervals to include only specific Tibber price levels (very cheap/cheap/normal/expensive/very expensive). If not specified, all levels are included."
+          "description": "Filter intervals to include only specific Nord Pool price levels (very cheap/cheap/normal/expensive/very expensive). If not specified, all levels are included."
         },
         "rating_level_filter": {
           "name": "Rating Level Filter",
@@ -5879,11 +5879,11 @@
     },
     "refresh_user_data": {
       "name": "Refresh User Data",
-      "description": "Forces a refresh of the user data (homes, profile information) from the Tibber API. This can be useful after making changes to your Tibber account or when troubleshooting connectivity issues.",
+      "description": "Forces a refresh of the user data (homes, profile information) from the Nord Pool API. This can be useful after making changes to your Nord Pool account or when troubleshooting connectivity issues.",
       "fields": {
         "entry_id": {
           "name": "Entry ID",
-          "description": "The config entry ID for the Tibber integration."
+          "description": "The config entry ID for the Nord Pool integration."
         }
       }
     },
@@ -5901,7 +5901,7 @@
         },
         "price_filter": {
           "name": "Price Level Filter",
-          "description": "Restrict search to intervals within the specified Tibber price level range."
+          "description": "Restrict search to intervals within the specified Nord Pool price level range."
         },
         "search_tuning": {
           "name": "Search Algorithm Tuning",
@@ -5919,7 +5919,7 @@
       "fields": {
         "entry_id": {
           "name": "Entry ID",
-          "description": "The config entry ID for the Tibber integration."
+          "description": "The config entry ID for the Nord Pool integration."
         },
         "view_id": {
           "name": "Time-travel view",
@@ -5979,11 +5979,11 @@
         },
         "max_price_level": {
           "name": "Maximum Price Level",
-          "description": "Only consider intervals at or below this Tibber price level. very_cheap = most restrictive, very_expensive = no restriction."
+          "description": "Only consider intervals at or below this Nord Pool price level. very_cheap = most restrictive, very_expensive = no restriction."
         },
         "min_price_level": {
           "name": "Minimum Price Level",
-          "description": "Only consider intervals at or above this Tibber price level. Useful for find_most_expensive to focus on truly expensive intervals."
+          "description": "Only consider intervals at or above this Nord Pool price level. Useful for find_most_expensive to focus on truly expensive intervals."
         },
         "include_comparison_details": {
           "name": "Include Comparison Details",
@@ -6025,7 +6025,7 @@
         },
         "price_filter": {
           "name": "Price Level Filter",
-          "description": "Restrict search to intervals within the specified Tibber price level range."
+          "description": "Restrict search to intervals within the specified Nord Pool price level range."
         },
         "search_tuning": {
           "name": "Search Algorithm Tuning",
@@ -6043,7 +6043,7 @@
       "fields": {
         "entry_id": {
           "name": "Entry ID",
-          "description": "The config entry ID for the Tibber integration."
+          "description": "The config entry ID for the Nord Pool integration."
         },
         "view_id": {
           "name": "Time-travel view",
@@ -6103,11 +6103,11 @@
         },
         "max_price_level": {
           "name": "Maximum Price Level",
-          "description": "Only consider intervals at or below this Tibber price level. very_cheap = most restrictive, very_expensive = no restriction."
+          "description": "Only consider intervals at or below this Nord Pool price level. very_cheap = most restrictive, very_expensive = no restriction."
         },
         "min_price_level": {
           "name": "Minimum Price Level",
-          "description": "Only consider intervals at or above this Tibber price level. Useful for find_most_expensive to focus on truly expensive intervals."
+          "description": "Only consider intervals at or above this Nord Pool price level. Useful for find_most_expensive to focus on truly expensive intervals."
         },
         "include_comparison_details": {
           "name": "Include Comparison Details",
@@ -6149,7 +6149,7 @@
         },
         "price_filter": {
           "name": "Price Level Filter",
-          "description": "Restrict search to intervals within the specified Tibber price level range."
+          "description": "Restrict search to intervals within the specified Nord Pool price level range."
         },
         "search_tuning": {
           "name": "Search Algorithm Tuning",
@@ -6167,7 +6167,7 @@
       "fields": {
         "entry_id": {
           "name": "Entry ID",
-          "description": "The config entry ID for the Tibber integration."
+          "description": "The config entry ID for the Nord Pool integration."
         },
         "view_id": {
           "name": "Time-travel view",
@@ -6231,11 +6231,11 @@
         },
         "max_price_level": {
           "name": "Maximum Price Level",
-          "description": "Only consider intervals at or below this Tibber price level. very_cheap = most restrictive, very_expensive = no restriction."
+          "description": "Only consider intervals at or below this Nord Pool price level. very_cheap = most restrictive, very_expensive = no restriction."
         },
         "min_price_level": {
           "name": "Minimum Price Level",
-          "description": "Only consider intervals at or above this Tibber price level. Useful for find_most_expensive to focus on truly expensive intervals."
+          "description": "Only consider intervals at or above this Nord Pool price level. Useful for find_most_expensive to focus on truly expensive intervals."
         },
         "include_comparison_details": {
           "name": "Include Comparison Details",
@@ -6277,7 +6277,7 @@
         },
         "price_filter": {
           "name": "Price Level Filter",
-          "description": "Restrict search to intervals within the specified Tibber price level range."
+          "description": "Restrict search to intervals within the specified Nord Pool price level range."
         },
         "search_tuning": {
           "name": "Search Algorithm Tuning",
@@ -6295,7 +6295,7 @@
       "fields": {
         "entry_id": {
           "name": "Entry ID",
-          "description": "The config entry ID for the Tibber integration."
+          "description": "The config entry ID for the Nord Pool integration."
         },
         "view_id": {
           "name": "Time-travel view",
@@ -6359,11 +6359,11 @@
         },
         "max_price_level": {
           "name": "Maximum Price Level",
-          "description": "Only consider intervals at or below this Tibber price level. very_cheap = most restrictive, very_expensive = no restriction."
+          "description": "Only consider intervals at or below this Nord Pool price level. very_cheap = most restrictive, very_expensive = no restriction."
         },
         "min_price_level": {
           "name": "Minimum Price Level",
-          "description": "Only consider intervals at or above this Tibber price level. Useful for find_most_expensive to focus on truly expensive intervals."
+          "description": "Only consider intervals at or above this Nord Pool price level. Useful for find_most_expensive to focus on truly expensive intervals."
         },
         "include_comparison_details": {
           "name": "Include Comparison Details",
@@ -6405,7 +6405,7 @@
         },
         "price_filter": {
           "name": "Price Level Filter",
-          "description": "Restrict search to intervals within the specified Tibber price level range."
+          "description": "Restrict search to intervals within the specified Nord Pool price level range."
         },
         "search_tuning": {
           "name": "Search Algorithm Tuning",
@@ -6419,7 +6419,7 @@
       "fields": {
         "entry_id": {
           "name": "Entry ID",
-          "description": "The config entry ID for the Tibber integration."
+          "description": "The config entry ID for the Nord Pool integration."
         },
         "view_id": {
           "name": "Time-travel view",
@@ -6483,11 +6483,11 @@
         },
         "max_price_level": {
           "name": "Maximum Price Level",
-          "description": "Only consider intervals at or below this Tibber price level. very_cheap = most restrictive, very_expensive = no restriction."
+          "description": "Only consider intervals at or below this Nord Pool price level. very_cheap = most restrictive, very_expensive = no restriction."
         },
         "min_price_level": {
           "name": "Minimum Price Level",
-          "description": "Only consider intervals at or above this Tibber price level. Useful for find_most_expensive to focus on truly expensive intervals."
+          "description": "Only consider intervals at or above this Nord Pool price level. Useful for find_most_expensive to focus on truly expensive intervals."
         },
         "include_comparison_details": {
           "name": "Include Comparison Details",
@@ -6537,7 +6537,7 @@
         },
         "price_filter": {
           "name": "Price Level Filter",
-          "description": "Restrict search to intervals within the specified Tibber price level range."
+          "description": "Restrict search to intervals within the specified Nord Pool price level range."
         },
         "search_tuning": {
           "name": "Search Algorithm Tuning",
@@ -6555,7 +6555,7 @@
       "fields": {
         "entry_id": {
           "name": "Entry ID",
-          "description": "The config entry ID for the Tibber integration."
+          "description": "The config entry ID for the Nord Pool integration."
         },
         "view_id": {
           "name": "Time-travel view",
@@ -6635,11 +6635,11 @@
         },
         "max_price_level": {
           "name": "Maximum Price Level",
-          "description": "Only consider intervals at or below this Tibber price level. very_cheap = most restrictive, very_expensive = no restriction."
+          "description": "Only consider intervals at or below this Nord Pool price level. very_cheap = most restrictive, very_expensive = no restriction."
         },
         "min_price_level": {
           "name": "Minimum Price Level",
-          "description": "Only consider intervals at or above this Tibber price level. Useful to exclude unrealistically cheap negative-price-only windows from mixed searches."
+          "description": "Only consider intervals at or above this Nord Pool price level. Useful to exclude unrealistically cheap negative-price-only windows from mixed searches."
         },
         "include_comparison_details": {
           "name": "Include Comparison Details",
@@ -6733,7 +6733,7 @@
   "selector": {
     "account_choice": {
       "options": {
-        "new_token": "Add new Tibber account API token"
+        "new_token": "Add new Nord Pool account API token"
       }
     },
     "day": {
@@ -6760,7 +6760,7 @@
     "level_type": {
       "options": {
         "rating_level": "Rating Level (low/normal/high)",
-        "level": "Tibber Level (very cheap to very expensive)"
+        "level": "Nord Pool Level (very cheap to very expensive)"
       }
     },
     "level_filter": {
