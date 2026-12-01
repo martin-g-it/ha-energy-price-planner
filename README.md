@@ -1,13 +1,7 @@
-<!-- ha-marketplace:exclude-start -->
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="images/dark_logo.svg">
-    <img src="images/logo.svg" alt="Energy Price Planner" width="500">
-  </picture>
-</p>
-<!-- ha-marketplace:exclude-end -->
+<p align="center"><img src="images/icon.svg" alt="" width="128"></p>
 
-# Energy Price Planner
+<h1 align="center">Energy Price Planner</h1>
+<p align="center"><em>Plan with day-ahead prices · buy &amp; feed-in</em></p>
 
 Plan your electricity use around **day-ahead quarter-hour prices** from the Home Assistant
 **Nord Pool** integration – for what you **buy** and for what you **feed in**.
@@ -73,6 +67,10 @@ Experimental. Built with AI assistance (Claude) and reviewed by the repository o
 upstream test suite passes, plus tests for the Nord Pool source; prices and levels were checked
 against Tibber's own data for the Netherlands (totals identical, levels 99.7 % equal).
 
+<!-- ha-marketplace:exclude-start -->
+
 ## License
 
 MIT – see [LICENSE](LICENSE). Original work © Julian Pawlowski.
+
+<!-- ha-marketplace:exclude-end -->
