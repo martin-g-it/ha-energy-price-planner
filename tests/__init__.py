@@ -1,1 +1,1 @@
-"""Tests for Tibber Prices integration."""
+"""Tests for Energy Price Planner integration."""

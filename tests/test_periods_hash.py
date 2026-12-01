@@ -8,10 +8,10 @@ from unittest.mock import Mock
 
 import pytest
 
-from custom_components.tibber_prices import const as _const
-from custom_components.tibber_prices.coordinator import periods as periods_module
-from custom_components.tibber_prices.coordinator.periods import TibberPricesPeriodCalculator
-from custom_components.tibber_prices.coordinator.time_service import TibberPricesTimeService
+from custom_components.energy_price_planner import const as _const
+from custom_components.energy_price_planner.coordinator import periods as periods_module
+from custom_components.energy_price_planner.coordinator.periods import TibberPricesPeriodCalculator
+from custom_components.energy_price_planner.coordinator.time_service import TibberPricesTimeService
 from homeassistant.util import dt as dt_util
 
 

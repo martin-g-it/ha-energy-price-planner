@@ -7,10 +7,10 @@ from unittest.mock import Mock
 
 import pytest
 
-from custom_components.tibber_prices.coordinator.period_handlers import core as core_module
-from custom_components.tibber_prices.coordinator.period_handlers.relaxation import relax_all_prices
-from custom_components.tibber_prices.coordinator.period_handlers.types import TibberPricesPeriodConfig
-from custom_components.tibber_prices.coordinator.time_service import TibberPricesTimeService
+from custom_components.energy_price_planner.coordinator.period_handlers import core as core_module
+from custom_components.energy_price_planner.coordinator.period_handlers.relaxation import relax_all_prices
+from custom_components.energy_price_planner.coordinator.period_handlers.types import TibberPricesPeriodConfig
+from custom_components.energy_price_planner.coordinator.time_service import TibberPricesTimeService
 from homeassistant.util import dt as dt_util
 
 

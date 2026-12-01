@@ -11,8 +11,8 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import probatio as vol
 import pytest
 
-from custom_components.tibber_prices.services import get_dashboard_yaml
-from custom_components.tibber_prices.services.get_dashboard_yaml import (
+from custom_components.energy_price_planner.services import get_dashboard_yaml
+from custom_components.energy_price_planner.services.get_dashboard_yaml import (
     CHART_CARDS,
     CHART_METADATA_KEY,
     CHARTS,
@@ -29,8 +29,8 @@ LANGUAGES = ("en", "de", "nb", "nl", "sv")
 TEMPLATE_TEXT = get_dashboard_yaml.TEMPLATE_PATH.read_text(encoding="utf-8")
 ENTITY_KEYS = sorted(set(re.findall(r"(?:entity|device):([a-z0-9_]+)", TEMPLATE_TEXT)))
 # The integration's own cards, set up by the home (its device) like in the visual editor
-OWN_CARDS = ("custom:tibber-prices-forecast-card", "custom:tibber-prices-now-card")
-CHART_CARD = "custom:tibber-prices-chart-card"
+OWN_CARDS = ("custom:energy-price-planner-forecast-card", "custom:energy-price-planner-now-card")
+CHART_CARD = "custom:energy-price-planner-chart-card"
 LABEL_KEYS = sorted(set(re.findall(r"label:([a-z0-9_]+)", TEMPLATE_TEXT)))
 
 
@@ -112,7 +112,7 @@ async def test_template_resolves_completely(chart_card: str) -> None:
     assert not any(isinstance(item, dict) and ("$chart" in item or "$chart_card" in item) for item in _walk(views))
     assert resolver.missing_entities == set()
     assert resolver.missing_cards == set()
-    assert [view["path"] for view in views] == ["tibber-prices", "tibber-prices-compact"]
+    assert [view["path"] for view in views] == ["energy-price-planner", "energy-price-planner-compact"]
 
 
 @pytest.mark.unit
@@ -175,17 +175,17 @@ async def test_notification_lists_missing_parts_and_is_dismissed_when_complete()
         "missing_entities": ["sensor.home_best_price_remaining_minutes"],
     }
 
-    await _async_notify(hass, "tibber_prices_dashboard_abc", labels, response)
+    await _async_notify(hass, "energy_price_planner_dashboard_abc", labels, response)
     domain, service, data = hass.services.async_call.call_args.args
     assert (domain, service, data["notification_id"]) == (
         "persistent_notification",
         "create",
-        "tibber_prices_dashboard_abc",
+        "energy_price_planner_dashboard_abc",
     )
     assert CUSTOM_CARDS["tabdeck-card"] in data["message"]
     assert "`sensor.home_best_price_remaining_minutes`" in data["message"]
 
-    await _async_notify(hass, "tibber_prices_dashboard_abc", labels, {"views": []})
+    await _async_notify(hass, "energy_price_planner_dashboard_abc", labels, {"views": []})
     assert hass.services.async_call.call_args.args[:2] == ("persistent_notification", "dismiss")
 
 
@@ -197,7 +197,7 @@ async def test_notification_tells_removed_and_optional_sensors_apart() -> None:
     labels = _labels("en")
     response = {"views": [], "removed_entities": ["tomorrow_data_available"], "optional_entities": ["sensor.meta"]}
 
-    await _async_notify(hass, "tibber_prices_dashboard_abc", labels, response)
+    await _async_notify(hass, "energy_price_planner_dashboard_abc", labels, response)
     message = hass.services.async_call.call_args.args[2]["message"]
 
     assert labels["notification"]["removed"].split("\n")[0] in message
@@ -293,7 +293,7 @@ async def test_chart_card_by_default_needs_no_custom_cards() -> None:
     types = {item.get("type") for item in _walk(views) if isinstance(item, dict)}
     (card,) = _chart_cards(views)
 
-    assert CHART_CARDS[0] == "tibber_prices"
+    assert CHART_CARDS[0] == "energy_price_planner"
     assert "custom:tabdeck-card" not in types
     assert not any(isinstance(item, dict) and "day" in item for item in _walk(views))
     assert card["device_id"] == "home_device"
@@ -314,7 +314,7 @@ async def test_chart_card_by_default_needs_no_custom_cards() -> None:
 )
 async def test_chart_card_takes_charts_and_resolutions(resolutions: set[str], resolution: str) -> None:
     """The chart card offers the charts asked for, in the template's order, and their resolutions."""
-    views = await _resolve_charts({"two_days", "today"}, resolutions, chart_card="tibber_prices")
+    views = await _resolve_charts({"two_days", "today"}, resolutions, chart_card="energy_price_planner")
     (card,) = _chart_cards(views)
 
     assert card["views"] == ["today", "two_days"]
@@ -324,7 +324,7 @@ async def test_chart_card_takes_charts_and_resolutions(resolutions: set[str], re
 @pytest.mark.unit
 async def test_chart_card_without_charts_drops_the_chart_section() -> None:
     """No charts asked for: the chart card's section goes, like the ApexCharts one."""
-    views = await _resolve_charts(set(), set(RESOLUTIONS), chart_card="tibber_prices")
+    views = await _resolve_charts(set(), set(RESOLUTIONS), chart_card="energy_price_planner")
 
     assert _chart_cards(views) == []
     assert len(views[0]["sections"]) == 2
@@ -397,7 +397,7 @@ async def test_single_tab_keeps_its_cards_own_visibility() -> None:
 
 
 def _compact_now_cards(views: list[Any]) -> list[dict[str, Any]]:
-    (compact,) = [view for view in views if view["path"] == "tibber-prices-compact"]
+    (compact,) = [view for view in views if view["path"] == "energy-price-planner-compact"]
     return [item for item in _walk(compact) if isinstance(item, dict) and item.get("type") == OWN_CARDS[1]]
 
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Set up solar, battery and grid data in the dev instance, for the energy card (tibber-prices-energy-card).
+"""Set up solar, battery and grid data in the dev instance, for the energy card (energy-price-planner-energy-card).
 
 Optional and safe to run again; it only adds what is missing:
 
@@ -47,7 +47,7 @@ LATITUDE, LONGITUDE = 59.3293, 18.0686
 PLANE = {"declination": 25, "azimuth": 180, "modules_power": 10000}
 SENSOR_NAME = "Solar production (demo)"
 # External statistics (the id is "source:name"): there is no sensor behind them
-DEMO_SOURCE = "tibber_prices_demo"
+DEMO_SOURCE = "energy_price_planner_demo"
 BATTERY_CHARGE = f"{DEMO_SOURCE}:battery_charge"
 BATTERY_DISCHARGE = f"{DEMO_SOURCE}:battery_discharge"
 GRID_IMPORT = f"{DEMO_SOURCE}:grid_import"

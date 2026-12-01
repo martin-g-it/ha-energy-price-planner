@@ -12,11 +12,14 @@ Ensures:
 3. No sensors are missing from or incorrectly added to timer groups
 """
 
-from custom_components.tibber_prices.binary_sensor.definitions import (
+from custom_components.energy_price_planner.binary_sensor.definitions import (
     ENTITY_DESCRIPTIONS as BINARY_SENSOR_ENTITY_DESCRIPTIONS,
 )
-from custom_components.tibber_prices.coordinator.constants import MINUTE_UPDATE_ENTITY_KEYS, TIME_SENSITIVE_ENTITY_KEYS
-from custom_components.tibber_prices.sensor.definitions import ENTITY_DESCRIPTIONS
+from custom_components.energy_price_planner.coordinator.constants import (
+    MINUTE_UPDATE_ENTITY_KEYS,
+    TIME_SENSITIVE_ENTITY_KEYS,
+)
+from custom_components.energy_price_planner.sensor.definitions import ENTITY_DESCRIPTIONS
 
 
 def test_time_sensitive_sensors_are_valid() -> None:

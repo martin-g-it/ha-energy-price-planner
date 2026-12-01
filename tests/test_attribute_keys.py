@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).parent.parent / "custom_components" / "tibber_prices"
+ROOT = Path(__file__).parent.parent / "custom_components" / "energy_price_planner"
 
 
 def _sources() -> list[Path]:

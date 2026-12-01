@@ -6,8 +6,12 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from custom_components.tibber_prices import migrations
-from custom_components.tibber_prices.const import CONF_CURRENCY_DISPLAY_MODE, DISPLAY_MODE_BASE, DISPLAY_MODE_SUBUNIT
+from custom_components.energy_price_planner import migrations
+from custom_components.energy_price_planner.const import (
+    CONF_CURRENCY_DISPLAY_MODE,
+    DISPLAY_MODE_BASE,
+    DISPLAY_MODE_SUBUNIT,
+)
 
 
 def _entry(minor: int, mode: str | None, version: int = 1) -> MagicMock:
@@ -101,10 +105,10 @@ def test_ignored_notices_of_the_entry_are_cleared() -> None:
 
     registry = MagicMock()
     registry.issues = {
-        ("tibber_prices", "entity_migration_abc"): issue("entity_migration", dismissed=True),
-        ("tibber_prices", "period_day_price_unit_abc"): issue("period_day_price_unit", dismissed=False),
-        ("tibber_prices", "entity_migration_other"): issue("entity_migration", dismissed=True),
-        ("tibber_prices", "home_not_found_abc"): issue("home_not_found", dismissed=True),
+        ("energy_price_planner", "entity_migration_abc"): issue("entity_migration", dismissed=True),
+        ("energy_price_planner", "period_day_price_unit_abc"): issue("period_day_price_unit", dismissed=False),
+        ("energy_price_planner", "entity_migration_other"): issue("entity_migration", dismissed=True),
+        ("energy_price_planner", "home_not_found_abc"): issue("home_not_found", dismissed=True),
     }
     with (
         patch.object(migrations.ir, "async_get", return_value=registry),
@@ -128,7 +132,7 @@ def test_open_notices_stored_as_not_fixable_become_fixable() -> None:
         learn_more_url="https://example.org",
     )
     registry = MagicMock()
-    registry.issues = {("tibber_prices", "entity_migration_abc"): old}
+    registry.issues = {("energy_price_planner", "entity_migration_abc"): old}
     with (
         patch.object(migrations.ir, "async_get", return_value=registry),
         patch.object(migrations.ir, "async_create_issue") as create_issue,

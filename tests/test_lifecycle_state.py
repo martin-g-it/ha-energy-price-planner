@@ -13,7 +13,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from custom_components.tibber_prices.sensor.calculators.lifecycle import (
+from custom_components.energy_price_planner.sensor.calculators.lifecycle import (
     FRESH_DATA_THRESHOLD_MINUTES,
     TibberPricesLifecycleCalculator,
 )

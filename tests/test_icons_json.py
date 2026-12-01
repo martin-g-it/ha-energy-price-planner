@@ -7,11 +7,11 @@ from pathlib import Path
 
 import pytest
 
-from custom_components.tibber_prices.entity_utils.icons import get_dynamic_icon, uses_icons_json
-from custom_components.tibber_prices.sensor.definitions import ENTITY_DESCRIPTIONS
+from custom_components.energy_price_planner.entity_utils.icons import get_dynamic_icon, uses_icons_json
+from custom_components.energy_price_planner.sensor.definitions import ENTITY_DESCRIPTIONS
 
 ICONS = json.loads(
-    (Path(__file__).parent.parent / "custom_components/tibber_prices/icons.json").read_text(encoding="utf-8")
+    (Path(__file__).parent.parent / "custom_components/energy_price_planner/icons.json").read_text(encoding="utf-8")
 )
 SENSORS = ICONS["entity"]["sensor"]
 BY_KEY = {description.key: description for description in ENTITY_DESCRIPTIONS}

@@ -8,8 +8,8 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from custom_components.tibber_prices.coordinator.time_service import TibberPricesTimeService
-from custom_components.tibber_prices.sensor.attributes.interval import _add_clock_hour_attributes
+from custom_components.energy_price_planner.coordinator.time_service import TibberPricesTimeService
+from custom_components.energy_price_planner.sensor.attributes.interval import _add_clock_hour_attributes
 from homeassistant.util import dt as dt_util
 
 CONFIG_ENTRY = SimpleNamespace(options={"currency_display_mode": "base", "average_sensor_display": "mean"})

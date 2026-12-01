@@ -6,8 +6,8 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from custom_components.tibber_prices import repairs
-from custom_components.tibber_prices.coordinator import repairs as runtime
+from custom_components.energy_price_planner import repairs
+from custom_components.energy_price_planner.coordinator import repairs as runtime
 from homeassistant.components.repairs import ConfirmRepairFlow
 
 
@@ -19,7 +19,7 @@ async def test_home_not_found_is_fixed_by_removing_its_entry() -> None:
 
     flow.hass = MagicMock()
     flow.hass.config_entries.async_remove = AsyncMock()
-    flow.handler = "tibber_prices"
+    flow.handler = "energy_price_planner"
     flow.issue_id = "home_not_found_abc"
     result = await flow.async_step_confirm({})
 

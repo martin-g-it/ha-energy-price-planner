@@ -13,20 +13,20 @@ from unittest.mock import AsyncMock, Mock, patch
 
 import pytest
 
-from custom_components.tibber_prices import _async_handle_subentry_change, _async_setup_subentries
-from custom_components.tibber_prices.const import (
+from custom_components.energy_price_planner import _async_handle_subentry_change, _async_setup_subentries
+from custom_components.energy_price_planner.const import (
     CONF_HEADLESS,
     CONF_VIRTUAL_TIME_OFFSET_DAYS,
     CONF_VIRTUAL_TIME_OFFSET_HOURS,
     CONF_VIRTUAL_TIME_OFFSET_MINUTES,
 )
-from custom_components.tibber_prices.data import TibberPricesSubentryData
-from custom_components.tibber_prices.time_travel import SUBENTRY_TYPE_TIME_TRAVEL
+from custom_components.energy_price_planner.data import TibberPricesSubentryData
+from custom_components.energy_price_planner.time_travel import SUBENTRY_TYPE_TIME_TRAVEL
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
-MODULE = "custom_components.tibber_prices"
+MODULE = "custom_components.energy_price_planner"
 
 
 def _make_subentry(
@@ -252,7 +252,7 @@ async def test_removed_view_purges_its_storage() -> None:
     ):
         await _async_handle_subentry_change(hass, entry)
 
-    assert store_cls.call_args.args[2] == "tibber_prices.entry123.01JAAA"
+    assert store_cls.call_args.args[2] == "energy_price_planner.entry123.01JAAA"
     store.async_remove.assert_awaited_once()
     remove_pool.assert_awaited_once_with(hass, "entry123_01JAAA")
     hass.config_entries.async_schedule_reload.assert_called_once_with("entry123")
@@ -269,7 +269,7 @@ async def test_headless_view_gets_diagnostic_sensors_only() -> None:
         still fetched - the point is to avoid dozens of price entities per
         comparison view, not to stop collecting.
     """
-    from custom_components.tibber_prices.sensor import async_setup_entry  # noqa: PLC0415
+    from custom_components.energy_price_planner.sensor import async_setup_entry  # noqa: PLC0415
     from homeassistant.const import EntityCategory  # noqa: PLC0415
 
     entry = Mock()
@@ -306,7 +306,7 @@ async def test_headless_view_gets_no_binary_sensors() -> None:
     Expected: Nothing is added for it - binary sensors carry no diagnostics that
         would justify the clutter.
     """
-    from custom_components.tibber_prices.binary_sensor import async_setup_entry  # noqa: PLC0415
+    from custom_components.energy_price_planner.binary_sensor import async_setup_entry  # noqa: PLC0415
 
     entry = Mock()
     entry.runtime_data = Mock(
@@ -335,7 +335,7 @@ async def test_disabling_the_entry_drops_caches() -> None:
         disabled entry may stay off for weeks; whatever is cached now would be
         stale on the way back in.
     """
-    from custom_components.tibber_prices import async_unload_entry  # noqa: PLC0415
+    from custom_components.energy_price_planner import async_unload_entry  # noqa: PLC0415
 
     entry = _make_entry({})
     entry.disabled_by = "user"
@@ -377,7 +377,7 @@ async def test_reload_keeps_caches() -> None:
     Expected: Pool state saved, nothing cleared - surviving restarts is the
         whole point of the persistent store.
     """
-    from custom_components.tibber_prices import async_unload_entry  # noqa: PLC0415
+    from custom_components.energy_price_planner import async_unload_entry  # noqa: PLC0415
 
     entry = _make_entry({})
     entry.disabled_by = None

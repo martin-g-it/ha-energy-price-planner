@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
-from custom_components.tibber_prices.sensor.chart_data import build_chart_data_attributes
+from custom_components.energy_price_planner.sensor.chart_data import build_chart_data_attributes
 
 _NOW = datetime(2026, 1, 1, 12, 0, tzinfo=UTC)
 _RESPONSE = {"data": [{"start_time": "2026-01-01T12:00:00+00:00", "price_per_kwh": 0.25}]}

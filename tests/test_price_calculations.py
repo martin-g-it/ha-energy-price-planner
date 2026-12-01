@@ -15,8 +15,8 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from custom_components.tibber_prices.coordinator.time_service import TibberPricesTimeService
-from custom_components.tibber_prices.utils.price import (
+from custom_components.energy_price_planner.coordinator.time_service import TibberPricesTimeService
+from custom_components.energy_price_planner.utils.price import (
     aggregate_period_levels,
     aggregate_period_ratings,
     aggregate_price_levels,

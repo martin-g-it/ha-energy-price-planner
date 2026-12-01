@@ -22,7 +22,7 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from custom_components.tibber_prices.interval_pool import TibberPricesIntervalPool
+from custom_components.energy_price_planner.interval_pool import TibberPricesIntervalPool
 from homeassistant.util import dt as dt_util
 
 # Skip all tests in this module until they are rewritten for single-home architecture

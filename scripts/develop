@@ -41,7 +41,7 @@ fi
 "$SCRIPT_DIR/setup/sync-custom-components"
 
 # Set the path to custom_components
-## This let's us have the structure we want <root>/custom_components/tibber_prices
+## This let's us have the structure we want <root>/custom_components/energy_price_planner
 ## while at the same time have Home Assistant configuration inside <root>/config
 ## without resulting to symlinks.
 export PYTHONPATH="${PYTHONPATH:-}:${PWD}/custom_components"

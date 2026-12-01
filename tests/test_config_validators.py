@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from custom_components.tibber_prices.config_flow_handlers.validators import (
+from custom_components.energy_price_planner.config_flow_handlers.validators import (
     validate_best_price_distance_percentage,
     validate_distance_percentage,
     validate_flex_percentage,
@@ -22,7 +22,7 @@ from custom_components.tibber_prices.config_flow_handlers.validators import (
     validate_volatility_threshold_very_high,
     validate_volatility_thresholds,
 )
-from custom_components.tibber_prices.const import (
+from custom_components.energy_price_planner.const import (
     MAX_DISTANCE_PERCENTAGE,
     MAX_FLEX_PERCENTAGE,
     MAX_GAP_COUNT,

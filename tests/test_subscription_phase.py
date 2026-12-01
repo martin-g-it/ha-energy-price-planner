@@ -16,12 +16,12 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from custom_components.tibber_prices.const import get_default_currency_for_country
-from custom_components.tibber_prices.coordinator.core import TibberPricesDataUpdateCoordinator
-from custom_components.tibber_prices.coordinator.price_data_manager import TibberPricesPriceDataManager
-from custom_components.tibber_prices.sensor.calculators.lifecycle import TibberPricesLifecycleCalculator
-from custom_components.tibber_prices.time_travel import TimeShift
-from custom_components.tibber_prices.utils.subscription import (
+from custom_components.energy_price_planner.const import get_default_currency_for_country
+from custom_components.energy_price_planner.coordinator.core import TibberPricesDataUpdateCoordinator
+from custom_components.energy_price_planner.coordinator.price_data_manager import TibberPricesPriceDataManager
+from custom_components.energy_price_planner.sensor.calculators.lifecycle import TibberPricesLifecycleCalculator
+from custom_components.energy_price_planner.time_travel import TimeShift
+from custom_components.energy_price_planner.utils.subscription import (
     PHASE_ACTIVE,
     PHASE_ENDED,
     PHASE_PENDING,
@@ -308,7 +308,7 @@ def _coordinator_stub(subscription: dict | None) -> Mock:
 def test_clock_stops_on_last_interval_of_ended_contract() -> None:
     """'Today' is the last day of the contract for good, 'tomorrow' does not exist."""
     stub = _coordinator_stub(_subscription("2020-01-01T00:00:00+01:00", "2026-11-10T00:00:00+01:00", current=True))
-    with patch("custom_components.tibber_prices.coordinator.core.dt_util.now", return_value=NOW):
+    with patch("custom_components.energy_price_planner.coordinator.core.dt_util.now", return_value=NOW):
         time_service = TibberPricesDataUpdateCoordinator._create_time_service(stub)  # noqa: SLF001
     assert time_service.now() == datetime(2026, 11, 9, 23, 45, tzinfo=BERLIN)
 
@@ -317,7 +317,7 @@ def test_clock_stops_on_last_interval_of_ended_contract() -> None:
 def test_clock_runs_normally_until_the_contract_ends() -> None:
     """A contract that ends in the future does not hold the clock yet."""
     stub = _coordinator_stub(_subscription("2020-01-01T00:00:00+01:00", "2026-12-31T00:00:00+01:00", current=True))
-    with patch("custom_components.tibber_prices.coordinator.core.dt_util.now", return_value=NOW):
+    with patch("custom_components.energy_price_planner.coordinator.core.dt_util.now", return_value=NOW):
         time_service = TibberPricesDataUpdateCoordinator._create_time_service(stub)  # noqa: SLF001
     assert time_service.now() == NOW
 
@@ -411,7 +411,7 @@ def test_awaiting_market_after_start_still_has_no_price_yet() -> None:
 @pytest.mark.unit
 async def test_outdated_cache_is_kept_when_the_refresh_fails() -> None:
     """A failing refresh must not turn a usable cached copy into an update failure."""
-    from custom_components.tibber_prices.api.exceptions import TibberPricesApiClientError  # noqa: PLC0415
+    from custom_components.energy_price_planner.api.exceptions import TibberPricesApiClientError  # noqa: PLC0415
 
     cached = _user_data(_subscription("2020-01-01T00:00:00+01:00", current=True))
     manager = _manager(cached)
@@ -425,7 +425,7 @@ async def test_outdated_cache_is_kept_when_the_refresh_fails() -> None:
 @pytest.mark.unit
 def test_binary_sensor_pending_set_leaves_out_price_dependent_sensors() -> None:
     """tomorrow_data_available has nothing to report before the contract starts."""
-    from custom_components.tibber_prices.binary_sensor.definitions import PRICE_DEPENDENT_DIAGNOSTIC_KEYS  # noqa: PLC0415
+    from custom_components.energy_price_planner.binary_sensor.definitions import PRICE_DEPENDENT_DIAGNOSTIC_KEYS  # noqa: PLC0415
 
     assert "tomorrow_data_available" in PRICE_DEPENDENT_DIAGNOSTIC_KEYS
 
@@ -433,7 +433,7 @@ def test_binary_sensor_pending_set_leaves_out_price_dependent_sensors() -> None:
 @pytest.mark.unit
 def test_config_flow_accepts_future_subscription_without_status() -> None:
     """A contract with a start date but no status yet is still a contract."""
-    from custom_components.tibber_prices.config_flow_handlers.user_flow import TibberPricesConfigFlowHandler  # noqa: PLC0415
+    from custom_components.energy_price_planner.config_flow_handlers.user_flow import TibberPricesConfigFlowHandler  # noqa: PLC0415
 
     home = {"currentSubscription": {"status": None, "validFrom": "2099-01-01T00:00:00+01:00"}}
     assert TibberPricesConfigFlowHandler._get_subscription_status(home) == "future"  # noqa: SLF001

@@ -6,7 +6,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from custom_components.tibber_prices.services import get_apexcharts_yaml
+from custom_components.energy_price_planner.services import get_apexcharts_yaml
 
 
 def _registry() -> MagicMock:

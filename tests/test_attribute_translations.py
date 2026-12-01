@@ -13,7 +13,7 @@ import pytest
 REPO = Path(__file__).parent.parent
 
 GENERATOR = REPO / "scripts" / "i18n" / "generate-attribute-translations"
-TRANSLATIONS = REPO / "custom_components" / "tibber_prices" / "translations"
+TRANSLATIONS = REPO / "custom_components" / "energy_price_planner" / "translations"
 KEY = re.compile(r"^[a-z0-9_-]+$")
 LANGUAGES = json.loads((REPO / "scripts" / "i18n" / "attribute-names.json").read_text(encoding="utf-8"))["languages"]
 

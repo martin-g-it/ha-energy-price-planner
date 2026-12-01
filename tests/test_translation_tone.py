@@ -21,7 +21,7 @@ from typing import Any
 
 import pytest
 
-COMPONENT = Path(__file__).parent.parent / "custom_components/tibber_prices"
+COMPONENT = Path(__file__).parent.parent / "custom_components/energy_price_planner"
 
 # Per language, a pattern that only polite address can produce.
 #

@@ -21,7 +21,7 @@ from typing import Any
 
 import pytest
 
-TRANSLATIONS = Path(__file__).parent.parent / "custom_components/tibber_prices/translations"
+TRANSLATIONS = Path(__file__).parent.parent / "custom_components/energy_price_planner/translations"
 
 # A quote that ICU would read as starting an escape sequence.
 ICU_ESCAPE = re.compile(r"'(?=[{}'])")

@@ -6,7 +6,7 @@ Home Assistant shows an attribute's name in the more-info dialog from
 `entity.<platform>.<translation_key>.state_attributes.<attribute>.name` of the
 integration's `translations/<language>.json`, one entry per entity. Which attributes an
 entity has is declared on its description (`attributes=`, see
-`custom_components/tibber_prices/utils/attribute_specs.py`); the texts come from
+`custom_components/energy_price_planner/utils/attribute_specs.py`); the texts come from
 `scripts/i18n/attribute-names.json` (not shipped with the integration):
 
 - `names`: attribute name template -> [en, de, nb, nl, sv] (order as in `languages`).
@@ -31,12 +31,12 @@ import sys
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO))
 
-from custom_components.tibber_prices.binary_sensor.definitions import ENTITY_DESCRIPTIONS as BINARY_SENSORS  # noqa: E402
-from custom_components.tibber_prices.sensor.definitions import ENTITY_DESCRIPTIONS as SENSORS  # noqa: E402
-from custom_components.tibber_prices.utils.attribute_specs import TibberPricesAttribute, declared_attributes  # noqa: E402
+from custom_components.energy_price_planner.binary_sensor.definitions import ENTITY_DESCRIPTIONS as BINARY_SENSORS  # noqa: E402
+from custom_components.energy_price_planner.sensor.definitions import ENTITY_DESCRIPTIONS as SENSORS  # noqa: E402
+from custom_components.energy_price_planner.utils.attribute_specs import TibberPricesAttribute, declared_attributes  # noqa: E402
 
 SOURCE = REPO / "scripts" / "i18n" / "attribute-names.json"
-TRANSLATIONS = REPO / "custom_components" / "tibber_prices" / "translations"
+TRANSLATIONS = REPO / "custom_components" / "energy_price_planner" / "translations"
 KEY = re.compile(r"^[a-z0-9_-]+$")
 DESCRIPTIONS = {("sensor", d.key): d for d in SENSORS} | {("binary_sensor", d.key): d for d in BINARY_SENSORS}
 

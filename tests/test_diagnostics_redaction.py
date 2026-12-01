@@ -8,7 +8,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from custom_components.tibber_prices.diagnostics import async_get_config_entry_diagnostics
+from custom_components.energy_price_planner.diagnostics import async_get_config_entry_diagnostics
 
 ADDRESS = "Musterstrasse 1, 12345 Musterstadt"
 HOME_ID = "96a14971-525a-4420-aae9-e5aedaa129ff"
@@ -41,7 +41,7 @@ async def test_diagnostics_redact_address_title_and_home_id() -> None:
         entry_id="entry1",
         version=1,
         minor_version=1,
-        domain="tibber_prices",
+        domain="energy_price_planner",
         title=ADDRESS,
         state="loaded",
         data={"home_id": HOME_ID, "access_token": "secret-token"},

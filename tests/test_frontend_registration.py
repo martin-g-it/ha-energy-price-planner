@@ -8,7 +8,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from custom_components.tibber_prices import frontend
+from custom_components.energy_price_planner import frontend
 
 
 @pytest.mark.unit
@@ -26,11 +26,11 @@ async def test_cards_are_served_and_loaded_with_version() -> None:
 
     (config,) = hass.http.async_register_static_paths.call_args.args[0]
     directory = Path(config.path)
-    assert config.url_path == "/tibber_prices_frontend/1.2.3-1700000000"
+    assert config.url_path == "/energy_price_planner_frontend/1.2.3-1700000000"
     assert config.cache_headers is True
-    assert (directory / "tibber-prices-cards.js").is_file()
+    assert (directory / "energy-price-planner-cards.js").is_file()
     assert not (directory / "__init__.py").exists()
-    add_js.assert_called_once_with(hass, "/tibber_prices_frontend/1.2.3-1700000000/tibber-prices-cards.js")
+    add_js.assert_called_once_with(hass, "/energy_price_planner_frontend/1.2.3-1700000000/energy-price-planner-cards.js")
 
 
 @pytest.mark.unit

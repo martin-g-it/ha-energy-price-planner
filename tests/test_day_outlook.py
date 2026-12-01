@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from custom_components.tibber_prices.utils.day_outlook import (
+from custom_components.energy_price_planner.utils.day_outlook import (
     build_day_outlook,
     build_day_part_outlook,
     build_hour_outlook,
@@ -183,9 +183,9 @@ def test_outlook_attributes_carry_mean_spread_and_level_in_display_unit(berlin: 
     """The sensor attribute converts to the display unit and adds lowest/highest price per block."""
     from unittest.mock import MagicMock  # noqa: PLC0415
 
-    from custom_components.tibber_prices.const import CONF_CURRENCY_DISPLAY_MODE, DISPLAY_MODE_SUBUNIT  # noqa: PLC0415
-    from custom_components.tibber_prices.coordinator.time_service import TibberPricesTimeService  # noqa: PLC0415
-    from custom_components.tibber_prices.sensor.attributes.interval import _add_outlook_attributes  # noqa: PLC0415
+    from custom_components.energy_price_planner.const import CONF_CURRENCY_DISPLAY_MODE, DISPLAY_MODE_SUBUNIT  # noqa: PLC0415
+    from custom_components.energy_price_planner.coordinator.time_service import TibberPricesTimeService  # noqa: PLC0415
+    from custom_components.energy_price_planner.sensor.attributes.interval import _add_outlook_attributes  # noqa: PLC0415
 
     now = datetime(2026, 10, 16, 13, 30, tzinfo=berlin)
     intervals = [
@@ -269,8 +269,8 @@ def test_quarters_reach_back_as_far_as_the_strips(berlin: ZoneInfo) -> None:
     """Without tomorrow's prices the strips reach into yesterday's night: shown whole, its quarters too."""
     from unittest.mock import MagicMock  # noqa: PLC0415
 
-    from custom_components.tibber_prices.coordinator.time_service import TibberPricesTimeService  # noqa: PLC0415
-    from custom_components.tibber_prices.sensor.attributes.interval import _add_outlook_attributes  # noqa: PLC0415
+    from custom_components.energy_price_planner.coordinator.time_service import TibberPricesTimeService  # noqa: PLC0415
+    from custom_components.energy_price_planner.sensor.attributes.interval import _add_outlook_attributes  # noqa: PLC0415
 
     now = datetime(2026, 10, 16, 10, 30, tzinfo=berlin)
     intervals = [
@@ -305,8 +305,8 @@ def test_past_periods_cover_what_the_strips_show_before_today(berlin: ZoneInfo) 
     """Yesterday's periods come along (the sensors list today's on): within the strips, not before."""
     from unittest.mock import MagicMock  # noqa: PLC0415
 
-    from custom_components.tibber_prices.coordinator.time_service import TibberPricesTimeService  # noqa: PLC0415
-    from custom_components.tibber_prices.sensor.attributes.interval import _add_outlook_attributes  # noqa: PLC0415
+    from custom_components.energy_price_planner.coordinator.time_service import TibberPricesTimeService  # noqa: PLC0415
+    from custom_components.energy_price_planner.sensor.attributes.interval import _add_outlook_attributes  # noqa: PLC0415
 
     now = datetime(2026, 10, 16, 10, 30, tzinfo=berlin)
     intervals = [
@@ -344,9 +344,9 @@ def test_past_periods_cover_what_the_strips_show_before_today(berlin: ZoneInfo) 
 @pytest.mark.unit
 def test_quarter_series_counts_real_time_over_a_clock_change(berlin: ZoneInfo) -> None:
     """On 25 October 2026 the clocks go back: 100 quarter hours that day, with a gap left as None."""
-    from custom_components.tibber_prices.coordinator.time_service import TibberPricesTimeService  # noqa: PLC0415
-    from custom_components.tibber_prices.sensor.attributes.interval import _quarter_series  # noqa: PLC0415
-    from custom_components.tibber_prices.utils.day_outlook import known_starts  # noqa: PLC0415
+    from custom_components.energy_price_planner.coordinator.time_service import TibberPricesTimeService  # noqa: PLC0415
+    from custom_components.energy_price_planner.sensor.attributes.interval import _quarter_series  # noqa: PLC0415
+    from custom_components.energy_price_planner.utils.day_outlook import known_starts  # noqa: PLC0415
 
     now = datetime(2026, 10, 25, 12, 0, tzinfo=berlin)
     intervals = [
@@ -386,8 +386,8 @@ def test_outlook_is_built_again_only_when_its_inputs_change(berlin: ZoneInfo) ->
     """Read on every state write, the outlook is rebuilt for new data or the next quarter hour only."""
     from unittest.mock import MagicMock, patch  # noqa: PLC0415
 
-    from custom_components.tibber_prices.coordinator.time_service import TibberPricesTimeService  # noqa: PLC0415
-    from custom_components.tibber_prices.sensor.attributes.interval import (  # noqa: PLC0415
+    from custom_components.energy_price_planner.coordinator.time_service import TibberPricesTimeService  # noqa: PLC0415
+    from custom_components.energy_price_planner.sensor.attributes.interval import (  # noqa: PLC0415
         _add_outlook_attributes,
         _build_outlook_attributes,
     )
@@ -410,7 +410,7 @@ def test_outlook_is_built_again_only_when_its_inputs_change(berlin: ZoneInfo) ->
         )
         return attributes
 
-    with patch("custom_components.tibber_prices.sensor.attributes.interval._build_outlook_attributes", build):
+    with patch("custom_components.energy_price_planner.sensor.attributes.interval._build_outlook_attributes", build):
         first = add(now)
         assert add(now) == first  # Same data, same quarter hour: from the cache
         assert build.call_count == 1
@@ -424,7 +424,7 @@ def test_outlook_is_built_again_only_when_its_inputs_change(berlin: ZoneInfo) ->
 @pytest.mark.unit
 def test_known_prices_end_one_quarter_hour_after_the_last_start(berlin: ZoneInfo) -> None:
     """A quarter hour missing near the end doesn't stretch the last one: the data ends 15 minutes after its start."""
-    from custom_components.tibber_prices.utils.day_outlook import known_starts  # noqa: PLC0415
+    from custom_components.energy_price_planner.utils.day_outlook import known_starts  # noqa: PLC0415
 
     intervals = _intervals(datetime(2026, 10, 17, 0, tzinfo=berlin), datetime(2026, 10, 17, 23, 45, tzinfo=berlin))
     del intervals[-2]  # 23:30 unknown: the last two starts are 30 minutes apart

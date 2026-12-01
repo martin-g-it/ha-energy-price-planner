@@ -7,8 +7,8 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from custom_components.tibber_prices.coordinator.time_service import TibberPricesTimeService
-from custom_components.tibber_prices.entity_utils import get_rolling_hour_window
+from custom_components.energy_price_planner.coordinator.time_service import TibberPricesTimeService
+from custom_components.energy_price_planner.entity_utils import get_rolling_hour_window
 from homeassistant.util import dt as dt_util
 
 BASE = datetime(2026, 10, 13, 12, 0, tzinfo=dt_util.get_default_time_zone())

@@ -24,9 +24,9 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from custom_components.tibber_prices.api.exceptions import TibberPricesApiClientError
-from custom_components.tibber_prices.api.helpers import flatten_price_info
-from custom_components.tibber_prices.coordinator.price_data_manager import TibberPricesPriceDataManager
+from custom_components.energy_price_planner.api.exceptions import TibberPricesApiClientError
+from custom_components.energy_price_planner.api.helpers import flatten_price_info
+from custom_components.energy_price_planner.coordinator.price_data_manager import TibberPricesPriceDataManager
 
 
 @pytest.fixture

@@ -18,15 +18,15 @@ from zoneinfo import ZoneInfo
 import pytest
 from pytest_homeassistant.common import MockEntityPlatform
 
-from custom_components.tibber_prices.binary_sensor.core import TibberPricesBinarySensor
-from custom_components.tibber_prices.binary_sensor.definitions import ENTITY_DESCRIPTIONS as BINARY_DESCRIPTIONS
-from custom_components.tibber_prices.const import CONF_AVERAGE_SENSOR_DISPLAY, get_default_options
-from custom_components.tibber_prices.coordinator.core import TibberPricesDataUpdateCoordinator
-from custom_components.tibber_prices.coordinator.time_service import TibberPricesTimeService
-from custom_components.tibber_prices.sensor.core import TibberPricesSensor
-from custom_components.tibber_prices.sensor.definitions import ENTITY_DESCRIPTIONS as SENSOR_DESCRIPTIONS
-from custom_components.tibber_prices.utils import attribute_specs
-from custom_components.tibber_prices.utils.price import enrich_price_info_with_differences
+from custom_components.energy_price_planner.binary_sensor.core import TibberPricesBinarySensor
+from custom_components.energy_price_planner.binary_sensor.definitions import ENTITY_DESCRIPTIONS as BINARY_DESCRIPTIONS
+from custom_components.energy_price_planner.const import CONF_AVERAGE_SENSOR_DISPLAY, get_default_options
+from custom_components.energy_price_planner.coordinator.core import TibberPricesDataUpdateCoordinator
+from custom_components.energy_price_planner.coordinator.time_service import TibberPricesTimeService
+from custom_components.energy_price_planner.sensor.core import TibberPricesSensor
+from custom_components.energy_price_planner.sensor.definitions import ENTITY_DESCRIPTIONS as SENSOR_DESCRIPTIONS
+from custom_components.energy_price_planner.utils import attribute_specs
+from custom_components.energy_price_planner.utils.price import enrich_price_info_with_differences
 from homeassistant.components.recorder.db_schema import StateAttributes
 from homeassistant.const import EVENT_STATE_CHANGED
 from homeassistant.core import Event, HomeAssistant
@@ -278,7 +278,7 @@ async def test_the_recorder_reads_the_exclusions_from_the_state(
         ),
     ]
     for entity, domain in zip(entities, ("sensor", "binary_sensor", "binary_sensor"), strict=True):
-        platform = MockEntityPlatform(hass, domain=domain, platform_name="tibber_prices")
+        platform = MockEntityPlatform(hass, domain=domain, platform_name="energy_price_planner")
         await platform.async_add_entities([entity])
 
     outlook, phase, period = (hass.states.get(entity.entity_id) for entity in entities)
@@ -304,7 +304,7 @@ async def test_the_recorder_stores_what_the_description_keeps(
     entity = TibberPricesBinarySensor(
         listening_coordinator, next(d for d in BINARY_DESCRIPTIONS if d.key == "best_price_period")
     )
-    await MockEntityPlatform(hass, domain="binary_sensor", platform_name="tibber_prices").async_add_entities([entity])
+    await MockEntityPlatform(hass, domain="binary_sensor", platform_name="energy_price_planner").async_add_entities([entity])
 
     state = hass.states.get(entity.entity_id)
     assert state is not None
@@ -322,12 +322,12 @@ async def test_the_recorder_stores_what_the_description_keeps(
 )
 async def test_home_assistant_serves_the_attribute_names(hass: HomeAssistant, language: str, name: str) -> None:
     """The frontend gets attribute names from Home Assistant's translation loader, per entity and language."""
-    translations = await async_get_translations(hass, language, "entity", {"tibber_prices"})
+    translations = await async_get_translations(hass, language, "entity", {"energy_price_planner"})
 
-    key = "component.tibber_prices.entity.sensor.price_outlook_4h.state_attributes.trend_4h_percent.name"
+    key = "component.energy_price_planner.entity.sensor.price_outlook_4h.state_attributes.trend_4h_percent.name"
     assert translations[key] == name
     # Every entity has the common ones
-    assert translations["component.tibber_prices.entity.sensor.current_interval_price.state_attributes.timestamp.name"]
+    assert translations["component.energy_price_planner.entity.sensor.current_interval_price.state_attributes.timestamp.name"]
 
 
 @pytest.mark.unit

@@ -50,7 +50,7 @@ for dir in config/custom_components/*/; do
     component=$(basename "$dir")
     target="custom_components/$component"
 
-    # Skip if already exists and is not a symlink (don't touch tibber_prices)
+    # Skip if already exists and is not a symlink (don't touch energy_price_planner)
     if [[ -e $target && ! -L $target ]]; then
         continue
     fi

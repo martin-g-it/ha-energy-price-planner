@@ -15,8 +15,8 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from custom_components.tibber_prices.coordinator.constants import QUARTER_HOUR_BOUNDARIES
-from custom_components.tibber_prices.coordinator.listeners import TibberPricesListenerManager
+from custom_components.energy_price_planner.coordinator.constants import QUARTER_HOUR_BOUNDARIES
+from custom_components.energy_price_planner.coordinator.listeners import TibberPricesListenerManager
 from homeassistant.core import HomeAssistant
 
 
@@ -42,7 +42,7 @@ def test_schedule_quarter_hour_refresh_registers_timer(
     """
     handler = MagicMock()
 
-    with patch("custom_components.tibber_prices.coordinator.listeners.async_track_utc_time_change") as mock_track:
+    with patch("custom_components.energy_price_planner.coordinator.listeners.async_track_utc_time_change") as mock_track:
         mock_track.return_value = MagicMock()  # Simulated cancel callback
 
         listener_manager.schedule_quarter_hour_refresh(handler)
@@ -69,7 +69,7 @@ def test_schedule_quarter_hour_refresh_cancels_existing_timer(
     handler = MagicMock()
     cancel_mock = MagicMock()
 
-    with patch("custom_components.tibber_prices.coordinator.listeners.async_track_utc_time_change") as mock_track:
+    with patch("custom_components.energy_price_planner.coordinator.listeners.async_track_utc_time_change") as mock_track:
         mock_track.return_value = cancel_mock
 
         # Schedule first timer
@@ -94,7 +94,7 @@ def test_schedule_minute_refresh_registers_timer(
     """
     handler = MagicMock()
 
-    with patch("custom_components.tibber_prices.coordinator.listeners.async_track_utc_time_change") as mock_track:
+    with patch("custom_components.energy_price_planner.coordinator.listeners.async_track_utc_time_change") as mock_track:
         mock_track.return_value = MagicMock()  # Simulated cancel callback
 
         listener_manager.schedule_minute_refresh(handler)
@@ -119,7 +119,7 @@ def test_schedule_minute_refresh_cancels_existing_timer(
     handler = MagicMock()
     cancel_mock = MagicMock()
 
-    with patch("custom_components.tibber_prices.coordinator.listeners.async_track_utc_time_change") as mock_track:
+    with patch("custom_components.energy_price_planner.coordinator.listeners.async_track_utc_time_change") as mock_track:
         mock_track.return_value = cancel_mock
 
         # Schedule first timer
@@ -144,7 +144,7 @@ def test_quarter_hour_timer_boundaries_match_constants(
     """
     handler = MagicMock()
 
-    with patch("custom_components.tibber_prices.coordinator.listeners.async_track_utc_time_change") as mock_track:
+    with patch("custom_components.energy_price_planner.coordinator.listeners.async_track_utc_time_change") as mock_track:
         mock_track.return_value = MagicMock()
 
         listener_manager.schedule_quarter_hour_refresh(handler)
@@ -171,7 +171,7 @@ async def test_quarter_hour_callback_execution(
         callback_time = now
 
     # We need to actually trigger the callback to test execution
-    with patch("custom_components.tibber_prices.coordinator.listeners.async_track_utc_time_change") as mock_track:
+    with patch("custom_components.energy_price_planner.coordinator.listeners.async_track_utc_time_change") as mock_track:
         # Capture the callback that would be registered
         registered_callback = None
 
@@ -211,7 +211,7 @@ async def test_minute_callback_execution(
         callback_executed = True
         callback_time = now
 
-    with patch("custom_components.tibber_prices.coordinator.listeners.async_track_utc_time_change") as mock_track:
+    with patch("custom_components.energy_price_planner.coordinator.listeners.async_track_utc_time_change") as mock_track:
         # Capture the callback that would be registered
         registered_callback = None
 
@@ -245,7 +245,7 @@ def test_multiple_timer_independence(
     quarter_handler = MagicMock()
     minute_handler = MagicMock()
 
-    with patch("custom_components.tibber_prices.coordinator.listeners.async_track_utc_time_change") as mock_track:
+    with patch("custom_components.energy_price_planner.coordinator.listeners.async_track_utc_time_change") as mock_track:
         mock_track.return_value = MagicMock()
 
         # Schedule both timers

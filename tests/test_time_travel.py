@@ -17,7 +17,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from custom_components.tibber_prices.const import (
+from custom_components.energy_price_planner.const import (
     CONF_HEADLESS,
     CONF_REALISTIC_TOMORROW,
     CONF_TOMORROW_ARRIVAL_HOUR,
@@ -27,10 +27,13 @@ from custom_components.tibber_prices.const import (
     CONF_VIRTUAL_TIME_OFFSET_MODE,
     CONF_VIRTUAL_TIME_OFFSET_YEARS,
 )
-from custom_components.tibber_prices.coordinator.helpers import get_intervals_for_day_offsets, needs_tomorrow_data
-from custom_components.tibber_prices.coordinator.time_service import TibberPricesTimeService
-from custom_components.tibber_prices.device import entity_unique_id
-from custom_components.tibber_prices.time_travel import (
+from custom_components.energy_price_planner.coordinator.helpers import (
+    get_intervals_for_day_offsets,
+    needs_tomorrow_data,
+)
+from custom_components.energy_price_planner.coordinator.time_service import TibberPricesTimeService
+from custom_components.energy_price_planner.device import entity_unique_id
+from custom_components.energy_price_planner.time_travel import (
     MODE_DAYS,
     MODE_YEARLY,
     QUARTER_HOURLY_SINCE,
@@ -338,7 +341,7 @@ def test_shared_api_client_keeps_real_time() -> None:
         uses its clock only for request spacing - a clock days in the past would
         make "time since last request" negative and stall the client for days.
     """
-    from custom_components.tibber_prices.coordinator.core import TibberPricesDataUpdateCoordinator  # noqa: PLC0415
+    from custom_components.energy_price_planner.coordinator.core import TibberPricesDataUpdateCoordinator  # noqa: PLC0415
 
     coordinator = Mock(spec=TibberPricesDataUpdateCoordinator)
     coordinator.api = Mock(time="real-time-service")
@@ -365,7 +368,7 @@ def test_pool_protected_range_follows_shifted_clock() -> None:
         evict the historical intervals it just fetched, because they fall
         outside the live day-before-yesterday..tomorrow window.
     """
-    from custom_components.tibber_prices.interval_pool.cache import TibberPricesIntervalPoolFetchGroupCache  # noqa: PLC0415
+    from custom_components.energy_price_planner.interval_pool.cache import TibberPricesIntervalPoolFetchGroupCache  # noqa: PLC0415
 
     reference = datetime(2026, 8, 7, 14, 30, tzinfo=TZ)
     cache = TibberPricesIntervalPoolFetchGroupCache(time_service=TibberPricesTimeService(reference_time=reference))
@@ -396,7 +399,7 @@ def test_realistic_tomorrow_withholds_and_then_releases() -> None:
         the full range is returned. This is what lets an automation that waits
         for tomorrow's prices be rehearsed against a past day.
     """
-    from custom_components.tibber_prices.coordinator.core import TibberPricesDataUpdateCoordinator  # noqa: PLC0415
+    from custom_components.energy_price_planner.coordinator.core import TibberPricesDataUpdateCoordinator  # noqa: PLC0415
 
     # The arrival hour is evaluated in Home Assistant's local timezone, which is
     # UTC in tests - so build the fixture there to keep the hours meaningful.
@@ -470,7 +473,7 @@ def test_diagnostic_sensors_describe_a_view() -> None:
     Expected: Mode and year offset are reported, the day offset is None (wrong
         mode), and the fine-tuning shows as a signed clock string.
     """
-    from custom_components.tibber_prices.sensor.calculators.time_travel import TibberPricesTimeTravelCalculator  # noqa: PLC0415
+    from custom_components.energy_price_planner.sensor.calculators.time_travel import TibberPricesTimeTravelCalculator  # noqa: PLC0415
 
     coordinator = Mock()
     coordinator.time_shift = TimeShift(mode=MODE_YEARLY, years=-1, hours=-2, minutes=-30)
@@ -498,7 +501,7 @@ def test_diagnostic_sensors_on_a_live_device() -> None:
     Expected: "live" with no offsets - someone comparing two devices in a chart
         needs that answer, not an empty entity.
     """
-    from custom_components.tibber_prices.sensor.calculators.time_travel import TibberPricesTimeTravelCalculator  # noqa: PLC0415
+    from custom_components.energy_price_planner.sensor.calculators.time_travel import TibberPricesTimeTravelCalculator  # noqa: PLC0415
 
     coordinator = Mock()
     coordinator.time_shift = TimeShift()
@@ -587,7 +590,7 @@ def test_flow_rejects_useless_offsets() -> None:
     Expected: Distinct errors for both, so the user is corrected in the form
         rather than ending up with a permanently unavailable view.
     """
-    from custom_components.tibber_prices.config_flow_handlers.subentry_flow import (  # noqa: PLC0415
+    from custom_components.energy_price_planner.config_flow_handlers.subentry_flow import (  # noqa: PLC0415
         TibberPricesSubentryFlowHandler,
         _normalize_offset,
     )
@@ -632,7 +635,7 @@ def test_flow_rejects_every_shape_of_zero_offset(label: str, user_input: dict, m
     Expected: All rejected. Such a view would carry its own device, entities and
         interval pool while showing exactly what the live device shows.
     """
-    from custom_components.tibber_prices.config_flow_handlers.subentry_flow import (  # noqa: PLC0415
+    from custom_components.energy_price_planner.config_flow_handlers.subentry_flow import (  # noqa: PLC0415
         TibberPricesSubentryFlowHandler,
         _normalize_offset,
     )
@@ -659,7 +662,7 @@ def test_flow_accepts_offsets_that_move_the_clock(label: str, user_input: dict, 
     Scenario: Offsets that shift the clock without moving the date.
     Expected: Accepted - only a shift of exactly nothing is refused.
     """
-    from custom_components.tibber_prices.config_flow_handlers.subentry_flow import (  # noqa: PLC0415
+    from custom_components.energy_price_planner.config_flow_handlers.subentry_flow import (  # noqa: PLC0415
         TibberPricesSubentryFlowHandler,
         _normalize_offset,
     )
@@ -679,7 +682,7 @@ def test_flow_normalizes_offset_input() -> None:
     Expected: Days, hours and minutes come back negative; seconds are dropped
         because the integration works on 15-minute intervals.
     """
-    from custom_components.tibber_prices.config_flow_handlers.subentry_flow import _normalize_offset  # noqa: PLC0415
+    from custom_components.energy_price_planner.config_flow_handlers.subentry_flow import _normalize_offset  # noqa: PLC0415
 
     offsets = _normalize_offset(
         {
@@ -701,7 +704,7 @@ def test_flow_clears_the_inactive_mode_offset() -> None:
     Expected: Only the year offset is kept, so the stored data can never shift
         the clock twice.
     """
-    from custom_components.tibber_prices.config_flow_handlers.subentry_flow import _normalize_offset  # noqa: PLC0415
+    from custom_components.energy_price_planner.config_flow_handlers.subentry_flow import _normalize_offset  # noqa: PLC0415
 
     offsets = _normalize_offset(
         {CONF_VIRTUAL_TIME_OFFSET_DAYS: -30, CONF_VIRTUAL_TIME_OFFSET_YEARS: -1},
@@ -729,8 +732,10 @@ def test_view_title_is_built_on_the_home_device_name() -> None:
     """
     from unittest.mock import MagicMock  # noqa: PLC0415
 
-    from custom_components.tibber_prices.config_flow_handlers.subentry_flow import TibberPricesSubentryFlowHandler  # noqa: PLC0415
-    from custom_components.tibber_prices.device import build_device_info  # noqa: PLC0415
+    from custom_components.energy_price_planner.config_flow_handlers.subentry_flow import (
+        TibberPricesSubentryFlowHandler,  # noqa: PLC0415
+    )
+    from custom_components.energy_price_planner.device import build_device_info  # noqa: PLC0415
 
     entry_data = {
         "home_id": "home-1",
@@ -789,7 +794,7 @@ def test_create_time_service_resolves_against_the_shifted_clock() -> None:
         detection acts on; get it wrong and a view rotates its data at the
         real clock's midnight instead of its own.
     """
-    from custom_components.tibber_prices.coordinator.core import TibberPricesDataUpdateCoordinator  # noqa: PLC0415
+    from custom_components.energy_price_planner.coordinator.core import TibberPricesDataUpdateCoordinator  # noqa: PLC0415
 
     coordinator = Mock(spec=TibberPricesDataUpdateCoordinator)
     coordinator._time_shift = TimeShift(days=-7, hours=-3)  # noqa: SLF001
@@ -797,7 +802,7 @@ def test_create_time_service_resolves_against_the_shifted_clock() -> None:
     coordinator._home_id = ""  # noqa: SLF001
 
     real_now = datetime(2026, 8, 23, 0, 30, tzinfo=UTC)
-    with patch("custom_components.tibber_prices.coordinator.core.dt_util.now", return_value=real_now):
+    with patch("custom_components.energy_price_planner.coordinator.core.dt_util.now", return_value=real_now):
         time_service = TibberPricesDataUpdateCoordinator._create_time_service(coordinator)  # noqa: SLF001
 
     assert time_service.now() == datetime(2026, 8, 15, 21, 30, tzinfo=UTC)
@@ -816,8 +821,8 @@ def test_view_midnight_arrives_late_when_shifted_by_hours() -> None:
         coordinator that mistakenly drove this off `dt_util.now()` directly
         would rotate the view's data three hours too early.
     """
-    from custom_components.tibber_prices.coordinator.core import TibberPricesDataUpdateCoordinator  # noqa: PLC0415
-    from custom_components.tibber_prices.coordinator.midnight_handler import TibberPricesMidnightHandler  # noqa: PLC0415
+    from custom_components.energy_price_planner.coordinator.core import TibberPricesDataUpdateCoordinator  # noqa: PLC0415
+    from custom_components.energy_price_planner.coordinator.midnight_handler import TibberPricesMidnightHandler  # noqa: PLC0415
 
     coordinator = Mock(spec=TibberPricesDataUpdateCoordinator)
     coordinator._time_shift = TimeShift(days=-7, hours=-3)  # noqa: SLF001
@@ -829,7 +834,7 @@ def test_view_midnight_arrives_late_when_shifted_by_hours() -> None:
     check_turnover_needed = TibberPricesDataUpdateCoordinator._check_midnight_turnover_needed.__get__(coordinator)  # noqa: SLF001
 
     def _turnover_needed_at(real_time: datetime) -> bool:
-        with patch("custom_components.tibber_prices.coordinator.core.dt_util.now", return_value=real_time):
+        with patch("custom_components.energy_price_planner.coordinator.core.dt_util.now", return_value=real_time):
             shifted_now = create_time_service().now()
         return check_turnover_needed(shifted_now)
 
@@ -854,7 +859,7 @@ def test_view_title_keeps_a_parenthesis_in_the_home_name() -> None:
         the first " (" onwards to trim a suffix off the entry title, which cut such
         a nickname down to "Haus".
     """
-    from custom_components.tibber_prices.device import home_display_name  # noqa: PLC0415
+    from custom_components.energy_price_planner.device import home_display_name  # noqa: PLC0415
 
     parent_entry = Mock()
     parent_entry.data = {"home_id": "home-1", "home_data": {"appNickname": "Haus (Ferien)"}}

@@ -8,9 +8,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from custom_components.tibber_prices.coordinator.time_service import TibberPricesTimeService
-from custom_components.tibber_prices.sensor.calculators.trend import TibberPricesTrendCalculator
-from custom_components.tibber_prices.utils.trend import (
+from custom_components.energy_price_planner.coordinator.time_service import TibberPricesTimeService
+from custom_components.energy_price_planner.sensor.calculators.trend import TibberPricesTrendCalculator
+from custom_components.energy_price_planner.utils.trend import (
     TREND_DIRECTION_GROUPS,
     TrendSegment,
     build_trend_segments,

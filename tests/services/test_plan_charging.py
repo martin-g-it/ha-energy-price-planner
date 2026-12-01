@@ -11,9 +11,9 @@ if TYPE_CHECKING:
 
 import pytest
 
-from custom_components.tibber_prices.services import plan_charging as charging_module
-from custom_components.tibber_prices.services.helpers import ServiceTarget
-from custom_components.tibber_prices.services.plan_charging import handle_plan_charging
+from custom_components.energy_price_planner.services import plan_charging as charging_module
+from custom_components.energy_price_planner.services.helpers import ServiceTarget
+from custom_components.energy_price_planner.services.plan_charging import handle_plan_charging
 from homeassistant.exceptions import ServiceValidationError
 
 

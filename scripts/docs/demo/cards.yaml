@@ -19,7 +19,7 @@ views:
       - type: grid
         column_span: 2
         cards:
-          - type: custom:tibber-prices-forecast-card
+          - type: custom:energy-price-planner-forecast-card
             device_id: "device:current_interval_price"
             # Every section, the current price with two decimals (reused by the window below)
             <<: &forecast
@@ -38,7 +38,7 @@ views:
       - type: grid
         column_span: 2
         cards:
-          - type: custom:tibber-prices-chart-card
+          - type: custom:energy-price-planner-chart-card
             device_id: "device:current_interval_price"
             # Three styles to switch between in every view, price levels first
             all_views:
@@ -49,14 +49,14 @@ views:
                 - { line: single, fill: average_shown, reference: false }
       - type: grid
         cards:
-          - type: custom:tibber-prices-chart-card
+          - type: custom:energy-price-planner-chart-card
             device_id: "device:current_interval_price"
             views: [today, tomorrow, two_days]
             # The price in a ring above the curve
             header: dial
       - type: grid
         cards:
-          - type: custom:tibber-prices-chart-card
+          - type: custom:energy-price-planner-chart-card
             device_id: "device:current_interval_price"
             views: [outlook]
             # The simple style: below and above the day's average, as in Tibber's app
@@ -73,7 +73,7 @@ views:
       - type: grid
         column_span: 2
         cards:
-          - type: custom:tibber-prices-energy-card
+          - type: custom:energy-price-planner-energy-card
             device_id: "device:current_interval_price"
             views: [outlook, today, tomorrow, two_days]
             grid_options: { columns: full, rows: 7 }
@@ -86,7 +86,7 @@ views:
     sections:
       - type: grid
         cards:
-          - type: custom:tibber-prices-now-card
+          - type: custom:energy-price-planner-now-card
             device_id: "device:current_interval_price"
             style: tile
             now_decimals: 2
@@ -99,14 +99,14 @@ views:
             entity: "entity:tomorrow_data_available"
       - type: grid
         cards:
-          - type: custom:tibber-prices-now-card
+          - type: custom:energy-price-planner-now-card
             device_id: "device:current_interval_price"
             style: gauge
             now_decimals: 2
             grid_options: { columns: full, rows: 5 }
       - type: grid
         cards:
-          - type: custom:tibber-prices-now-card
+          - type: custom:energy-price-planner-now-card
             device_id: "device:current_interval_price"
             style: clock
             now_decimals: 2
@@ -121,7 +121,7 @@ views:
     sections:
       - type: grid
         cards:
-          - type: custom:tibber-prices-now-card
+          - type: custom:energy-price-planner-now-card
             device_id: "device:current_interval_price"
             style: tile
             now_decimals: 2
@@ -133,7 +133,7 @@ views:
               views: [outlook, today, tomorrow, two_days]
               all_views: { resolution: switch }
             grid_options: { columns: full }
-          - type: custom:tibber-prices-forecast-card
+          - type: custom:energy-price-planner-forecast-card
             device_id: "device:current_interval_price"
             show: [now, days]
             now: { now_decimals: 2 }
@@ -143,7 +143,7 @@ views:
             chart: *chart
       - type: grid
         cards:
-          - type: custom:tibber-prices-chart-card
+          - type: custom:energy-price-planner-chart-card
             device_id: "device:current_interval_price"
             views: [today, tomorrow]
             header: dial
@@ -164,10 +164,10 @@ views:
             entity: "entity:current_interval_price"
             features_position: bottom
             features:
-              - type: custom:tibber-prices-outlook-feature
+              - type: custom:energy-price-planner-outlook-feature
           - type: tile
             entity: "entity:current_interval_price"
             features_position: inline
             features:
-              - type: custom:tibber-prices-outlook-feature
+              - type: custom:energy-price-planner-outlook-feature
             grid_options: { columns: full }

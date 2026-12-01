@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from custom_components.tibber_prices.services.charging.energy_calculator import (
+from custom_components.energy_price_planner.services.charging.energy_calculator import (
     build_soc_progression,
     calculate_duration_intervals,
     calculate_energy_needed,

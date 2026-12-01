@@ -134,7 +134,7 @@ else
         # Install HACS Python dependencies
         log_step "Installing HACS Python dependencies"
         if uv pip install -q 'aiogithubapi>=22.10.1'; then
-            # Create symlink so HA finds HACS alongside tibber_prices
+            # Create symlink so HA finds HACS alongside energy_price_planner
             log_step "Creating symlink in custom_components/"
             ln -sf "${PWD}/config/custom_components/hacs" custom_components/hacs
 

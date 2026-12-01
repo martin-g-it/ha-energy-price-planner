@@ -16,8 +16,8 @@ from unittest.mock import Mock
 import pytest
 import yaml
 
-from custom_components.tibber_prices.const import CONF_HEADLESS, DOMAIN, INTEGRATION_VERSION
-from custom_components.tibber_prices.device import (
+from custom_components.energy_price_planner.const import CONF_HEADLESS, DOMAIN, INTEGRATION_VERSION
+from custom_components.energy_price_planner.device import (
     HEADLESS_VIEW_MODEL_ID,
     LIVE_MODEL_ID,
     VIEW_MODEL_ID,
@@ -239,7 +239,7 @@ def test_services_yaml_view_selector_offers_every_kind_of_view() -> None:
     silently drop those views out of the picker while everything still looked fine.
     """
     services = yaml.safe_load(
-        (Path(__file__).parent.parent / "custom_components/tibber_prices/services.yaml").read_text(encoding="utf-8")
+        (Path(__file__).parent.parent / "custom_components/energy_price_planner/services.yaml").read_text(encoding="utf-8")
     )
 
     def view_fields(node: dict) -> list[dict]:
@@ -291,9 +291,9 @@ def test_all_platforms_share_one_device() -> None:
     Expected: Identical DeviceInfo - they must not create competing devices or
         overwrite each other's device name in the registry.
     """
-    from custom_components.tibber_prices.entity import TibberPricesEntity  # noqa: PLC0415
-    from custom_components.tibber_prices.number.core import TibberPricesConfigNumber  # noqa: PLC0415
-    from custom_components.tibber_prices.switch.core import TibberPricesConfigSwitch  # noqa: PLC0415
+    from custom_components.energy_price_planner.entity import TibberPricesEntity  # noqa: PLC0415
+    from custom_components.energy_price_planner.number.core import TibberPricesConfigNumber  # noqa: PLC0415
+    from custom_components.energy_price_planner.switch.core import TibberPricesConfigSwitch  # noqa: PLC0415
 
     coordinator = _make_coordinator(
         entry_data={

@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 
-from custom_components.tibber_prices.utils.price_window import (
+from custom_components.energy_price_planner.utils.price_window import (
     calculate_window_statistics,
     find_cheapest_contiguous_window,
     find_cheapest_n_intervals,

@@ -7,7 +7,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from custom_components.tibber_prices.services.charging.deadline_solver import (
+from custom_components.energy_price_planner.services.charging.deadline_solver import (
     build_deadline_schedule,
     get_deadline_events,
     resolve_deadline,

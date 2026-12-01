@@ -35,25 +35,25 @@ if [[ $MINIMAL_MODE == false ]]; then
 fi
 
 # Clean up accidental package installation (always, even in minimal mode)
-if [[ -d tibber_prices.egg-info ]]; then
+if [[ -d energy_price_planner.egg-info ]]; then
     if [[ $MINIMAL_MODE == false ]]; then
-        log_step "Removing tibber_prices.egg-info"
+        log_step "Removing energy_price_planner.egg-info"
     fi
-    rm -rf tibber_prices.egg-info
+    rm -rf energy_price_planner.egg-info
 fi
 
 # Uninstall if accidentally installed (always, even in minimal mode)
 # Try both pip and uv pip for maximum compatibility
 PACKAGE_INSTALLED=false
-if pip show tibber_prices >/dev/null 2>&1 || uv pip show tibber_prices >/dev/null 2>&1; then
+if pip show energy_price_planner >/dev/null 2>&1 || uv pip show energy_price_planner >/dev/null 2>&1; then
     PACKAGE_INSTALLED=true
     if [[ $MINIMAL_MODE == false ]]; then
         log_step "Uninstalling accidentally installed package"
     fi
     # Use regular pip (cleaner output, always works in venv)
-    pip uninstall -y tibber_prices >/dev/null 2>&1 || true
+    pip uninstall -y energy_price_planner >/dev/null 2>&1 || true
     # Also try uv pip as fallback
-    uv pip uninstall tibber_prices >/dev/null 2>&1 || true
+    uv pip uninstall energy_price_planner >/dev/null 2>&1 || true
 fi
 
 # Exit early if minimal mode

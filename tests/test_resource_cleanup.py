@@ -4,10 +4,10 @@ from unittest.mock import AsyncMock, MagicMock, Mock
 
 import pytest
 
-from custom_components.tibber_prices.binary_sensor.core import TibberPricesBinarySensor
-from custom_components.tibber_prices.coordinator.core import TibberPricesDataUpdateCoordinator
-from custom_components.tibber_prices.coordinator.listeners import TibberPricesListenerManager
-from custom_components.tibber_prices.sensor.core import TibberPricesSensor
+from custom_components.energy_price_planner.binary_sensor.core import TibberPricesBinarySensor
+from custom_components.energy_price_planner.coordinator.core import TibberPricesDataUpdateCoordinator
+from custom_components.energy_price_planner.coordinator.listeners import TibberPricesListenerManager
+from custom_components.energy_price_planner.sensor.core import TibberPricesSensor
 
 
 @pytest.mark.unit
@@ -191,10 +191,10 @@ class TestConfigEntryCleanup:
         coordinator._log = lambda *_a, **_kw: None
 
         # Initialize necessary components
-        from custom_components.tibber_prices.coordinator.data_transformation import TibberPricesDataTransformer  # noqa: PLC0415
-        from custom_components.tibber_prices.coordinator.listeners import TibberPricesListenerManager  # noqa: PLC0415
-        from custom_components.tibber_prices.coordinator.periods import TibberPricesPeriodCalculator  # noqa: PLC0415
-        from custom_components.tibber_prices.coordinator.time_service import TibberPricesTimeService  # noqa: PLC0415
+        from custom_components.energy_price_planner.coordinator.data_transformation import TibberPricesDataTransformer  # noqa: PLC0415
+        from custom_components.energy_price_planner.coordinator.listeners import TibberPricesListenerManager  # noqa: PLC0415
+        from custom_components.energy_price_planner.coordinator.periods import TibberPricesPeriodCalculator  # noqa: PLC0415
+        from custom_components.energy_price_planner.coordinator.time_service import TibberPricesTimeService  # noqa: PLC0415
 
         coordinator.time = TibberPricesTimeService(hass)
         coordinator._listener_manager = object.__new__(TibberPricesListenerManager)
@@ -222,7 +222,7 @@ class TestCacheInvalidation:
 
     def test_config_cache_invalidated_on_options_change(self) -> None:
         """Test that config caches are cleared when options change."""
-        from custom_components.tibber_prices.coordinator.data_transformation import TibberPricesDataTransformer  # noqa: PLC0415
+        from custom_components.energy_price_planner.coordinator.data_transformation import TibberPricesDataTransformer  # noqa: PLC0415
 
         # Create transformer with cached config
         transformer = object.__new__(TibberPricesDataTransformer)
@@ -239,7 +239,7 @@ class TestCacheInvalidation:
 
     def test_period_cache_invalidated_on_options_change(self) -> None:
         """Test that period calculation cache is cleared when options change."""
-        from custom_components.tibber_prices.coordinator.periods import TibberPricesPeriodCalculator  # noqa: PLC0415
+        from custom_components.energy_price_planner.coordinator.periods import TibberPricesPeriodCalculator  # noqa: PLC0415
 
         # Create calculator with cached data
         calculator = object.__new__(TibberPricesPeriodCalculator)
@@ -260,7 +260,7 @@ class TestCacheInvalidation:
 
     def test_trend_cache_cleared_on_coordinator_update(self) -> None:
         """Test that trend cache is cleared when coordinator updates."""
-        from custom_components.tibber_prices.sensor.calculators.trend import TibberPricesTrendCalculator  # noqa: PLC0415
+        from custom_components.energy_price_planner.sensor.calculators.trend import TibberPricesTrendCalculator  # noqa: PLC0415
 
         # Create calculator with cached trend
         calculator = object.__new__(TibberPricesTrendCalculator)
@@ -282,7 +282,7 @@ class TestStorageCleanup:
     @pytest.mark.asyncio
     async def test_storage_removed_on_entry_removal(self) -> None:
         """Test that cache storage is deleted when config entry is removed."""
-        from custom_components.tibber_prices import async_remove_entry  # noqa: PLC0415
+        from custom_components.energy_price_planner import async_remove_entry  # noqa: PLC0415
 
         # Create mocks
         hass = AsyncMock()
@@ -300,7 +300,7 @@ class TestStorageCleanup:
         from unittest.mock import patch  # noqa: PLC0415
 
         with patch(
-            "custom_components.tibber_prices.Store",
+            "custom_components.energy_price_planner.Store",
             return_value=mock_store,
         ):
             # Call removal

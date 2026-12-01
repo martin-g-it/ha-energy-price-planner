@@ -6,7 +6,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from custom_components.tibber_prices.coordinator.period_handlers.day_pattern import _detect_segments
+from custom_components.energy_price_planner.coordinator.period_handlers.day_pattern import _detect_segments
 
 DAY = datetime(2026, 10, 16, tzinfo=UTC)
 TIMES = [DAY + timedelta(minutes=15 * i) for i in range(96)]

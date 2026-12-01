@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import pytest
 
-from custom_components.tibber_prices.binary_sensor.definitions import ENTITY_DESCRIPTIONS as BINARY_DESCRIPTIONS
-from custom_components.tibber_prices.sensor.definitions import ENTITY_DESCRIPTIONS as SENSOR_DESCRIPTIONS
-from custom_components.tibber_prices.utils.attribute_specs import (
+from custom_components.energy_price_planner.binary_sensor.definitions import ENTITY_DESCRIPTIONS as BINARY_DESCRIPTIONS
+from custom_components.energy_price_planner.sensor.definitions import ENTITY_DESCRIPTIONS as SENSOR_DESCRIPTIONS
+from custom_components.energy_price_planner.utils.attribute_specs import (
     COMMON_ATTRIBUTES,
     attribute,
     declared_attributes,

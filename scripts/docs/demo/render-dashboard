@@ -64,14 +64,14 @@ async def render(url: str, token: str, entry_title: str, language: str | None) -
     """Generate the views for the demo home and save them as the demo dashboard."""
     async with aiohttp.ClientSession() as session, session.ws_connect(f"{url}/api/websocket") as ws:
         ha = await authenticate(ws, token)
-        entries = await ha.command("config_entries/get", domain="tibber_prices")
+        entries = await ha.command("config_entries/get", domain="energy_price_planner")
         entry_id = next((e["entry_id"] for e in entries if e["title"] == entry_title), None)
         if entry_id is None:
-            sys.exit(f"No tibber_prices config entry titled {entry_title!r} found")
+            sys.exit(f"No energy_price_planner config entry titled {entry_title!r} found")
 
         result = await ha.command(
             "call_service",
-            domain="tibber_prices",
+            domain="energy_price_planner",
             service="get_dashboard_yaml",
             service_data={"entry_id": entry_id, **({"language": language} if language else {})},
             return_response=True,
@@ -85,7 +85,7 @@ async def render(url: str, token: str, entry_title: str, language: str | None) -
         # The same with ApexCharts for the charts, for the screenshots of the chart alternative
         result = await ha.command(
             "call_service",
-            domain="tibber_prices",
+            domain="energy_price_planner",
             service="get_dashboard_yaml",
             service_data={
                 "entry_id": entry_id,

@@ -42,25 +42,25 @@ class Shot(NamedTuple):
 
 
 SHOTS: dict[str, Shot] = {
-    "overview": Shot("tibber-prices", 1400, "content"),
-    "overview-mobile": Shot("tibber-prices", 400, "content"),
+    "overview": Shot("energy-price-planner", 1400, "content"),
+    "overview-mobile": Shot("energy-price-planner", 400, "content"),
     # Chart tabs on the overview of the ApexCharts demo (its tabdeck-card), at desktop width
-    "chart-outlook": Shot("tibber-prices", 1400, "chart", (0, "Outlook"), dashboard=APEX),
-    "chart-today": Shot("tibber-prices", 1400, "chart", (0, "Today"), dashboard=APEX),
-    "chart-tomorrow": Shot("tibber-prices", 1400, "chart", (0, "Tomorrow"), dashboard=APEX),
-    "chart-two-days": Shot("tibber-prices", 1400, "chart", (0, "2 days"), dashboard=APEX),
+    "chart-outlook": Shot("energy-price-planner", 1400, "chart", (0, "Outlook"), dashboard=APEX),
+    "chart-today": Shot("energy-price-planner", 1400, "chart", (0, "Today"), dashboard=APEX),
+    "chart-tomorrow": Shot("energy-price-planner", 1400, "chart", (0, "Tomorrow"), dashboard=APEX),
+    "chart-two-days": Shot("energy-price-planner", 1400, "chart", (0, "2 days"), dashboard=APEX),
     # The compact view for the main dashboard
-    "compact": Shot("tibber-prices-compact", 1000, "content"),
+    "compact": Shot("energy-price-planner-compact", 1000, "content"),
     # Dashboard Cards page
-    "card-forecast": Shot("forecast", 1400, "element", dashboard=CARDS, selector="tibber-prices-forecast-card"),
-    "card-forecast-mobile": Shot("forecast", 400, "element", dashboard=CARDS, selector="tibber-prices-forecast-card"),
+    "card-forecast": Shot("forecast", 1400, "element", dashboard=CARDS, selector="energy-price-planner-forecast-card"),
+    "card-forecast-mobile": Shot("forecast", 400, "element", dashboard=CARDS, selector="energy-price-planner-forecast-card"),
     "card-forecast-details": Shot(
         "forecast",
         1400,
         "element",
         dashboard=CARDS,
-        selector="tibber-prices-forecast-card dialog",
-        click="tibber-prices-forecast-card .strip.hours .col.current",
+        selector="energy-price-planner-forecast-card dialog",
+        click="energy-price-planner-forecast-card .strip.hours .col.current",
     ),
     "card-now": Shot("now", 1400, "content", dashboard=CARDS),
     "card-now-window": Shot(
@@ -68,19 +68,19 @@ SHOTS: dict[str, Shot] = {
         1400,
         "element",
         dashboard=CARDS,
-        selector="tibber-prices-now-card tibber-prices-card-window dialog",
-        click="tibber-prices-now-card .now-block",
+        selector="energy-price-planner-now-card energy-price-planner-card-window dialog",
+        click="energy-price-planner-now-card .now-block",
     ),
     "card-chart": Shot("chart", 1400, "content", dashboard=CARDS),
-    "card-chart-mobile": Shot("chart", 400, "element", dashboard=CARDS, selector="tibber-prices-chart-card"),
+    "card-chart-mobile": Shot("chart", 400, "element", dashboard=CARDS, selector="energy-price-planner-chart-card"),
     # The chart card in a window, from the forecast card's icon
     "card-chart-window": Shot(
         "window",
         1400,
         "element",
         dashboard=CARDS,
-        selector="tibber-prices-forecast-card tibber-prices-card-window dialog",
-        click="tibber-prices-forecast-card .chart-open",
+        selector="energy-price-planner-forecast-card energy-price-planner-card-window dialog",
+        click="energy-price-planner-forecast-card .chart-open",
     ),
     "card-window": Shot("window", 1400, "content", dashboard=CARDS),
     "card-feature": Shot("feature", 1000, "content", dashboard=CARDS),

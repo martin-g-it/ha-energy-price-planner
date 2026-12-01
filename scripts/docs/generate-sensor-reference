@@ -23,7 +23,7 @@ from pathlib import Path
 # ---------------------------------------------------------------------------
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
-TRANSLATIONS_DIR = REPO_ROOT / "custom_components" / "tibber_prices" / "translations"
+TRANSLATIONS_DIR = REPO_ROOT / "custom_components" / "energy_price_planner" / "translations"
 OUTPUT_FILE = REPO_ROOT / "docs" / "user" / "docs" / "sensor-reference.md"
 
 LANGUAGES = OrderedDict(
@@ -41,10 +41,10 @@ LANGUAGES = OrderedDict(
 # ---------------------------------------------------------------------------
 
 DEFINITIONS_FILES: dict[str, Path] = {
-    "sensor": REPO_ROOT / "custom_components" / "tibber_prices" / "sensor" / "definitions.py",
-    "binary_sensor": REPO_ROOT / "custom_components" / "tibber_prices" / "binary_sensor" / "definitions.py",
-    "number": REPO_ROOT / "custom_components" / "tibber_prices" / "number" / "definitions.py",
-    "switch": REPO_ROOT / "custom_components" / "tibber_prices" / "switch" / "definitions.py",
+    "sensor": REPO_ROOT / "custom_components" / "energy_price_planner" / "sensor" / "definitions.py",
+    "binary_sensor": REPO_ROOT / "custom_components" / "energy_price_planner" / "binary_sensor" / "definitions.py",
+    "number": REPO_ROOT / "custom_components" / "energy_price_planner" / "number" / "definitions.py",
+    "switch": REPO_ROOT / "custom_components" / "energy_price_planner" / "switch" / "definitions.py",
 }
 
 # ---------------------------------------------------------------------------
@@ -427,7 +427,7 @@ INTRO = """\
 **Three ways to find an entity:**
 
 1. **Search above** — Type the entity name in your language to filter the tables below
-2. **Device page** — Go to **Settings → Devices & Services → Tibber Prices** →
+2. **Device page** — Go to **Settings → Devices & Services → Energy Price Planner** →
    click your home device → all entities are listed
 3. **Developer Tools** — Go to **Developer Tools → States** →
    type `tibber` in the filter

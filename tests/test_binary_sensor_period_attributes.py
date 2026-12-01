@@ -6,9 +6,13 @@ from unittest.mock import Mock
 
 import pytest
 
-from custom_components.tibber_prices.binary_sensor.attributes import build_final_attributes_simple
-from custom_components.tibber_prices.const import CONF_CURRENCY_DISPLAY_MODE, DISPLAY_MODE_BASE, DISPLAY_MODE_SUBUNIT
-from custom_components.tibber_prices.coordinator.time_service import TibberPricesTimeService
+from custom_components.energy_price_planner.binary_sensor.attributes import build_final_attributes_simple
+from custom_components.energy_price_planner.const import (
+    CONF_CURRENCY_DISPLAY_MODE,
+    DISPLAY_MODE_BASE,
+    DISPLAY_MODE_SUBUNIT,
+)
+from custom_components.energy_price_planner.coordinator.time_service import TibberPricesTimeService
 from homeassistant.util import dt as dt_util
 
 
