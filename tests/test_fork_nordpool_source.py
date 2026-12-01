@@ -35,8 +35,8 @@ def test_compute_total_consumption() -> None:
     """(market + markup + tax) * (1 + vat)."""
     total, energy, tax = compute_total(0.10, 0.02, 0.10, 21)
     assert total == pytest.approx(0.2662)
-    assert energy == pytest.approx(0.121)
-    assert tax == pytest.approx(0.1452)
+    assert energy == pytest.approx(0.10)
+    assert tax == pytest.approx(0.1662)
 
 
 @pytest.mark.unit

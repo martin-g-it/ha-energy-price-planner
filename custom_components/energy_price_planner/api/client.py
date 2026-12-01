@@ -16,8 +16,8 @@ Prices come from the `nordpool.get_prices_for_date` action (currency per MWh).
 The consumer price is computed from user parameters stored in the config entry:
 
     total  = (market + markup + energy_tax) * (1 + vat_percent / 100)
-    energy = market * (1 + vat_percent / 100)
-    tax    = total - energy
+    energy = market                     (spot price excl. VAT, as Tibber reports it)
+    tax    = total - energy             (markup, energy tax and all VAT)
 
 The same formula serves feed-in (teruglevering): there the markup is usually
 negative (feed-in costs) and the energy tax is usually 0.
@@ -89,7 +89,7 @@ def compute_total(
     """Return (total, energy, tax) for one interval, all in currency/kWh."""
     vat = 1 + vat_percent / 100
     total = (market_kwh + markup + energy_tax) * vat
-    energy = market_kwh * vat
+    energy = market_kwh
     return round(total, 6), round(energy, 6), round(total - energy, 6)
 
 
