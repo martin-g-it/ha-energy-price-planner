@@ -49,7 +49,9 @@ git checkout main && git merge upstream-rebranded
 pytest                                 # then release
 ```
 
-Conflicts are normally limited to the files listed above.
+Conflicts are normally limited to the files listed above. `README.md` is the fork's own
+(upstream's is kept as `README.upstream.md`): on a conflict keep ours and copy upstream's
+README into `README.upstream.md`. The icons in `brand/` and `images/` are the fork's own too.
 
 ## Status and transparency
 

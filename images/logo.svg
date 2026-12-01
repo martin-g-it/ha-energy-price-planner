@@ -1,29 +1,25 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
-<svg width="100%" height="100%" viewBox="0 0 400 128" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:serif="http://www.serif.com/" style="fill-rule:evenodd;clip-rule:evenodd;">
-    <g transform="matrix(1.1242,0,0,1.1242,103.468,63.1904)">
-        <text x="0px" y="0px" style="font-family:'Helvetica-Bold', 'Helvetica';font-weight:700;font-size:42px;fill:rgb(119,119,119);">T<tspan x="24.917px 36.586px " y="0px 0px ">ib</tspan>ber Prices</text>
-    </g>
-    <g transform="matrix(1,0,0,1,120,90)">
-        <g transform="matrix(1.1242,0,0,1.1242,112.968,1.29547)">
-            <text x="0px" y="0px" style="font-family:'Helvetica';font-size:14px;fill:rgb(153,153,153);">powered by</text>
-        </g>
-        <g transform="matrix(0.417583,0,0,0.417583,218.162,-1.31861)">
-            <path d="M0,-30L-15,5L0,0L-8,25L18,-5L5,0L0,-30Z" style="fill:rgb(51,224,255);fill-rule:nonzero;"/>
-        </g>
-        <g transform="matrix(1.1242,0,0,1.1242,225.388,1.29547)">
-            <text x="0px" y="0px" style="font-family:'Helvetica-Bold', 'Helvetica';font-weight:700;font-size:16px;fill:rgb(119,119,119);">T<tspan x="9.492px 13.938px " y="0px 0px ">ib</tspan>ber</text>
-        </g>
-    </g>
-    <g transform="matrix(0.888889,0,0,0.888889,-62.2222,-9.33333)">
-        <path d="M100,20L70,90L100,85L80,150L140,80L110,85L100,20Z" style="fill:url(#_Linear1);fill-rule:nonzero;"/>
-        <circle cx="145" cy="50" r="35" style="fill:url(#_Linear2);stroke:white;stroke-width:4px;"/>
-        <g transform="matrix(1,0,0,1,143.018,60.8601)">
-            <text x="-11.906px" y="0px" style="font-family:'Helvetica-Bold', 'Helvetica';font-weight:700;font-size:32px;fill:white;">€</text>
-        </g>
-    </g>
-    <defs>
-        <linearGradient id="_Linear1" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse" gradientTransform="matrix(70,130,-130,70,70,20)"><stop offset="0" style="stop-color:rgb(0,212,255);stop-opacity:1"/><stop offset="1" style="stop-color:rgb(0,153,204);stop-opacity:1"/></linearGradient>
-        <linearGradient id="_Linear2" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse" gradientTransform="matrix(70,70,-70,70,110,15)"><stop offset="0" style="stop-color:rgb(255,215,0);stop-opacity:1"/><stop offset="1" style="stop-color:rgb(255,165,0);stop-opacity:1"/></linearGradient>
-    </defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 128">
+  <g transform="translate(4,4) scale(0.47)">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f766e"/><stop offset="1" stop-color="#1e3a8a"/>
+    </linearGradient>
+    <linearGradient id="area" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fbbf24" stop-opacity="0.55"/><stop offset="1" stop-color="#fbbf24" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="url(#bg)"/>
+  <!-- stepped quarter-hour price curve -->
+  <path d="M40 150H64V126H88V142H112V100H136V78H160V112H184V136H216V196H40Z" fill="url(#area)"/>
+  <path d="M40 150H64V126H88V142H112V100H136V78H160V112H184V136H216" fill="none" stroke="#fbbf24" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+  <!-- feed-in curve, dashed -->
+  <path d="M40 170H64V150H88V164H112V126H136V106H160V136H184V158H216" fill="none" stroke="#93c5fd" stroke-width="7" stroke-dasharray="12 8" stroke-linejoin="round" stroke-linecap="round"/>
+  <!-- down / up arrows: buy / feed in -->
+  <g fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M62 44V80M48 66L62 80L76 66"/>
+    <path d="M194 80V44M180 58L194 44L208 58"/>
+  </g>
+</g>
+  <text x="138" y="62" font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" font-size="33" font-weight="700" fill="#111827">Energy Price Planner</text>
+  <text x="140" y="96" font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" font-size="17" fill="#4b5563">Plan with day-ahead prices · buy &amp; feed-in</text>
 </svg>
