@@ -5,7 +5,7 @@
     "energy.energy_prices"
   ],
   "codeowners": [
-    "@jpawlowski"
+    "@martin-g-it"
   ],
   "config_flow": true,
   "dependencies": [
@@ -13,10 +13,13 @@
     "http"
   ],
   "documentation": "https://github.com/martin-g-it/ha-energy-price-planner",
-  "iot_class": "cloud_polling",
+  "iot_class": "calculated",
   "issue_tracker": "https://github.com/martin-g-it/ha-energy-price-planner/issues",
   "requirements": [
     "aiofiles>=23.2.1"
   ],
-  "version": "0.40.0"
+  "version": "0.40.0-epp.1",
+  "after_dependencies": [
+    "nordpool"
+  ]
 }

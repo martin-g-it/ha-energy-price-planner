@@ -27,6 +27,11 @@ from custom_components.energy_price_planner.config_flow_handlers.schemas import 
     get_reset_to_defaults_schema,
     get_volatility_schema,
 )
+from custom_components.energy_price_planner.config_flow_handlers.source import (
+    PRICING_KEYS,
+    get_pricing_schema,
+    pricing_from_input,
+)
 from custom_components.energy_price_planner.config_flow_handlers.validators import (
     validate_best_price_distance_percentage,
     validate_distance_percentage,
@@ -76,6 +81,7 @@ from custom_components.energy_price_planner.const import (
     DEFAULT_VOLATILITY_THRESHOLD_MODERATE,
     DEFAULT_VOLATILITY_THRESHOLD_VERY_HIGH,
     DOMAIN,
+    PURGE_ON_UNLOAD,
     async_get_translation,
     format_price_unit_base,
     format_price_unit_subunit,
@@ -422,6 +428,7 @@ class TibberPricesOptionsFlowHandler(OptionsFlow):
         return self.async_show_menu(
             step_id="init",
             menu_options=[
+                "source_pricing",
                 "general_settings",
                 "display_settings",
                 "current_interval_price_rating",
@@ -436,6 +443,26 @@ class TibberPricesOptionsFlowHandler(OptionsFlow):
             ],
         )
 
+    async def async_step_source_pricing(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Edit markup, energy tax and VAT (fork: Nord Pool price source)."""
+        if user_input is not None:
+            self._options.update(pricing_from_input(user_input))
+            if self._save_options_if_changed():
+                # Cached intervals carry the old totals: drop them and rebuild
+                self.hass.data.setdefault(PURGE_ON_UNLOAD, set()).add(self.config_entry.entry_id)
+                self.hass.config_entries.async_schedule_reload(self.config_entry.entry_id)
+            return await self.async_step_init()
+
+        source = self.config_entry.data.get("source", {})
+        return self.async_show_form(
+            step_id="source_pricing",
+            data_schema=get_pricing_schema(self._options),
+            description_placeholders={
+                "area": str(source.get("area", "")),
+                "price_type": str(source.get("price_type", "")),
+            },
+        )
+
     async def async_step_reset_to_defaults(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Reset all settings to factory defaults."""
         if user_input is not None:
@@ -446,7 +473,9 @@ class TibberPricesOptionsFlowHandler(OptionsFlow):
 
                 # Completely replace options with fresh defaults (factory reset)
                 # This discards ALL old data including legacy structures
+                pricing = {key: self._options[key] for key in PRICING_KEYS if key in self._options}
                 self._options = get_default_options(currency_code)
+                self._options.update(pricing)  # fork: price parameters are not a "setting"
 
                 # Force save the new options
                 self._save_options_if_changed()

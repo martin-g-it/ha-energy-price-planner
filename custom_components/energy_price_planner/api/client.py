@@ -1,149 +1,400 @@
-"""Tibber API Client."""
+"""
+Price source client backed by the Home Assistant Nord Pool integration (fork).
+
+This replaces the upstream Tibber GraphQL client. It keeps the class name and the
+public methods the rest of the integration calls, and returns data in the same
+shape Tibber's API returned, so the coordinator, interval pool, period logic,
+sensors and dashboard cards work unchanged:
+
+- async_get_viewer_details()   -> a synthetic "viewer" with one home
+- async_get_price_info()       -> intervals from day-before-yesterday to tomorrow
+- async_get_price_info_range() -> intervals for an arbitrary historical range
+
+Each interval is {"startsAt", "total", "energy", "tax", "level"}.
+
+Prices come from the `nordpool.get_prices_for_date` action (currency per MWh).
+The consumer price is computed from user parameters stored in the config entry:
+
+    total  = (market + markup + energy_tax) * (1 + vat_percent / 100)
+    energy = market * (1 + vat_percent / 100)
+    tax    = total - energy
+
+The same formula serves feed-in (teruglevering): there the markup is usually
+negative (feed-in costs) and the energy tax is usually 0.
+
+`level` (VERY_CHEAP .. VERY_EXPENSIVE) is not provided by Nord Pool. It is
+derived like Tibber documents it: the interval's total compared with the
+trailing 3-day average of totals (<=60 % very cheap, <=90 % cheap,
+<115 % normal, <140 % expensive, otherwise very expensive).
+"""
 
 from __future__ import annotations
 
 import asyncio
-import base64
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 import logging
-import re
-import socket
 from typing import TYPE_CHECKING, Any
 from zoneinfo import ZoneInfo
 
-import aiohttp
-
+from homeassistant.exceptions import HomeAssistantError, ServiceNotFound, ServiceValidationError
 from homeassistant.util import dt as dt_util
 
-from .exceptions import (
-    TibberPricesApiClientAuthenticationError,
-    TibberPricesApiClientCommunicationError,
-    TibberPricesApiClientError,
-    TibberPricesApiClientPermissionError,
-)
-from .helpers import flatten_price_info, prepare_headers, verify_graphql_response, verify_response_or_raise
-from .queries import TibberPricesQueryType
+from .exceptions import TibberPricesApiClientCommunicationError, TibberPricesApiClientError
 
 if TYPE_CHECKING:
+    import aiohttp
+
     from custom_components.energy_price_planner.coordinator.time_service import TibberPricesTimeService
+    from homeassistant.config_entries import ConfigEntry
+    from homeassistant.core import HomeAssistant
 
 _LOGGER = logging.getLogger(__name__)
-_LOGGER_API_DETAILS = logging.getLogger(__name__ + ".details")
+
+NORDPOOL_DOMAIN = "nordpool"
+NORDPOOL_SERVICE = "get_prices_for_date"
+
+# Keys in entry.data["source"]
+SOURCE_NORDPOOL_ENTRY = "nordpool_entry_id"
+SOURCE_AREA = "area"
+SOURCE_PRICE_TYPE = "price_type"
+PRICE_TYPE_CONSUMPTION = "consumption"
+PRICE_TYPE_FEED_IN = "feed_in"
+
+# Keys in entry.options (editable via the options flow)
+CONF_MARKUP = "source_markup"
+CONF_ENERGY_TAX = "source_energy_tax"
+CONF_VAT_PERCENT = "source_vat_percent"
+DEFAULT_MARKUP = 0.0
+DEFAULT_ENERGY_TAX = 0.0
+DEFAULT_VAT_PERCENT = 21.0
+
+# Level thresholds (share of trailing average), as documented by Tibber
+LEVEL_TRAILING_DAYS = 3
+_LEVEL_LIMITS = (
+    (0.60, "VERY_CHEAP"),
+    (0.90, "CHEAP"),
+    (1.15, "NORMAL"),
+    (1.40, "EXPENSIVE"),
+)
+_LEVEL_TOP = "VERY_EXPENSIVE"
+# Below this absolute average (currency/kWh) ratios are meaningless (near-zero/negative)
+_MIN_AVERAGE_FOR_RATIO = 0.01
+_ABS_STEP_SMALL = 0.02
+_ABS_STEP_LARGE = 0.06
+
+
+def compute_total(
+    market_kwh: float, markup: float, energy_tax: float, vat_percent: float
+) -> tuple[float, float, float]:
+    """Return (total, energy, tax) for one interval, all in currency/kWh."""
+    vat = 1 + vat_percent / 100
+    total = (market_kwh + markup + energy_tax) * vat
+    energy = market_kwh * vat
+    return round(total, 6), round(energy, 6), round(total - energy, 6)
+
+
+def compute_level(price: float, trailing_average: float | None) -> str:
+    """Classify a price against the trailing average (Tibber's level semantics)."""
+    if trailing_average is None:
+        return "NORMAL"
+    if trailing_average < _MIN_AVERAGE_FOR_RATIO:
+        # Average is ~0 or negative (e.g. feed-in with costs): a ratio is meaningless,
+        # use the absolute difference in currency/kWh instead.
+        diff = price - trailing_average
+        if diff <= -_ABS_STEP_LARGE:
+            return "VERY_CHEAP"
+        if diff <= -_ABS_STEP_SMALL:
+            return "CHEAP"
+        if diff < _ABS_STEP_SMALL:
+            return "NORMAL"
+        if diff < _ABS_STEP_LARGE:
+            return "EXPENSIVE"
+        return _LEVEL_TOP
+    ratio = price / trailing_average
+    for limit, level in _LEVEL_LIMITS:
+        inclusive = level in ("VERY_CHEAP", "CHEAP")
+        if (ratio <= limit) if inclusive else (ratio < limit):
+            return level
+    return _LEVEL_TOP
 
 
 class TibberPricesApiClient:
-    """Tibber API Client."""
+    """Nord Pool backed price client with the upstream client's interface."""
 
     def __init__(
         self,
-        access_token: str,
-        session: aiohttp.ClientSession,
-        version: str,
+        access_token: str = "",
+        session: aiohttp.ClientSession | None = None,
+        version: str = "",
+        *,
+        hass: HomeAssistant | None = None,
+        entry: ConfigEntry | None = None,
+        source: dict[str, Any] | None = None,
     ) -> None:
-        """Tibber API Client."""
-        self._access_token = access_token
-        self._session = session
+        """
+        Initialize the client.
+
+        Args:
+            access_token: Unused (kept for interface compatibility).
+            session: Unused (kept for interface compatibility).
+            version: Integration version (informational).
+            hass: Home Assistant instance (required to call Nord Pool).
+            entry: Config entry; source and pricing parameters are read from it.
+            source: Source settings when no entry exists yet (config flow).
+
+        """
+        del access_token, session
         self._version = version
-        self._request_semaphore = asyncio.Semaphore(2)  # Max 2 concurrent requests
-        self.time: TibberPricesTimeService | None = None  # Set externally by coordinator (optional during config flow)
-        self._last_request_time = None  # Set on first request
-        self._min_request_interval = timedelta(seconds=1)  # Min 1 second between requests
-        self._max_retries = 5
-        self._retry_delay = 2  # Base retry delay in seconds
+        self._hass = hass
+        self._entry = entry
+        self._source = dict(source or (entry.data.get("source", {}) if entry else {}))
+        self.time: TibberPricesTimeService | None = None  # set by the coordinator
+        # Market prices per local date: list of (start_utc, end_utc, price_per_kwh)
+        self._market_cache: dict[date, list[tuple[datetime, datetime, float]]] = {}
+        self._lock = asyncio.Lock()
 
-        # Empty-data responses are usually permanent (no data for the requested
-        # range), but during a Tibber outage the API can return empty data
-        # transiently before recovering. Retry a small number of times with backoff
-        # so a brief blip is smoothed out within a single update cycle.
-        #
-        # NOTE: This is NOT the mechanism that bridges multi-hour outages. Long
-        # outages are absorbed by the IntervalPool cache fallback (see
-        # interval_pool/manager.py): as long as cached intervals cover the current
-        # interval, the integration keeps serving cached prices and retries on the
-        # NEXT update cycle. That bridge is unbounded in time, so this in-request
-        # retry count must stay small to avoid blocking the event loop.
-        self._max_empty_data_retries = 2
+    # ------------------------------------------------------------------ settings
 
-        # Timeout configuration - more granular control
-        self._connect_timeout = 10  # Connection timeout in seconds
-        self._request_timeout = 25  # Total request timeout in seconds
-        self._socket_connect_timeout = 5  # Socket connection timeout
+    @property
+    def hass(self) -> HomeAssistant:
+        """Return hass or raise."""
+        if self._hass is None:
+            msg = "Home Assistant instance not available to the price client"
+            raise TibberPricesApiClientError(msg)
+        return self._hass
 
-    async def async_get_viewer_details(self) -> Any:
-        """Get comprehensive viewer and home details from Tibber API."""
-        return await self._api_wrapper(
-            data={
-                "query": """
-                    {
-                        viewer {
-                            userId
-                            name
-                            login
-                            accountType
-                            homes {
-                                id
-                                type
-                                appNickname
-                                appAvatar
-                                size
-                                timeZone
-                                mainFuseSize
-                                numberOfResidents
-                                primaryHeatingSource
-                                hasVentilationSystem
-                                address {
-                                    address1
-                                    address2
-                                    address3
-                                    postalCode
-                                    city
-                                    country
-                                    latitude
-                                    longitude
-                                }
-                                owner {
-                                    id
-                                    firstName
-                                    lastName
-                                    isCompany
-                                    name
-                                    contactInfo {
-                                        email
-                                        mobile
-                                    }
-                                    language
-                                }
-                                meteringPointData {
-                                    consumptionEan
-                                    gridCompany
-                                    gridAreaCode
-                                    priceAreaCode
-                                    productionEan
-                                    energyTaxType
-                                    vatType
-                                    estimatedAnnualConsumption
-                                }
-                                currentSubscription {
-                                    id
-                                    status
-                                    validFrom
-                                    validTo
-                                    priceInfo {
-                                        current {
-                                            currency
-                                        }
-                                    }
-                                }
-                                features {
-                                    realTimeConsumptionEnabled
-                                }
-                            }
-                        }
-                    }
-                """
-            },
-            query_type=TibberPricesQueryType.USER,
+    def _nordpool_entry(self) -> ConfigEntry:
+        entry_id = self._source.get(SOURCE_NORDPOOL_ENTRY)
+        entry = self.hass.config_entries.async_get_entry(entry_id) if entry_id else None
+        if entry is None or entry.domain != NORDPOOL_DOMAIN:
+            msg = "The Nord Pool integration this source uses is not configured (anymore)"
+            raise TibberPricesApiClientCommunicationError(msg)
+        return entry
+
+    @property
+    def area(self) -> str:
+        """Return the Nord Pool delivery area (e.g. NL)."""
+        return str(self._source.get(SOURCE_AREA, ""))
+
+    def currency(self) -> str:
+        """Return the currency of the Nord Pool entry (e.g. EUR)."""
+        try:
+            return str(self._nordpool_entry().data.get("currency") or "EUR")
+        except TibberPricesApiClientError:
+            return "EUR"
+
+    def _pricing(self) -> tuple[float, float, float]:
+        options = self._entry.options if self._entry else self._source
+        return (
+            float(options.get(CONF_MARKUP, DEFAULT_MARKUP)),
+            float(options.get(CONF_ENERGY_TAX, DEFAULT_ENERGY_TAX)),
+            float(options.get(CONF_VAT_PERCENT, DEFAULT_VAT_PERCENT)),
         )
+
+    def _timezone(self) -> ZoneInfo:
+        return ZoneInfo(self.hass.config.time_zone)
+
+    # ------------------------------------------------------------------ viewer
+
+    def build_home(self, home_id: str, name: str) -> dict[str, Any]:
+        """Return a Tibber-shaped home dict for this source."""
+        price_type = self._source.get(SOURCE_PRICE_TYPE, PRICE_TYPE_CONSUMPTION)
+        return {
+            "id": home_id,
+            "type": "HOUSE",
+            "appNickname": name,
+            "appAvatar": None,
+            "size": None,
+            "timeZone": self.hass.config.time_zone,
+            "mainFuseSize": None,
+            "numberOfResidents": None,
+            "primaryHeatingSource": None,
+            "hasVentilationSystem": None,
+            "address": {
+                "address1": name,
+                "address2": None,
+                "address3": None,
+                "postalCode": None,
+                "city": None,
+                "country": self.hass.config.country,
+                "latitude": None,
+                "longitude": None,
+            },
+            "owner": None,
+            "meteringPointData": {
+                "consumptionEan": None,
+                "gridCompany": "Nord Pool",
+                "gridAreaCode": self.area,
+                "priceAreaCode": self.area,
+                "productionEan": None,
+                "energyTaxType": price_type,
+                "vatType": None,
+                "estimatedAnnualConsumption": None,
+            },
+            "currentSubscription": {
+                "id": f"nordpool_{home_id}",
+                "status": "running",
+                "validFrom": "2020-01-01T00:00:00+00:00",
+                "validTo": None,
+                "priceInfo": {"current": {"currency": self.currency()}},
+            },
+            "features": {"realTimeConsumptionEnabled": False},
+        }
+
+    async def async_get_viewer_details(self) -> dict[str, Any]:
+        """Return a synthetic Tibber-style viewer with this source's single home."""
+        self._nordpool_entry()  # raises if Nord Pool is gone
+        home_id = self._entry.data.get("home_id") if self._entry else self._source.get("home_id", "")
+        name = self._entry.title if self._entry else self._source.get("name", self.area)
+        return {
+            "viewer": {
+                "userId": "nordpool",
+                "name": "Nord Pool",
+                "login": "nordpool",
+                "accountType": ["nordpool"],
+                "homes": [self.build_home(str(home_id), str(name))],
+            }
+        }
+
+    # ------------------------------------------------------------------ market data
+
+    async def _fetch_market_day(self, day: date) -> list[tuple[datetime, datetime, float]]:
+        """Fetch one delivery day from Nord Pool (currency/kWh); [] if not published."""
+        nordpool = self._nordpool_entry()
+        try:
+            response = await self.hass.services.async_call(
+                NORDPOOL_DOMAIN,
+                NORDPOOL_SERVICE,
+                {"config_entry": nordpool.entry_id, "date": day.isoformat(), "areas": [self.area]},
+                blocking=True,
+                return_response=True,
+            )
+        except ServiceValidationError as err:
+            # Nord Pool raises a validation error when a day has no data (yet)
+            _LOGGER.debug("No Nord Pool prices for %s %s: %s", self.area, day, err)
+            return []
+        except ServiceNotFound as err:
+            msg = "Nord Pool integration is not loaded"
+            raise TibberPricesApiClientCommunicationError(msg) from err
+        except HomeAssistantError as err:
+            msg = f"Nord Pool request for {day} failed: {err}"
+            raise TibberPricesApiClientCommunicationError(msg) from err
+
+        rows = (response or {}).get(self.area) or []
+        result: list[tuple[datetime, datetime, float]] = []
+        for row in rows:
+            start = dt_util.parse_datetime(str(row.get("start")))
+            end = dt_util.parse_datetime(str(row.get("end")))
+            price = row.get("price")
+            if start is None or end is None or price is None:
+                continue
+            result.append((dt_util.as_utc(start), dt_util.as_utc(end), float(price) / 1000))
+        result.sort(key=lambda item: item[0])
+        return result
+
+    async def _market_days(self, days: list[date]) -> list[tuple[datetime, datetime, float]]:
+        """Return market prices for the given local dates, using a cache for past days."""
+        today = dt_util.now(self._timezone()).date()
+        out: list[tuple[datetime, datetime, float]] = []
+        async with self._lock:
+            for day in sorted(set(days)):
+                cached = self._market_cache.get(day)
+                if cached is None or day >= today:
+                    fetched = await self._fetch_market_day(day)
+                    if fetched or cached is None:
+                        cached = fetched
+                    if cached and day < today:
+                        self._market_cache[day] = cached
+                out.extend(cached or [])
+            # keep the cache small
+            for day in [d for d in self._market_cache if d < today - timedelta(days=40)]:
+                del self._market_cache[day]
+        return out
+
+    def _to_intervals(
+        self,
+        market: list[tuple[datetime, datetime, float]],
+        start: datetime,
+        end: datetime,
+    ) -> list[dict[str, Any]]:
+        """Convert market rows to Tibber intervals for [start, end), with levels."""
+        markup, energy_tax, vat_percent = self._pricing()
+        tz = self._timezone()
+        priced = [(s, e, *compute_total(p, markup, energy_tax, vat_percent)) for s, e, p in market]
+        intervals: list[dict[str, Any]] = []
+        window = timedelta(days=LEVEL_TRAILING_DAYS)
+        lo = 0
+        running_sum = 0.0
+        running_minutes = 0.0
+        for idx, (s, _e, total, energy, tax) in enumerate(priced):
+            # trailing time-weighted average of totals over [s - window, s)
+            if idx > 0:
+                prev_s, prev_e, prev_total, *_ = priced[idx - 1]
+                minutes = (prev_e - prev_s).total_seconds() / 60
+                running_sum += prev_total * minutes
+                running_minutes += minutes
+            while lo < idx and priced[lo][0] < s - window:
+                old_s, old_e, old_total, *_ = priced[lo]
+                minutes = (old_e - old_s).total_seconds() / 60
+                running_sum -= old_total * minutes
+                running_minutes -= minutes
+                lo += 1
+            if not start <= s < end:
+                continue
+            trailing = running_sum / running_minutes if running_minutes >= 24 * 60 else None
+            if trailing is None:
+                # Not enough history: compare with the day's own average
+                same_day = [t for (ss, _, t, *_rest) in priced if ss.astimezone(tz).date() == s.astimezone(tz).date()]
+                trailing = sum(same_day) / len(same_day) if same_day else None
+            intervals.append(
+                {
+                    "startsAt": s.astimezone(tz).isoformat(timespec="milliseconds"),
+                    "total": total,
+                    "energy": energy,
+                    "tax": tax,
+                    "level": compute_level(total, trailing),
+                }
+            )
+        return intervals
+
+    async def _intervals_for(self, start: datetime, end: datetime) -> list[dict[str, Any]]:
+        tz = self._timezone()
+        first_day = (start.astimezone(tz) - timedelta(days=LEVEL_TRAILING_DAYS)).date()
+        last_day = (end.astimezone(tz) - timedelta(microseconds=1)).date()
+        days = [first_day + timedelta(days=n) for n in range((last_day - first_day).days + 1)]
+        market = await self._market_days(days)
+        return self._to_intervals(market, start, end)
+
+    # ------------------------------------------------------------------ public API
+
+    async def async_get_price_info(self, home_id: str, user_data: dict[str, Any]) -> dict:
+        """Return intervals from day-before-yesterday midnight through tomorrow."""
+        if not home_id:
+            msg = "Home ID is required"
+            raise TibberPricesApiClientError(msg)
+        tz_name = self._extract_home_timezones(user_data).get(home_id)
+        start = self._calculate_day_before_yesterday_midnight(tz_name)
+        end = start + timedelta(days=4)
+        return {"home_id": home_id, "price_info": await self._intervals_for(start, end)}
+
+    async def async_get_price_info_range(
+        self,
+        home_id: str,
+        user_data: dict[str, Any],
+        start_time: datetime,
+        end_time: datetime,
+    ) -> dict:
+        """Return intervals for [start_time, end_time)."""
+        if not user_data:
+            msg = "User data required for timezone-aware price fetching - fetch user data first"
+            raise TibberPricesApiClientError(msg)
+        if not home_id:
+            msg = "Home ID is required"
+            raise TibberPricesApiClientError(msg)
+        if start_time >= end_time:
+            msg = f"Invalid time range: start_time ({start_time}) must be before end_time ({end_time})"
+            raise TibberPricesApiClientError(msg)
+        return {"home_id": home_id, "price_info": await self._intervals_for(start_time, end_time)}
 
     async def async_get_price_info_for_range(
         self,
@@ -152,25 +403,7 @@ class TibberPricesApiClient:
         start_time: datetime,
         end_time: datetime,
     ) -> dict:
-        """
-        Get price info for a specific time range with automatic routing.
-
-        This is a convenience wrapper around interval_pool.get_price_intervals_for_range().
-
-        Args:
-            home_id: Home ID to fetch price data for.
-            user_data: User data dict containing home metadata (including timezone).
-            start_time: Start of the range (inclusive, timezone-aware).
-            end_time: End of the range (exclusive, timezone-aware).
-
-        Returns:
-            Dict with "home_id" and "price_info" (list of intervals).
-
-        Raises:
-            TibberPricesApiClientError: If arguments invalid or requests fail.
-
-        """
-        # Import here to avoid circular dependency (interval_pool imports TibberPricesApiClient)
+        """Get price info for a range via the interval pool (same as upstream)."""
         from custom_components.energy_price_planner.interval_pool import get_price_intervals_for_range  # noqa: PLC0415
 
         price_info = await get_price_intervals_for_range(
@@ -180,803 +413,20 @@ class TibberPricesApiClient:
             start_time=start_time,
             end_time=end_time,
         )
+        return {"home_id": home_id, "price_info": price_info}
 
-        return {
-            "home_id": home_id,
-            "price_info": price_info,
-        }
-
-    async def async_get_price_info(self, home_id: str, user_data: dict[str, Any]) -> dict:
-        """
-        Get price info for a single home.
-
-        Uses timezone-aware cursor calculation based on the home's actual timezone
-        from Tibber API (not HA system timezone). This ensures correct "day before yesterday
-        midnight" calculation for homes in different timezones.
-
-        Args:
-            home_id: Home ID to fetch price data for.
-            user_data: User data dict containing home metadata (including timezone).
-                      REQUIRED - must be fetched before calling this method.
-
-        Returns:
-            Dict with "home_id", "price_info", and other home data.
-
-        Raises:
-            TibberPricesApiClientError: If TimeService not initialized or user_data missing.
-
-        """
-        if not self.time:
-            msg = "TimeService not initialized - required for price info processing"
-            raise TibberPricesApiClientError(msg)
-
-        if not user_data:
-            msg = "User data required for timezone-aware price fetching - fetch user data first"
-            raise TibberPricesApiClientError(msg)
-
-        if not home_id:
-            msg = "Home ID is required"
-            raise TibberPricesApiClientError(msg)
-
-        # Build home_id -> timezone mapping from user_data
-        home_timezones = self._extract_home_timezones(user_data)
-
-        # Get timezone for this home (fallback to HA system timezone)
-        home_tz = home_timezones.get(home_id)
-
-        # Calculate cursor: day before yesterday midnight in home's timezone
-        cursor = self._calculate_cursor_for_home(home_tz)
-
-        # Simple single-home query (no alias needed)
-        query = f"""
-            {{viewer{{
-                home(id: "{home_id}") {{
-                    id
-                    currentSubscription {{
-                        priceInfoRange(resolution:QUARTER_HOURLY, first:192, after: "{cursor}") {{
-                            pageInfo{{ count }}
-                            edges{{node{{
-                                startsAt total energy tax level
-                            }}}}
-                        }}
-                        priceInfo(resolution:QUARTER_HOURLY) {{
-                            today{{startsAt total energy tax level}}
-                            tomorrow{{startsAt total energy tax level}}
-                        }}
-                    }}
-                }}
-            }}}}
-        """
-
-        _LOGGER.debug("Fetching price info for home %s", home_id)
-
-        data = await self._api_wrapper(
-            data={"query": query},
-            query_type=TibberPricesQueryType.PRICE_INFO,
-        )
-
-        # Parse response
-        viewer = data.get("viewer", {})
-        home = viewer.get("home")
-
-        if not home:
-            msg = f"Home {home_id} not found in API response"
-            _LOGGER.warning(msg)
-            return {"home_id": home_id, "price_info": []}
-
-        if "currentSubscription" in home and home["currentSubscription"] is not None:
-            price_info = flatten_price_info(home["currentSubscription"])
-        else:
-            _LOGGER.warning(
-                "Home %s has no active subscription - price data will be unavailable",
-                home_id,
-            )
-            price_info = []
-
-        return {
-            "home_id": home_id,
-            "price_info": price_info,
-        }
-
-    async def async_get_price_info_range(
-        self,
-        home_id: str,
-        user_data: dict[str, Any],
-        start_time: datetime,
-        end_time: datetime,
-    ) -> dict:
-        """
-        Get historical price info for a specific time range using priceInfoRange endpoint.
-
-        Uses the priceInfoRange GraphQL endpoint for flexible historical data queries.
-        Intended for intervals BEFORE "day before yesterday midnight" (outside PRICE_INFO scope).
-
-        Automatically handles API pagination if Tibber limits batch size.
-
-        Args:
-            home_id: Home ID to fetch price data for.
-            user_data: User data dict containing home metadata (including timezone).
-            start_time: Start of the range (inclusive, timezone-aware).
-            end_time: End of the range (exclusive, timezone-aware).
-
-        Returns:
-            Dict with "home_id" and "price_info" (list of intervals).
-
-        Raises:
-            TibberPricesApiClientError: If arguments invalid or request fails.
-
-        """
-        if not user_data:
-            msg = "User data required for timezone-aware price fetching - fetch user data first"
-            raise TibberPricesApiClientError(msg)
-
-        if not home_id:
-            msg = "Home ID is required"
-            raise TibberPricesApiClientError(msg)
-
-        if start_time >= end_time:
-            msg = f"Invalid time range: start_time ({start_time}) must be before end_time ({end_time})"
-            raise TibberPricesApiClientError(msg)
-
-        _LOGGER_API_DETAILS.debug(
-            "fetch_price_info_range called with: start_time=%s (type=%s, tzinfo=%s), end_time=%s (type=%s, tzinfo=%s)",
-            start_time,
-            type(start_time),
-            start_time.tzinfo,
-            end_time,
-            type(end_time),
-            end_time.tzinfo,
-        )
-
-        # Calculate cursor and interval count
-        start_cursor = self._encode_cursor(start_time)
-        interval_count = self._calculate_interval_count(start_time, end_time)
-
-        _LOGGER_API_DETAILS.debug(
-            "Calculated cursor for range: start_time=%s, cursor_time=%s, encoded=%s",
-            start_time,
-            start_time,
-            start_cursor,
-        )
-
-        # Fetch all intervals with automatic paging
-        price_info = await self._fetch_price_info_with_paging(
-            home_id=home_id,
-            start_cursor=start_cursor,
-            interval_count=interval_count,
-        )
-
-        return {
-            "home_id": home_id,
-            "price_info": price_info,
-        }
-
-    def _calculate_interval_count(self, start_time: datetime, end_time: datetime) -> int:
-        """Calculate number of intervals needed based on date range."""
-        time_diff = end_time - start_time
-        resolution_change_date = datetime(2025, 10, 1, tzinfo=start_time.tzinfo)
-
-        if start_time < resolution_change_date:
-            # Pre-resolution-change: hourly intervals only
-            interval_count = int(time_diff.total_seconds() / 3600)  # 3600s = 1h
-            _LOGGER_API_DETAILS.debug(
-                "Time range is pre-2025-10-01: expecting hourly intervals (count: %d)",
-                interval_count,
-            )
-        else:
-            # Post-resolution-change: quarter-hourly intervals
-            interval_count = int(time_diff.total_seconds() / 900)  # 900s = 15min
-            _LOGGER_API_DETAILS.debug(
-                "Time range is post-2025-10-01: expecting quarter-hourly intervals (count: %d)",
-                interval_count,
-            )
-
-        return interval_count
-
-    async def _fetch_price_info_with_paging(
-        self,
-        home_id: str,
-        start_cursor: str,
-        interval_count: int,
-    ) -> list[dict[str, Any]]:
-        """
-        Fetch price info with automatic pagination if API limits batch size.
-
-        GraphQL Cursor Pagination:
-        - endCursor points to the last returned element (inclusive)
-        - Use 'after: endCursor' to get elements AFTER that cursor
-        - If count < requested, more pages available
-
-        Args:
-            home_id: Home ID to fetch price data for.
-            start_cursor: Base64-encoded start cursor.
-            interval_count: Total number of intervals to fetch.
-
-        Returns:
-            List of all price interval dicts across all pages.
-
-        """
-        price_info = []
-        remaining_intervals = interval_count
-        cursor = start_cursor
-        page = 0
-
-        while remaining_intervals > 0:
-            page += 1
-
-            # Fetch one page
-            page_data = await self._fetch_single_page(
-                home_id=home_id,
-                cursor=cursor,
-                requested_count=remaining_intervals,
-                page=page,
-            )
-
-            if not page_data:
-                break
-
-            # Extract intervals and pagination info
-            page_intervals = page_data["intervals"]
-            returned_count = page_data["count"]
-            end_cursor = page_data["end_cursor"]
-            has_next_page = page_data.get("has_next_page", False)
-
-            price_info.extend(page_intervals)
-
-            _LOGGER_API_DETAILS.debug(
-                "Page %d: Received %d intervals for home %s (total so far: %d/%d, endCursor=%s, hasNextPage=%s)",
-                page,
-                returned_count,
-                home_id,
-                len(price_info),
-                interval_count,
-                end_cursor,
-                has_next_page,
-            )
-
-            # Update remaining count
-            remaining_intervals -= returned_count
-
-            # Check if we need more pages
-            # Continue if: (1) we still need more intervals AND (2) API has more data
-            if remaining_intervals > 0 and end_cursor:
-                cursor = end_cursor
-                _LOGGER_API_DETAILS.debug(
-                    "Still need %d more intervals - fetching next page with cursor %s",
-                    remaining_intervals,
-                    cursor,
-                )
-            else:
-                # Done: Either we have all intervals we need, or API has no more data
-                if remaining_intervals > 0:
-                    _LOGGER.warning(
-                        "API has no more data - received %d out of %d requested intervals (missing %d)",
-                        len(price_info),
-                        interval_count,
-                        remaining_intervals,
-                    )
-                else:
-                    _LOGGER.debug(
-                        "Pagination complete - received all %d requested intervals",
-                        interval_count,
-                    )
-                break
-
-        _LOGGER_API_DETAILS.debug(
-            "Fetched %d total historical intervals for home %s across %d page(s)",
-            len(price_info),
-            home_id,
-            page,
-        )
-
-        return price_info
-
-    async def _fetch_single_page(
-        self,
-        home_id: str,
-        cursor: str,
-        requested_count: int,
-        page: int,
-    ) -> dict[str, Any] | None:
-        """
-        Fetch a single page of price intervals.
-
-        Args:
-            home_id: Home ID to fetch price data for.
-            cursor: Base64-encoded cursor for this page.
-            requested_count: Number of intervals to request.
-            page: Page number (for logging).
-
-        Returns:
-            Dict with "intervals", "count", and "end_cursor" keys, or None if no data.
-
-        """
-        query = f"""
-            {{viewer{{
-                home(id: "{home_id}") {{
-                    id
-                    currentSubscription {{
-                        priceInfoRange(resolution:QUARTER_HOURLY, first:{requested_count}, after: "{cursor}") {{
-                            pageInfo{{
-                                count
-                                hasNextPage
-                                startCursor
-                                endCursor
-                            }}
-                            edges{{
-                                cursor
-                                node{{
-                                    startsAt total energy tax level
-                                }}
-                            }}
-                        }}
-                    }}
-                }}
-            }}}}
-        """
-
-        _LOGGER_API_DETAILS.debug(
-            "Fetching historical price info for home %s (page %d): %d intervals from cursor %s",
-            home_id,
-            page,
-            requested_count,
-            cursor,
-        )
-
-        data = await self._api_wrapper(
-            data={"query": query},
-            query_type=TibberPricesQueryType.PRICE_INFO_RANGE,
-        )
-
-        # Parse response
-        viewer = data.get("viewer", {})
-        home = viewer.get("home")
-
-        if not home:
-            _LOGGER.warning("Home %s not found in API response", home_id)
-            return None
-
-        if "currentSubscription" not in home or home["currentSubscription"] is None:
-            _LOGGER.warning("Home %s has no active subscription - price data will be unavailable", home_id)
-            return None
-
-        # Extract priceInfoRange data
-        subscription = home["currentSubscription"]
-        price_info_range = subscription.get("priceInfoRange", {})
-        page_info = price_info_range.get("pageInfo", {})
-        edges = price_info_range.get("edges", [])
-
-        # Flatten edges to interval list
-        intervals = [edge["node"] for edge in edges if "node" in edge]
-
-        return {
-            "intervals": intervals,
-            "count": page_info.get("count", len(intervals)),
-            "end_cursor": page_info.get("endCursor"),
-            "has_next_page": page_info.get("hasNextPage", False),
-        }
+    # ------------------------------------------------------------------ helpers used by routing
 
     def _extract_home_timezones(self, user_data: dict[str, Any]) -> dict[str, str]:
-        """
-        Extract home_id -> timezone mapping from user_data.
-
-        Args:
-            user_data: User data dict from async_get_viewer_details() (required).
-
-        Returns:
-            Dict mapping home_id to timezone string (e.g., "Europe/Oslo").
-
-        """
-        home_timezones = {}
-        viewer = user_data.get("viewer", {})
-        homes = viewer.get("homes", [])
-
-        for home in homes:
-            home_id = home.get("id")
-            timezone = home.get("timeZone")
-
-            if home_id and timezone:
-                home_timezones[home_id] = timezone
-                _LOGGER_API_DETAILS.debug("Extracted timezone %s for home %s", timezone, home_id)
-            elif home_id:
-                _LOGGER.warning("Home %s has no timezone in user data, will use fallback", home_id)
-
-        return home_timezones
+        """Return home_id -> timezone from user_data."""
+        homes = ((user_data or {}).get("viewer") or {}).get("homes") or []
+        return {home["id"]: home["timeZone"] for home in homes if home.get("id") and home.get("timeZone")}
 
     def _calculate_day_before_yesterday_midnight(self, home_timezone: str | None) -> datetime:
-        """
-        Calculate day before yesterday midnight in home's timezone.
-
-        CRITICAL: Uses REAL TIME (dt_util.now()), NOT TimeService.now().
-        This ensures API boundary calculations are based on actual current time,
-        not simulated time from TimeService.
-
-        Args:
-            home_timezone: Timezone string (e.g., "Europe/Oslo").
-                          If None, falls back to HA system timezone.
-
-        Returns:
-            Timezone-aware datetime for day before yesterday midnight.
-
-        """
-        # Get current REAL time (not TimeService)
+        """Return day-before-yesterday midnight (real time) in the home's timezone."""
         now = dt_util.now()
-
-        # Convert to home's timezone or fallback to HA system timezone
-        if home_timezone:
-            try:
-                tz = ZoneInfo(home_timezone)
-                now_in_home_tz = now.astimezone(tz)
-            except (KeyError, ValueError, OSError) as error:
-                _LOGGER.warning(
-                    "Invalid timezone %s (%s), falling back to HA system timezone",
-                    home_timezone,
-                    error,
-                )
-                now_in_home_tz = dt_util.as_local(now)
-        else:
-            # Fallback to HA system timezone
-            now_in_home_tz = dt_util.as_local(now)
-
-        # Calculate day before yesterday midnight
-        return (now_in_home_tz - timedelta(days=2)).replace(hour=0, minute=0, second=0, microsecond=0)
-
-    def _encode_cursor(self, timestamp: datetime) -> str:
-        """
-        Encode a timestamp as base64 cursor for GraphQL API.
-
-        Args:
-            timestamp: Timezone-aware datetime to encode.
-
-        Returns:
-            Base64-encoded ISO timestamp string.
-
-        """
-        iso_string = timestamp.isoformat()
-        return base64.b64encode(iso_string.encode()).decode()
-
-    def _parse_timestamp(self, timestamp_str: str) -> datetime:
-        """
-        Parse ISO timestamp string to timezone-aware datetime.
-
-        Args:
-            timestamp_str: ISO format timestamp string.
-
-        Returns:
-            Timezone-aware datetime object.
-
-        """
-        return dt_util.parse_datetime(timestamp_str) or dt_util.now()
-
-    def _calculate_cursor_for_home(self, home_timezone: str | None) -> str:
-        """
-        Calculate cursor (day before yesterday midnight) for a home's timezone.
-
-        Convenience wrapper around _calculate_day_before_yesterday_midnight()
-        and _encode_cursor() for backward compatibility with existing code.
-
-        Args:
-            home_timezone: Timezone string (e.g., "Europe/Oslo", "America/New_York").
-                          If None, falls back to HA system timezone.
-
-        Returns:
-            Base64-encoded ISO timestamp string for use as GraphQL cursor.
-
-        """
-        day_before_yesterday_midnight = self._calculate_day_before_yesterday_midnight(home_timezone)
-        return self._encode_cursor(day_before_yesterday_midnight)
-
-    async def _make_request(
-        self,
-        headers: dict[str, str],
-        data: dict,
-        query_type: TibberPricesQueryType,
-    ) -> dict[str, Any]:
-        """Make an API request with comprehensive error handling for network issues."""
-        _LOGGER_API_DETAILS.debug("Making API request with data: %s", data)
-
         try:
-            # More granular timeout configuration for better network failure handling
-            timeout = aiohttp.ClientTimeout(
-                total=self._request_timeout,  # Total request timeout: 25s
-                connect=self._connect_timeout,  # Connection timeout: 10s
-                sock_connect=self._socket_connect_timeout,  # Socket connection: 5s
-            )
-
-            response = await self._session.request(
-                method="POST",
-                url="https://api.tibber.com/v1-beta/gql",
-                headers=headers,
-                json=data,
-                timeout=timeout,
-            )
-
-            verify_response_or_raise(response)
-            response_json = await response.json()
-            _LOGGER_API_DETAILS.debug("Received API response: %s", response_json)
-
-            await verify_graphql_response(response_json, query_type)
-
-            return response_json["data"]
-
-        except aiohttp.ClientResponseError as error:
-            _LOGGER.exception("HTTP error during API request")
-            raise TibberPricesApiClientCommunicationError(
-                TibberPricesApiClientCommunicationError.CONNECTION_ERROR.format(exception=str(error))
-            ) from error
-
-        except aiohttp.ClientConnectorError as error:
-            _LOGGER.exception("Connection error - server unreachable or network down")
-            raise TibberPricesApiClientCommunicationError(
-                TibberPricesApiClientCommunicationError.CONNECTION_ERROR.format(exception=str(error))
-            ) from error
-
-        except aiohttp.ServerDisconnectedError as error:
-            _LOGGER.exception("Server disconnected during request")
-            raise TibberPricesApiClientCommunicationError(
-                TibberPricesApiClientCommunicationError.CONNECTION_ERROR.format(exception=str(error))
-            ) from error
-
-        except TimeoutError as error:
-            _LOGGER.exception(
-                "Request timeout after %d seconds - slow network or server overload",
-                self._request_timeout,
-            )
-            raise TibberPricesApiClientCommunicationError(
-                TibberPricesApiClientCommunicationError.TIMEOUT_ERROR.format(exception=str(error))
-            ) from error
-
-        except socket.gaierror as error:
-            reason = self._describe_dns_error(error)
-            _LOGGER.exception(reason)
-            raise TibberPricesApiClientCommunicationError(
-                TibberPricesApiClientCommunicationError.CONNECTION_ERROR.format(exception=str(error))
-            ) from error
-
-        except OSError as error:
-            reason = self._describe_network_error(error)
-            _LOGGER.exception(reason)
-            raise TibberPricesApiClientCommunicationError(
-                TibberPricesApiClientCommunicationError.CONNECTION_ERROR.format(exception=str(error))
-            ) from error
-
-    @staticmethod
-    def _describe_dns_error(error: socket.gaierror) -> str:
-        """Describe DNS resolution errors with IPv4/IPv6 dual stack considerations."""
-        error_msg = str(error)
-
-        if "Name or service not known" in error_msg:
-            return "DNS resolution failed - domain name not found"
-        if "Temporary failure in name resolution" in error_msg:
-            return "DNS resolution temporarily failed - network or DNS server issue"
-        if "Address family for hostname not supported" in error_msg:
-            return "DNS resolution failed - IPv4/IPv6 address family not supported"
-        if "No address associated with hostname" in error_msg:
-            return "DNS resolution failed - no IPv4/IPv6 addresses found"
-        return f"DNS resolution failed - check internet connection: {error_msg}"
-
-    @staticmethod
-    def _describe_network_error(error: OSError) -> str:
-        """Describe network-level errors with IPv4/IPv6 dual stack considerations."""
-        error_msg = str(error)
-        errno = getattr(error, "errno", None)
-
-        # Common IPv4/IPv6 dual stack network error codes
-        errno_network_unreachable = 101  # ENETUNREACH
-        errno_host_unreachable = 113  # EHOSTUNREACH
-        errno_connection_refused = 111  # ECONNREFUSED
-        errno_connection_timeout = 110  # ETIMEDOUT
-
-        if errno == errno_network_unreachable:
-            return "Network unreachable - check internet connection or IPv4/IPv6 routing"
-        if errno == errno_host_unreachable:
-            return "Host unreachable - routing issue or IPv4/IPv6 connectivity problem"
-        if errno == errno_connection_refused:
-            return "Connection refused - server not accepting connections"
-        if errno == errno_connection_timeout:
-            return "Connection timed out - network latency or server overload"
-        if "Address family not supported" in error_msg:
-            return "Address family not supported - IPv4/IPv6 configuration issue"
-        if "Protocol not available" in error_msg:
-            return "Protocol not available - IPv4/IPv6 stack configuration issue"
-        if "Network is down" in error_msg:
-            return "Network interface is down - check network adapter"
-        if "Permission denied" in error_msg:
-            return "Network permission denied - firewall or security restriction"
-        return f"Network error - internet may be down: {error_msg}"
-
-    async def _handle_request(
-        self,
-        headers: dict[str, str],
-        data: dict,
-        query_type: TibberPricesQueryType,
-    ) -> Any:
-        """Handle a single API request with rate limiting."""
-        async with self._request_semaphore:
-            # Rate limiting: ensure minimum interval between requests
-            if self.time and self._last_request_time:
-                now = self.time.now()
-                time_since_last_request = now - self._last_request_time
-                if time_since_last_request < self._min_request_interval:
-                    sleep_time = (self._min_request_interval - time_since_last_request).total_seconds()
-                    _LOGGER_API_DETAILS.debug(
-                        "Rate limiting: waiting %s seconds before next request",
-                        sleep_time,
-                    )
-                    await asyncio.sleep(sleep_time)
-
-            if self.time:
-                self._last_request_time = self.time.now()
-            return await self._make_request(
-                headers,
-                data or {},
-                query_type,
-            )
-
-    def _should_retry_error(self, error: Exception, retry: int) -> tuple[bool, int]:
-        """Determine if an error should be retried and calculate delay."""
-        # Check if we've exceeded max retries first
-        if retry >= self._max_retries:
-            return False, 0
-
-        # Non-retryable errors - authentication and permission issues
-        if isinstance(
-            error,
-            (
-                TibberPricesApiClientAuthenticationError,
-                TibberPricesApiClientPermissionError,
-            ),
-        ):
-            return False, 0
-
-        # Handle API-specific errors
-        if isinstance(error, TibberPricesApiClientError):
-            return self._handle_api_error_retry(error, retry)
-
-        # Network and timeout errors - retryable with exponential backoff
-        if isinstance(error, (aiohttp.ClientError, socket.gaierror, TimeoutError)):
-            delay = min(self._retry_delay * (2**retry), 30)  # Cap at 30 seconds
-            return True, delay
-
-        # Unknown errors - not retryable
-        return False, 0
-
-    def _handle_api_error_retry(self, error: TibberPricesApiClientError, retry: int) -> tuple[bool, int]:
-        """Handle retry logic for API-specific errors."""
-        error_msg = str(error)
-
-        # Non-retryable: Invalid queries and bad requests are permanent client errors.
-        if "Invalid GraphQL query" in error_msg or "Bad request" in error_msg:
-            return False, 0
-
-        # Empty data is usually permanent (API has no data for the requested range),
-        # but can be returned transiently during a Tibber outage. Retry a limited
-        # number of times with exponential backoff before giving up.
-        if "Empty data received" in error_msg:
-            if retry < self._max_empty_data_retries:
-                delay = min(self._retry_delay * (2**retry), 30)
-                return True, delay
-            return False, 0
-
-        # Rate limits - only retry if server explicitly says so
-        if "Rate limit exceeded" in error_msg or "rate limited" in error_msg.lower():
-            delay = self._extract_retry_delay(error, retry)
-            return True, delay
-
-        # Other API errors - not retryable (assume permanent issue)
-        return False, 0
-
-    def _extract_retry_delay(self, error: Exception, retry: int) -> int:
-        """Extract retry delay from rate limit error or use exponential backoff."""
-        error_msg = str(error)
-
-        # Try to extract Retry-After value from error message
-        retry_after_match = re.search(r"retry after (\d+) seconds", error_msg.lower())
-        if retry_after_match:
-            try:
-                retry_after = int(retry_after_match.group(1))
-                return min(retry_after + 1, 300)  # Add buffer, max 5 minutes
-            except ValueError:
-                pass
-
-        # Try to extract generic seconds value
-        seconds_match = re.search(r"(\d+) seconds", error_msg)
-        if seconds_match:
-            try:
-                seconds = int(seconds_match.group(1))
-                return min(seconds + 1, 300)  # Add buffer, max 5 minutes
-            except ValueError:
-                pass
-
-        # Fall back to exponential backoff with cap
-        base_delay = self._retry_delay * (2**retry)
-        return min(base_delay, 120)  # Cap at 2 minutes for rate limits
-
-    async def _api_wrapper(
-        self,
-        data: dict | None = None,
-        headers: dict | None = None,
-        query_type: TibberPricesQueryType = TibberPricesQueryType.USER,
-    ) -> Any:
-        """
-        Get information from the API with rate limiting and retry logic.
-
-        Exception Handling Strategy:
-        - AuthenticationError: Immediate raise, triggers reauth flow
-        - PermissionError: Immediate raise, non-retryable
-        - CommunicationError: Retry with exponential backoff
-        - ApiClientError (Rate Limit): Retry with Retry-After delay
-        - ApiClientError (Other): Retry only if explicitly retryable
-        - Network errors (aiohttp.ClientError, socket.gaierror, TimeoutError):
-          Converted to CommunicationError and retried
-
-        Retry Logic:
-        - Max retries: 5 (configurable via _max_retries)
-        - Base delay: 2 seconds (exponential backoff: 2s, 4s, 8s, 16s, 32s)
-        - Rate limit delay: Uses Retry-After header or falls back to exponential
-        - Caps: 30s for network errors, 120s for rate limits, 300s for Retry-After
-        """
-        headers = headers or prepare_headers(self._access_token, self._version)
-        last_error: Exception | None = None
-
-        for retry in range(self._max_retries + 1):
-            try:
-                return await self._handle_request(headers, data or {}, query_type)
-
-            except (
-                TibberPricesApiClientAuthenticationError,
-                TibberPricesApiClientPermissionError,
-            ):
-                _LOGGER.exception("Non-retryable error occurred")
-                raise
-            except (
-                TibberPricesApiClientError,
-                aiohttp.ClientError,
-                socket.gaierror,
-                TimeoutError,
-            ) as error:
-                last_error = (
-                    error
-                    if isinstance(error, TibberPricesApiClientError)
-                    else TibberPricesApiClientCommunicationError(
-                        TibberPricesApiClientCommunicationError.CONNECTION_ERROR.format(exception=str(error))
-                    )
-                )
-
-                should_retry, delay = self._should_retry_error(error, retry)
-                if should_retry:
-                    error_type = self._get_error_type(error)
-                    _LOGGER.warning(
-                        "Tibber %s error, attempt %d/%d. Retrying in %d seconds: %s",
-                        error_type,
-                        retry + 1,
-                        self._max_retries,
-                        delay,
-                        str(error),
-                    )
-                    await asyncio.sleep(delay)
-                    continue
-
-                if "Invalid GraphQL query" in str(error):
-                    _LOGGER.exception("Invalid query - not retrying")
-                raise
-
-        # Handle final error state
-        if isinstance(last_error, TimeoutError):
-            raise TibberPricesApiClientCommunicationError(
-                TibberPricesApiClientCommunicationError.TIMEOUT_ERROR.format(exception=last_error)
-            ) from last_error
-        if isinstance(last_error, (aiohttp.ClientError, socket.gaierror)):
-            raise TibberPricesApiClientCommunicationError(
-                TibberPricesApiClientCommunicationError.CONNECTION_ERROR.format(exception=last_error)
-            ) from last_error
-
-        raise last_error or TibberPricesApiClientError(TibberPricesApiClientError.UNKNOWN_ERROR)
-
-    def _get_error_type(self, error: Exception) -> str:
-        """Get a descriptive error type for logging."""
-        if "Rate limit" in str(error):
-            return "rate limit"
-        if isinstance(error, (aiohttp.ClientError, socket.gaierror, TimeoutError)):
-            return "network"
-        return "API"
+            local = now.astimezone(ZoneInfo(home_timezone)) if home_timezone else dt_util.as_local(now)
+        except KeyError, ValueError, OSError:
+            local = dt_util.as_local(now)
+        return (local - timedelta(days=2)).replace(hour=0, minute=0, second=0, microsecond=0)

@@ -6,11 +6,26 @@ from typing import TYPE_CHECKING, Any
 
 import probatio as vol
 
+from custom_components.energy_price_planner.api import TibberPricesApiClient, TibberPricesApiClientError
+from custom_components.energy_price_planner.api.client import (
+    PRICE_TYPE_FEED_IN,
+    SOURCE_AREA,
+    SOURCE_NORDPOOL_ENTRY,
+    SOURCE_PRICE_TYPE,
+)
 from custom_components.energy_price_planner.config_flow_handlers.options_flow import TibberPricesOptionsFlowHandler
 from custom_components.energy_price_planner.config_flow_handlers.schemas import (
     get_reauth_confirm_schema,
     get_select_home_schema,
     get_user_schema,
+)
+from custom_components.energy_price_planner.config_flow_handlers.source import (
+    CONF_NAME,
+    get_source_schema,
+    make_home_id,
+    nordpool_sources,
+    parse_source,
+    pricing_from_input,
 )
 from custom_components.energy_price_planner.config_flow_handlers.subentry_flow import TibberPricesSubentryFlowHandler
 from custom_components.energy_price_planner.config_flow_handlers.validators import (
@@ -143,16 +158,47 @@ class TibberPricesConfigFlowHandler(ConfigFlow, domain=DOMAIN):
         self,
         user_input: dict | None = None,
     ) -> ConfigFlowResult:
-        """Handle a flow initialized by the user. Choose account or enter new token."""
-        # Get existing accounts
-        existing_entries = self.hass.config_entries.async_entries(DOMAIN)
+        """Handle a flow initialized by the user: pick a Nord Pool area and price parameters."""
+        errors: dict[str, str] = {}
+        if not nordpool_sources(self.hass):
+            return self.async_abort(reason="no_nordpool")
 
-        # If there are existing accounts, offer choice
-        if existing_entries and user_input is None:
-            return await self.async_step_account_choice()
+        if user_input is not None:
+            source = parse_source(user_input)
+            home_id = make_home_id(source)
+            await self.async_set_unique_id(f"{source[SOURCE_NORDPOOL_ENTRY]}_{home_id}")
+            self._abort_if_unique_id_configured()
 
-        # Otherwise, go directly to token input
-        return await self.async_step_new_token(user_input)
+            name = str(user_input.get(CONF_NAME) or "").strip() or (
+                f"{source[SOURCE_AREA]} {'Teruglevering' if source[SOURCE_PRICE_TYPE] == PRICE_TYPE_FEED_IN else 'Verbruik'}"
+            )
+            client = TibberPricesApiClient(hass=self.hass, source={**source, "home_id": home_id, "name": name})
+            try:
+                viewer = (await client.async_get_viewer_details())["viewer"]
+            except TibberPricesApiClientError:
+                errors["base"] = "cannot_connect"
+            else:
+                home = viewer["homes"][0]
+                options = get_default_options(client.currency())
+                options.update(pricing_from_input(user_input))
+                return self.async_create_entry(
+                    title=name,
+                    data={
+                        CONF_ACCESS_TOKEN: "",
+                        "home_id": home_id,
+                        "home_data": home,
+                        "homes": [home],
+                        "user_login": "nordpool",
+                        "source": source,
+                    },
+                    options=options,
+                )
+
+        return self.async_show_form(
+            step_id="user",
+            data_schema=get_source_schema(self.hass, user_input),
+            errors=errors,
+        )
 
     async def async_step_account_choice(
         self,

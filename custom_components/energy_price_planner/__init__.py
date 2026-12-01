@@ -37,6 +37,7 @@ from .const import (
     LOGGER,
     MAX_PRICE_TREND_MIN_PRICE_CHANGE,
     MAX_PRICE_TREND_MIN_PRICE_CHANGE_STRONGLY,
+    PURGE_ON_UNLOAD,
     async_load_standard_translations,
     async_load_translations,
 )
@@ -315,6 +316,8 @@ async def async_setup_entry(
         access_token=access_token,
         session=async_get_clientsession(hass),
         version=str(integration.version) if integration.version else "unknown",
+        hass=hass,
+        entry=entry,
     )
 
     # Get home_id from config entry (required for single-home pool architecture)
@@ -549,6 +552,11 @@ async def async_unload_entry(
     # lets us tell the two apart. Reload/restart keep the cache - that is what
     # the persistent store exists for.
     being_disabled = entry.disabled_by is not None
+    # Fork: changed price parameters invalidate every cached total, so treat it like disabling
+    purge = hass.data.get(PURGE_ON_UNLOAD) if isinstance(hass.data, dict) else None
+    if isinstance(purge, set) and entry.entry_id in purge:
+        purge.discard(entry.entry_id)
+        being_disabled = True
 
     # Save interval pool state before unloading
     if entry.runtime_data is not None and entry.runtime_data.interval_pool is not None:
@@ -613,7 +621,9 @@ async def async_remove_entry(
 
     # Remove interval pool storage
     await async_remove_pool_storage(hass, entry.entry_id)
-    LOGGER.debug(f"[energy_price_planner] async_remove_entry removed interval pool storage for entry_id={entry.entry_id}")
+    LOGGER.debug(
+        f"[energy_price_planner] async_remove_entry removed interval pool storage for entry_id={entry.entry_id}"
+    )
 
     # Each time-travel view has its own cache store and interval pool storage
     for subentry in iter_time_travel_subentries(entry):

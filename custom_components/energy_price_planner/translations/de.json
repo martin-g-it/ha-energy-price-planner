@@ -18,11 +18,25 @@
         "submit": "Token validieren"
       },
       "user": {
-        "description": "Richte Energy Price Planner ein.\n\nUm einen API-Zugriffstoken zu generieren, besuche [{tibber_url}]({tibber_url}).",
+        "title": "Nord Pool price source",
+        "description": "Choose the Nord Pool area and whether this entry is for consumption (buying) or feed-in (selling back). Add the integration a second time for the other type.\n\nPrice = (market price + markup + energy tax) × (1 + VAT %). Market prices come from the Home Assistant Nord Pool integration.",
         "data": {
-          "access_token": "API-Zugriffstoken"
+          "source": "Nord Pool area",
+          "price_type": "Price type",
+          "name": "Name",
+          "source_markup": "Markup (per kWh, excl. VAT)",
+          "source_energy_tax": "Energy tax (per kWh, excl. VAT)",
+          "source_vat_percent": "VAT (%)"
         },
-        "submit": "Token validieren"
+        "data_description": {
+          "source": "Areas of every loaded Nord Pool integration.",
+          "price_type": "Consumption: what you pay. Feed-in: what you receive (use a negative markup for feed-in costs).",
+          "name": "Shown as device name, e.g. 'NL Consumption'. Leave empty for a default.",
+          "source_markup": "Supplier markup (inkoopvergoeding) or, for feed-in, feed-in fee (usually negative).",
+          "source_energy_tax": "Energy tax per kWh. For Dutch feed-in from 2027: 0.",
+          "source_vat_percent": "VAT percentage applied to the sum."
+        },
+        "submit": "Create"
       },
       "select_home": {
         "description": "Wähle ein Zuhause, um Preisinformationen und Bewertungen abzurufen.",
@@ -65,7 +79,8 @@
       "already_configured": "Alle verfügbaren Tibber-Zuhause sind bereits konfiguriert. Jedes Zuhause kann nur einmal konfiguriert werden.",
       "entry_not_found": "Tibber-Konfigurationseintrag nicht gefunden.",
       "setup_complete": "Einrichtung abgeschlossen! Du kannst zusätzliche Optionen für Energy Price Planner in den Integrationsoptionen nach Schließen dieses Dialogs ändern.",
-      "reauth_successful": "Neuauthentifizierung erfolgreich. Die Integration wurde mit dem neuen Zugriffstoken aktualisiert."
+      "reauth_successful": "Neuauthentifizierung erfolgreich. Die Integration wurde mit dem neuen Zugriffstoken aktualisiert.",
+      "no_nordpool": "No loaded Nord Pool integration found. Add the Nord Pool integration (Settings → Devices & services) first."
     }
   },
   "common": {
@@ -157,6 +172,7 @@
     "step": {
       "init": {
         "menu_options": {
+          "source_pricing": "💶 Price parameters",
           "general_settings": "⚙️ Allgemeine Einstellungen",
           "display_settings": "💱 Währungsanzeige",
           "current_interval_price_rating": "📊 Preisbewertung",
@@ -402,6 +418,20 @@
           "confirm_reset": "Ja, alles auf Werkseinstellungen zurücksetzen"
         },
         "submit": "Jetzt zurücksetzen"
+      },
+      "source_pricing": {
+        "title": "💶 Price parameters",
+        "description": "Area **{area}**, type **{price_type}**.\n\nPrice = (market price + markup + energy tax) × (1 + VAT %). Saving changed values reloads the entry and recalculates all cached prices.",
+        "data": {
+          "source_markup": "Markup (per kWh, excl. VAT)",
+          "source_energy_tax": "Energy tax (per kWh, excl. VAT)",
+          "source_vat_percent": "VAT (%)"
+        },
+        "data_description": {
+          "source_markup": "Supplier markup, or feed-in fee (usually negative).",
+          "source_energy_tax": "Energy tax per kWh. For Dutch feed-in from 2027: 0.",
+          "source_vat_percent": "VAT percentage applied to the sum."
+        }
       }
     },
     "error": {
@@ -5092,7 +5122,7 @@
         }
       },
       "connection": {
-        "name": "Tibber-API-Verbindung",
+        "name": "Preisquelle Verbindung",
         "state_attributes": {
           "timestamp": {
             "name": "Zeitstempel"
@@ -6840,6 +6870,12 @@
       "options": {
         "energy_price_planner": "Chart-Karte von Energy Price Planner",
         "apexcharts": "ApexCharts"
+      }
+    },
+    "price_type": {
+      "options": {
+        "consumption": "Consumption",
+        "feed_in": "Feed-in"
       }
     }
   }

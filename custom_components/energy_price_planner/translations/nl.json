@@ -18,11 +18,25 @@
         "submit": "Token valideren"
       },
       "user": {
-        "description": "Stel Energy Price Planner in.\n\nOm een API-toegangstoken te genereren, bezoek [{tibber_url}]({tibber_url}).",
+        "title": "Nord Pool-prijsbron",
+        "description": "Kies de Nord Pool-zone en of deze instantie voor verbruik (inkoop) of teruglevering is. Voeg de integratie nog een keer toe voor het andere type.\n\nPrijs = (marktprijs + opslag + energiebelasting) × (1 + btw %). De marktprijzen komen uit de Nord Pool-integratie van Home Assistant.",
         "data": {
-          "access_token": "API-toegangstoken"
+          "source": "Nord Pool-zone",
+          "price_type": "Prijstype",
+          "name": "Naam",
+          "source_markup": "Opslag (per kWh, excl. btw)",
+          "source_energy_tax": "Energiebelasting (per kWh, excl. btw)",
+          "source_vat_percent": "Btw (%)"
         },
-        "submit": "Token valideren"
+        "data_description": {
+          "source": "Zones van alle geladen Nord Pool-integraties.",
+          "price_type": "Verbruik: wat je betaalt. Teruglevering: wat je ontvangt (negatieve opslag voor terugleverkosten).",
+          "name": "Wordt de apparaatnaam, bijv. 'NL Verbruik'. Leeg laten voor een standaardnaam.",
+          "source_markup": "Inkoopvergoeding van je leverancier, of bij teruglevering de terugleververgoeding/-kosten (meestal negatief).",
+          "source_energy_tax": "Energiebelasting per kWh. Voor teruglevering in Nederland vanaf 2027: 0.",
+          "source_vat_percent": "Btw-percentage over het totaal."
+        },
+        "submit": "Aanmaken"
       },
       "select_home": {
         "description": "Selecteer een huis om prijsinformatie en beoordelingen op te halen.",
@@ -65,7 +79,8 @@
       "already_configured": "Alle beschikbare Tibber-huizen zijn al geconfigureerd. Elk huis kan slechts één keer worden geconfigureerd.",
       "entry_not_found": "Tibber-configuratie-item niet gevonden.",
       "setup_complete": "Installatie voltooid! Je kunt extra opties voor Energy Price Planner wijzigen in de integratie-opties na het sluiten van dit dialoogvenster.",
-      "reauth_successful": "Herauthenticatie geslaagd. De integratie is bijgewerkt met het nieuwe toegangstoken."
+      "reauth_successful": "Herauthenticatie geslaagd. De integratie is bijgewerkt met het nieuwe toegangstoken.",
+      "no_nordpool": "Geen geladen Nord Pool-integratie gevonden. Voeg eerst de Nord Pool-integratie toe (Instellingen → Apparaten & diensten)."
     }
   },
   "common": {
@@ -157,6 +172,7 @@
     "step": {
       "init": {
         "menu_options": {
+          "source_pricing": "💶 Prijsparameters",
           "general_settings": "⚙️ Algemene Instellingen",
           "display_settings": "💱 Valuta Weergave",
           "current_interval_price_rating": "📊 Prijsbeoordeling",
@@ -402,6 +418,20 @@
           "confirm_reset": "Ja, reset alles naar standaardwaarden"
         },
         "submit": "Nu Resetten"
+      },
+      "source_pricing": {
+        "title": "💶 Prijsparameters",
+        "description": "Zone **{area}**, type **{price_type}**.\n\nPrijs = (marktprijs + opslag + energiebelasting) × (1 + btw %). Bij opslaan van gewijzigde waarden wordt de instantie herladen en worden alle opgeslagen prijzen opnieuw berekend.",
+        "data": {
+          "source_markup": "Opslag (per kWh, excl. btw)",
+          "source_energy_tax": "Energiebelasting (per kWh, excl. btw)",
+          "source_vat_percent": "Btw (%)"
+        },
+        "data_description": {
+          "source_markup": "Inkoopvergoeding, of terugleververgoeding/-kosten (meestal negatief).",
+          "source_energy_tax": "Energiebelasting per kWh. Voor teruglevering in Nederland vanaf 2027: 0.",
+          "source_vat_percent": "Btw-percentage over het totaal."
+        }
       }
     },
     "error": {
@@ -5092,7 +5122,7 @@
         }
       },
       "connection": {
-        "name": "Tibber API Verbinding",
+        "name": "Prijsbron Verbinding",
         "state_attributes": {
           "timestamp": {
             "name": "Tijdstempel"
@@ -6840,6 +6870,12 @@
       "options": {
         "energy_price_planner": "Grafiekkaart van Energy Price Planner",
         "apexcharts": "ApexCharts"
+      }
+    },
+    "price_type": {
+      "options": {
+        "consumption": "Verbruik",
+        "feed_in": "Teruglevering"
       }
     }
   }

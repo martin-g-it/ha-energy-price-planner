@@ -18,6 +18,8 @@ if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
 
 DOMAIN = "energy_price_planner"
+# Fork: entry ids whose caches must be dropped on the next unload (price parameters changed)
+PURGE_ON_UNLOAD = f"{DOMAIN}_purge_on_unload"
 LOGGER = logging.getLogger(__package__)
 
 # Integration version from manifest.json (used for DeviceInfo sw_version)

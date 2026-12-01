@@ -1,3 +1,8 @@
+> [!IMPORTANT]
+> **Energy Price Planner** is a fork of Tibber Prices that takes its prices from the Home Assistant
+> **Nord Pool** integration instead of the Tibber API, with your own markup, energy tax and VAT, for
+> consumption and feed-in. See [FORK.md](FORK.md). The documentation below is upstream's.
+
 # Tibber Prices & Planning – Custom Integration for Home Assistant
 
 <p align="center">
