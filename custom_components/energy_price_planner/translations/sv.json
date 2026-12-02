@@ -32,7 +32,7 @@
           "source": "Areas of every loaded Nord Pool integration.",
           "price_type": "Consumption: what you pay. Feed-in: what you receive.",
           "name": "Shown as device name, e.g. 'NL Consumption'. Leave empty for a default.",
-          "source_markup": "Supplier markup (inkoopvergoeding). For feed-in: a selling bonus on top of the market price, usually 0 or a small positive amount.",
+          "source_markup": "Supplier markup per kWh. For feed-in: a selling bonus on top of the market price, usually 0 or a small positive amount.",
           "source_energy_tax": "Energy tax per kWh. For Dutch feed-in from 2027: 0.",
           "source_vat_percent": "VAT percentage applied to the sum."
         },

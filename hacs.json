@@ -2,5 +2,5 @@
   "name": "Energy Price Planner",
   "homeassistant": "2026.9.0",
   "zip_release": false,
-  "hide_default_branch": false
+  "hide_default_branch": true
 }

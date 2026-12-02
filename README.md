@@ -39,7 +39,7 @@ Change the parameters later via *Configure → 💶 Price parameters*.
 
 | | Markup | Energy tax | VAT |
 |---|---|---|---|
-| Consumption | your supplier's *inkoopvergoeding* | 0.09161 | 21 % |
+| Consumption | your supplier's markup per kWh | 0.09161 | 21 % |
 | Feed-in until 31-12-2026 (net metering) | 0 | 0.09161 | 21 % |
 | Feed-in from 1-1-2027 | selling bonus on top, if any (usually 0) | 0 | 21 % |
 
