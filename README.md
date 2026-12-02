@@ -4,10 +4,10 @@
 <p align="center"><em>Plan with day-ahead prices · buy &amp; feed-in</em></p>
 
 Plan your electricity use around **day-ahead quarter-hour prices** from the Home Assistant
-**Nord Pool** integration – for what you **buy** and for what you **feed in**.
+**Nord Pool** integration - for what you **buy** and for what you **feed in**.
 
-Energy Price Planner turns the raw Nord Pool market price into *your* price –
-`(market price + markup + energy tax) × (1 + VAT)` – and gives you 100+ sensors, best and peak
+Energy Price Planner turns the raw Nord Pool market price into *your* price -
+`(market price + markup + energy tax) × (1 + VAT)` - and gives you 100+ sensors, best and peak
 price periods, forecasts, trends, scheduling actions, blueprints and dashboard cards on top of it.
 
 > This is a fork of the excellent [Tibber Prices & Planning](https://github.com/jpawlowski/hass.tibber_prices)
@@ -17,11 +17,11 @@ price periods, forecasts, trends, scheduling actions, blueprints and dashboard c
 
 ## Why
 
-- **Any supplier, any Nord Pool area** – no supplier account or API token needed.
-- **Your own tariff** – markup, energy tax and VAT per entry, editable at any time.
-- **Consumption and feed-in** – add the integration twice. With net metering (*salderen*) ending
+- **Any supplier, any Nord Pool area** - no supplier account or API token needed.
+- **Your own tariff** - markup, energy tax and VAT per entry, editable at any time.
+- **Consumption and feed-in** - add the integration twice. With net metering (*salderen*) ending
   in the Netherlands on 1 January 2027, the feed-in price matters as much as the price you pay.
-- **Compare both in one chart** – the chart card draws a second (dashed) curve with
+- **Compare both in one chart** - the chart card draws a second (dashed) curve with
   `compare_device_id` and shows ↓ buy and ↑ feed-in price for the moment you point at.
 
 ## Installation
@@ -41,7 +41,7 @@ Change the parameters later via *Configure → 💶 Price parameters*.
 |---|---|---|---|
 | Consumption | your supplier's *inkoopvergoeding* | 0.09161 | 21 % |
 | Feed-in until 31-12-2026 (net metering) | 0 | 0.09161 | 21 % |
-| Feed-in from 1-1-2027 | your supplier's feed-in fee (often negative) | 0 | 21 % |
+| Feed-in from 1-1-2027 | selling bonus on top, if any (usually 0) | 0 | 21 % |
 
 Amounts in €/kWh excluding VAT.
 
@@ -56,7 +56,7 @@ views: [outlook, today, tomorrow, two_days]
 
 ## Documentation
 
-Sensors, actions, blueprints and cards work as in the original – see the
+Sensors, actions, blueprints and cards work as in the original - see the
 [upstream documentation](https://jpawlowski.github.io/hass.tibber_prices/) and
 [README.upstream.md](README.upstream.md). Entity and card names use `energy_price_planner`
 instead of `tibber_prices`.
@@ -71,6 +71,6 @@ against Tibber's own data for the Netherlands (totals identical, levels 99.7 % e
 
 ## License
 
-MIT – see [LICENSE](LICENSE). Original work © Julian Pawlowski.
+MIT - see [LICENSE](LICENSE). Original work © Julian Pawlowski.
 
 <!-- ha-marketplace:exclude-end -->

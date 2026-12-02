@@ -1,4 +1,4 @@
-# Energy Price Planner – fork notes
+# Energy Price Planner - fork notes
 
 This repository is a fork of [jpawlowski/hass.tibber_prices](https://github.com/jpawlowski/hass.tibber_prices)
 (MIT). All price analysis, period logic, sensors, services, blueprints and dashboard cards
@@ -9,8 +9,8 @@ come from upstream unchanged. Only the **price source** is different:
 | Domain | `tibber_prices` | `energy_price_planner` (can run side by side) |
 | Prices from | Tibber GraphQL API (account + token) | Home Assistant **Nord Pool** integration (any area/currency) |
 | Consumer price | Tibber's total | `(market + markup + energy tax) × (1 + VAT %)` |
-| Feed-in | – | separate entry with its own markup / energy tax / VAT |
-| `level` | from Tibber | computed: total vs trailing 3-day average (Tibber's thresholds) |
+| Feed-in | - | separate entry with its own markup / energy tax / VAT |
+| `level` | from Tibber | computed: total vs trailing 3-day average (Tibber's thresholds); near or below zero scaled by the spread |
 
 ## Setup
 
@@ -22,17 +22,17 @@ come from upstream unchanged. Only the **price source** is different:
 
 ## What changed versus upstream
 
-- `api/client.py` – replaced by a Nord Pool backed client with the same interface.
-- `config_flow_handlers/source.py` – new: setup form and price parameter form.
-- `config_flow_handlers/user_flow.py` – `async_step_user` now asks for the Nord Pool source.
-- `config_flow_handlers/options_flow.py` – extra menu item *Price parameters*.
-- `__init__.py`, `const.py` – drop caches when price parameters change.
-- `manifest.json`, translations – fork metadata and new strings; user-visible "Tibber" reads
+- `api/client.py` - replaced by a Nord Pool backed client with the same interface.
+- `config_flow_handlers/source.py` - new: setup form and price parameter form.
+- `config_flow_handlers/user_flow.py` - `async_step_user` now asks for the Nord Pool source.
+- `config_flow_handlers/options_flow.py` - extra menu item *Price parameters*.
+- `__init__.py`, `const.py` - drop caches when price parameters change.
+- `manifest.json`, translations - fork metadata and new strings; user-visible "Tibber" reads
   "Nord Pool" (applied by `tools/fork/rebrand.sh`).
-- `frontend/cards/compare-chart.js` – chart card option `compare_device_id`: a second, dashed
+- `frontend/cards/compare-chart.js` - chart card option `compare_device_id`: a second, dashed
   price line (e.g. feed-in next to consumption); the header shows ↓ own price and ↑ compared
   price for the slot under the cursor, or now. `chart-card.js` got two small hooks for it.
-- `tests/test_fork_nordpool_source.py` – tests for the above.
+- `tests/test_fork_nordpool_source.py` - tests for the above.
 
 ## Updating from upstream
 

@@ -30,9 +30,9 @@
         },
         "data_description": {
           "source": "Zones van alle geladen Nord Pool-integraties.",
-          "price_type": "Verbruik: wat je betaalt. Teruglevering: wat je ontvangt (negatieve opslag voor terugleverkosten).",
+          "price_type": "Verbruik: wat je betaalt. Teruglevering: wat je ontvangt.",
           "name": "Wordt de apparaatnaam, bijv. 'NL Verbruik'. Leeg laten voor een standaardnaam.",
-          "source_markup": "Inkoopvergoeding van je leverancier, of bij teruglevering de terugleververgoeding/-kosten (meestal negatief).",
+          "source_markup": "Inkoopvergoeding van je leverancier. Bij teruglevering: een verkoopvergoeding bovenop de marktprijs, meestal 0 of een klein positief bedrag.",
           "source_energy_tax": "Energiebelasting per kWh. Voor teruglevering in Nederland vanaf 2027: 0.",
           "source_vat_percent": "Btw-percentage over het totaal."
         },
@@ -428,7 +428,7 @@
           "source_vat_percent": "Btw (%)"
         },
         "data_description": {
-          "source_markup": "Inkoopvergoeding, of terugleververgoeding/-kosten (meestal negatief).",
+          "source_markup": "Inkoopvergoeding, of bij teruglevering een verkoopvergoeding bovenop (meestal 0 of klein).",
           "source_energy_tax": "Energiebelasting per kWh. Voor teruglevering in Nederland vanaf 2027: 0.",
           "source_vat_percent": "Btw-percentage over het totaal."
         }

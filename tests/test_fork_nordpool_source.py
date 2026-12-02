@@ -48,23 +48,27 @@ def test_compute_total_feed_in_negative_markup() -> None:
 
 @pytest.mark.unit
 @pytest.mark.parametrize(
-    ("price", "average", "level"),
+    ("price", "average", "spread", "level"),
     [
-        (0.5, 1.0, "VERY_CHEAP"),
-        (0.6, 1.0, "VERY_CHEAP"),
-        (0.8, 1.0, "CHEAP"),
-        (1.0, 1.0, "NORMAL"),
-        (1.2, 1.0, "EXPENSIVE"),
-        (1.5, 1.0, "VERY_EXPENSIVE"),
-        (0.0, None, "NORMAL"),
-        (-0.10, 0.0, "VERY_CHEAP"),
-        (0.005, 0.0, "NORMAL"),
-        (0.10, -0.01, "VERY_EXPENSIVE"),
+        (0.5, 1.0, 0.2, "VERY_CHEAP"),
+        (0.6, 1.0, 0.2, "VERY_CHEAP"),
+        (0.8, 1.0, 0.2, "CHEAP"),
+        (1.0, 1.0, 0.2, "NORMAL"),
+        (1.2, 1.0, 0.2, "EXPENSIVE"),
+        (1.5, 1.0, 0.2, "VERY_EXPENSIVE"),
+        (0.0, None, 0.0, "NORMAL"),
+        # feed-in near zero: the spread (here 0.20, half of it) scales the deviation, not the average
+        (0.025, 0.03, 0.20, "NORMAL"),
+        (-0.03, 0.03, 0.20, "VERY_CHEAP"),
+        (0.01, 0.03, 0.20, "CHEAP"),
+        (0.06, 0.03, 0.20, "EXPENSIVE"),
+        (0.09, 0.03, 0.20, "VERY_EXPENSIVE"),
+        (-0.05, -0.02, 0.16, "CHEAP"),
     ],
 )
-def test_compute_level(price: float, average: float | None, level: str) -> None:
-    """Tibber's documented thresholds, plus the near-zero fallback."""
-    assert compute_level(price, average) == level
+def test_compute_level(price: float, average: float | None, spread: float, level: str) -> None:
+    """Tibber's thresholds; near zero the deviation is scaled by the spread."""
+    assert compute_level(price, average, spread) == level
 
 
 # --------------------------------------------------------------------------- with a fake Nord Pool

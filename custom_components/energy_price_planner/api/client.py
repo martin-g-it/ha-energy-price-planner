@@ -25,7 +25,9 @@ negative (feed-in costs) and the energy tax is usually 0.
 `level` (VERY_CHEAP .. VERY_EXPENSIVE) is not provided by Nord Pool. It is
 derived like Tibber documents it: the interval's total compared with the
 trailing 3-day average of totals (<=60 % very cheap, <=90 % cheap,
-<115 % normal, <140 % expensive, otherwise very expensive).
+<115 % normal, <140 % expensive, otherwise very expensive). For prices near
+or below zero the deviation is scaled by the trailing spread instead (see
+compute_level).
 """
 
 from __future__ import annotations
@@ -79,8 +81,9 @@ _LEVEL_LIMITS = (
 _LEVEL_TOP = "VERY_EXPENSIVE"
 # Below this absolute average (currency/kWh) ratios are meaningless (near-zero/negative)
 _MIN_AVERAGE_FOR_RATIO = 0.01
-_ABS_STEP_SMALL = 0.02
-_ABS_STEP_LARGE = 0.06
+# Share of the trailing spread used as the minimum scale (keeps Tibber parity on consumption:
+# 99.8 % equal levels on NL data, 26 Nov - 3 Dec 2026)
+_SPREAD_SHARE = 0.5
 
 
 def compute_total(
@@ -93,29 +96,34 @@ def compute_total(
     return round(total, 6), round(energy, 6), round(total - energy, 6)
 
 
-def compute_level(price: float, trailing_average: float | None) -> str:
-    """Classify a price against the trailing average (Tibber's level semantics)."""
+def compute_level(price: float, trailing_average: float | None, trailing_spread: float = 0.0) -> str:
+    """
+    Classify a price against the trailing average (Tibber's level semantics).
+
+    Tibber compares price / average with 60 / 90 / 115 / 140 %. That equals comparing the
+    deviation (price - average) / average with -40 / -10 / +15 / +40 %. Near zero (feed-in
+    without net metering) or below it, dividing by the average explodes, so the deviation is
+    divided by the larger of the average and half the trailing spread (P90 - P10). Where the
+    average is above that (consumption prices) this is exactly Tibber's ratio.
+    """
     if trailing_average is None:
         return "NORMAL"
-    if trailing_average < _MIN_AVERAGE_FOR_RATIO:
-        # Average is ~0 or negative (e.g. feed-in with costs): a ratio is meaningless,
-        # use the absolute difference in currency/kWh instead.
-        diff = price - trailing_average
-        if diff <= -_ABS_STEP_LARGE:
-            return "VERY_CHEAP"
-        if diff <= -_ABS_STEP_SMALL:
-            return "CHEAP"
-        if diff < _ABS_STEP_SMALL:
-            return "NORMAL"
-        if diff < _ABS_STEP_LARGE:
-            return "EXPENSIVE"
-        return _LEVEL_TOP
-    ratio = price / trailing_average
+    scale = max(trailing_average, _SPREAD_SHARE * trailing_spread, _MIN_AVERAGE_FOR_RATIO)
+    ratio = 1 + (price - trailing_average) / scale
     for limit, level in _LEVEL_LIMITS:
         inclusive = level in ("VERY_CHEAP", "CHEAP")
         if (ratio <= limit) if inclusive else (ratio < limit):
             return level
     return _LEVEL_TOP
+
+
+def _spread(values: list[float]) -> float:
+    """P90 - P10 of a list of prices (0 for fewer than two)."""
+    if len(values) < 2:  # noqa: PLR2004
+        return 0.0
+    ordered = sorted(values)
+    last = len(ordered) - 1
+    return ordered[round(last * 0.9)] - ordered[round(last * 0.1)]
 
 
 class TibberPricesApiClient:
@@ -343,16 +351,18 @@ class TibberPricesApiClient:
                 continue
             trailing = running_sum / running_minutes if running_minutes >= 24 * 60 else None
             if trailing is None:
-                # Not enough history: compare with the day's own average
-                same_day = [t for (ss, _, t, *_rest) in priced if ss.astimezone(tz).date() == s.astimezone(tz).date()]
-                trailing = sum(same_day) / len(same_day) if same_day else None
+                # Not enough history: compare with the day's own prices
+                window_totals = [t for (ss, _, t, *_rest) in priced if ss.astimezone(tz).date() == s.astimezone(tz).date()]
+                trailing = sum(window_totals) / len(window_totals) if window_totals else None
+            else:
+                window_totals = [item[2] for item in priced[lo:idx]]
             intervals.append(
                 {
                     "startsAt": s.astimezone(tz).isoformat(timespec="milliseconds"),
                     "total": total,
                     "energy": energy,
                     "tax": tax,
-                    "level": compute_level(total, trailing),
+                    "level": compute_level(total, trailing, _spread(window_totals)),
                 }
             )
         return intervals

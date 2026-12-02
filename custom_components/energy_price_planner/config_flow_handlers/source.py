@@ -56,7 +56,7 @@ def nordpool_sources(hass: HomeAssistant) -> list[SelectOptionDict]:
             continue
         currency = entry.data.get("currency", "")
         options.extend(
-            SelectOptionDict(value=f"{entry.entry_id}|{area}", label=f"{entry.title} – {area} ({currency})")
+            SelectOptionDict(value=f"{entry.entry_id}|{area}", label=f"{entry.title} - {area} ({currency})")
             for area in entry.data.get("areas", [])
         )
     return options
