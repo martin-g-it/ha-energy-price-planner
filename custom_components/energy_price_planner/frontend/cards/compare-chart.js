@@ -4,7 +4,8 @@
  * `compare_device_id` names another Energy Price Planner device (e.g. feed-in next to
  * consumption). Its prices are drawn as a dashed step line on the same price axis, with a dot
  * on the cursor, and the header shows both prices: ↓ the card's own (taken from the grid),
- * ↑ the compared one (delivered back) – for the slot pointed at, or now at rest.
+ * ↑ the compared one (delivered back) on the top line, for the slot pointed at or now at rest.
+ * The chips stay those of the standard card.
  *
  * Kept in a subclass with three small hooks in chart-card.js (_extraParts gets `y`,
  * _extraScaleValues, and the registration), so upstream updates of the chart card merge cleanly.
@@ -107,27 +108,34 @@ export class EnergyPricePlannerCompareChartCard extends TibberPricesChartCard {
     return `${marks}<circle class="compare-dot" cx="${cx}" cy="${g.y(value)}" r="4" style="fill:${COMPARE_COLOR};stroke:var(--card-background-color, #fff);stroke-width:1.5"></circle>`;
   }
 
+  // Not a chip: the header keeps the same chips as the standard card. The compared price of
+  // the slot is remembered here and shown on the top line (see _morph)
   _extraChips(slot) {
     const chips = super._extraChips(slot);
     const g = this._geo;
     const value = this._comparePrice(slot.start, slot.end);
-    if (!g || value === null) return chips;
-    const name = this._compareName();
-    return [
-      ...chips,
-      this._chip(`↑ ${g.format(value)}`, { color: COMPARE_COLOR, title: name, cls: "compare" }),
-    ];
+    this._compareShown = g && value !== null ? g.format(value) : null;
+    this._compareRaw = value;
+    return chips;
   }
 
   // The main price marked ↓ (taken from the grid) once a compared price is shown beside it
   _setReadout(when, price, chips = [], mark = "", dial = {}) {
-    const compared = this._data && this._data.compare && typeof price === "number";
-    // The compared price first: chips that don't fit are dropped from the end (see _fitChips)
-    const ordered = [
-      ...chips.filter((chip) => chip && chip.includes('class="chip compare"')),
-      ...chips.filter((chip) => !(chip && chip.includes('class="chip compare"'))),
-    ];
-    super._setReadout(when, price, ordered, compared ? `↓${mark ? ` ${mark}` : ""}` : mark, dial);
+    if (typeof price !== "number") this._compareShown = null;
+    const compared = this._compareShown !== null && this._compareShown !== undefined;
+    super._setReadout(when, price, chips, compared ? `↓${mark ? ` ${mark}` : ""}` : mark, dial);
+  }
+
+  // The compared price (↑) on the header's top line, after the time: the line with the price
+  // and its chips stays exactly as in the standard card
+  _morph(html) {
+    const value = this._compareShown;
+    if (value !== null && value !== undefined) {
+      const name = this._compareName();
+      const span = `<span class="compare-price" title="${name}" style="margin-left:10px;font-weight:500;white-space:nowrap;color:${COMPARE_COLOR}">↑ <span data-tween="compare" data-value="${this._compareRaw}">${value}</span></span>`;
+      html = html.replace(/(<div class="when-line">)([\s\S]*?)(<\/div>)/, (_m, open, inner, close) => `${open}${inner}${span}${close}`);
+    }
+    super._morph(html);
   }
 
   _compareName() {
