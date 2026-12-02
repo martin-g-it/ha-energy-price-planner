@@ -18,7 +18,7 @@
   "requirements": [
     "aiofiles>=23.2.1"
   ],
-  "version": "0.40.0-epp.7",
+  "version": "0.40.8",
   "after_dependencies": [
     "nordpool"
   ]

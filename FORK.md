@@ -34,6 +34,13 @@ come from upstream unchanged. Only the **price source** is different:
   price for the slot under the cursor, or now. `chart-card.js` got two small hooks for it.
 - `tests/test_fork_nordpool_source.py` - tests for the above.
 
+## Versions
+
+`<upstream major>.<upstream minor>.<fork number>`, e.g. `0.40.8` = based on upstream v0.40, eighth
+fork release. Plain numbers (no `-suffix`), so the Marketplace treats every release as a normal
+release. Releases up to v0.40.0-epp.7 used the older `-epp.N` suffix. The fork number keeps
+counting after merging a new upstream version (e.g. `0.41.9`).
+
 ## Updating from upstream
 
 Branch `upstream-rebranded` holds upstream with only the mechanical rename applied
