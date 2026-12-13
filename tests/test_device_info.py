@@ -7,17 +7,17 @@ requires: one device per config entry plus one device per config subentry, with
 identifiers scoped per entry.
 """
 
-from __future__ import annotations
-
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 import pytest
+from pytest_homeassistant.common import MockConfigEntry
 import yaml
 
 from custom_components.energy_price_planner.const import CONF_HEADLESS, DOMAIN, INTEGRATION_VERSION
-from custom_components.energy_price_planner.device import (
+from custom_components.energy_price_planner.entity_utils.device import (
     HEADLESS_VIEW_MODEL_ID,
     LIVE_MODEL_ID,
     VIEW_MODEL_ID,
@@ -26,8 +26,24 @@ from custom_components.energy_price_planner.device import (
     device_identifier,
     resolve_home_identity,
 )
+from homeassistant.config_entries import ConfigSubentryData
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers.entity import EntityDescription
 
 HOME_ID = "c70dcbe5-4485-4821-933d-a8a86452737b"
+HOME_DEVICE_ID = "home-device-id"
+_real_lookup = dr.async_get_device_id_by_identifier
+
+
+@pytest.fixture(autouse=True)
+def home_device_lookup() -> Iterator[Mock]:
+    """Answer the home device lookup a view device makes, without a device registry."""
+    with patch(
+        "custom_components.energy_price_planner.entity_utils.device.dr.async_get_device_id_by_identifier",
+        return_value=HOME_DEVICE_ID,
+    ) as lookup:
+        yield lookup
 
 
 def _make_coordinator(
@@ -90,10 +106,10 @@ def test_home_entry_uses_app_nickname() -> None:
 
     device_info = build_device_info(coordinator)
 
-    assert device_info.get("name") == "My House"
-    assert device_info.get("serial_number") == HOME_ID
-    assert device_info.get("identifiers") == {(DOMAIN, "user-123")}
-    assert device_info.get("sw_version") == INTEGRATION_VERSION
+    assert device_info.name == "My House"
+    assert device_info.serial_number == HOME_ID
+    assert device_info.identifiers == {(DOMAIN, "user-123")}
+    assert device_info.sw_version == INTEGRATION_VERSION
 
 
 @pytest.mark.unit
@@ -135,8 +151,8 @@ def test_account_entry_uses_user_profile() -> None:
 
     device_info = build_device_info(coordinator)
 
-    assert device_info.get("name") == "Tibber - Arya Stark (arya@example.com)"
-    assert device_info.get("serial_number") == "user-123"
+    assert device_info.name == "Tibber - Arya Stark (arya@example.com)"
+    assert device_info.serial_number == "user-123"
 
 
 @pytest.mark.unit
@@ -151,10 +167,10 @@ def test_fallback_without_any_data() -> None:
 
     device_info = build_device_info(coordinator)
 
-    assert device_info.get("name") == "Tibber Home"
-    assert device_info.get("model") == "Unknown"
+    assert device_info.name == "Tibber Home"
+    assert device_info.model == "Unknown"
     # No unique_id yet -> identifier falls back to the entry_id
-    assert device_info.get("identifiers") == {(DOMAIN, "01JENTRYID")}
+    assert device_info.identifiers == {(DOMAIN, "01JENTRYID")}
 
 
 @pytest.mark.unit
@@ -177,12 +193,12 @@ def test_subentry_gets_its_own_device() -> None:
     parent = build_device_info(coordinator)
     child = build_device_info(coordinator, subentry)
 
-    assert parent.get("identifiers") != child.get("identifiers")
-    assert child.get("identifiers") == {(DOMAIN, "user-123_01JSUBENTRY")}
-    assert child.get("name") == "My House (7 days ago)"
+    assert parent.identifiers != child.identifiers
+    assert child.identifiers == {(DOMAIN, "user-123_01JSUBENTRY")}
+    assert child.name == "My House (7 days ago)"
     # Everything else stays inherited from the parent home
-    assert child.get("serial_number") == parent.get("serial_number")
-    assert child.get("model") == parent.get("model")
+    assert child.serial_number == parent.serial_number
+    assert child.model == parent.model
 
 
 @pytest.mark.unit
@@ -207,12 +223,12 @@ def test_model_id_states_which_timeline_a_device_shows() -> None:
     view = build_device_info(coordinator, _make_subentry())
     headless = build_device_info(coordinator, _make_subentry(headless=True))
 
-    assert home.get("model_id") == LIVE_MODEL_ID
-    assert view.get("model_id") == VIEW_MODEL_ID
+    assert home.model_id == LIVE_MODEL_ID
+    assert view.model_id == VIEW_MODEL_ID
     # A headless view is a different kind of device: diagnostics only, so nothing
     # that reads entities can work against it.
-    assert headless.get("model_id") == HEADLESS_VIEW_MODEL_ID
-    assert len({home["model_id"], view["model_id"], headless["model_id"]}) == 3
+    assert headless.model_id == HEADLESS_VIEW_MODEL_ID
+    assert len({home.model_id, view.model_id, headless.model_id}) == 3
 
 
 @pytest.mark.unit
@@ -293,7 +309,9 @@ def test_all_platforms_share_one_device() -> None:
     """
     from custom_components.energy_price_planner.entity import TibberPricesEntity  # noqa: PLC0415
     from custom_components.energy_price_planner.number.core import TibberPricesConfigNumber  # noqa: PLC0415
+    from custom_components.energy_price_planner.number.definitions import NUMBER_ENTITY_DESCRIPTIONS  # noqa: PLC0415
     from custom_components.energy_price_planner.switch.core import TibberPricesConfigSwitch  # noqa: PLC0415
+    from custom_components.energy_price_planner.switch.definitions import SWITCH_ENTITY_DESCRIPTIONS  # noqa: PLC0415
 
     coordinator = _make_coordinator(
         entry_data={
@@ -302,17 +320,75 @@ def test_all_platforms_share_one_device() -> None:
         }
     )
 
-    number = TibberPricesConfigNumber.__new__(TibberPricesConfigNumber)
-    switch = TibberPricesConfigSwitch.__new__(TibberPricesConfigSwitch)
-    number.coordinator = coordinator
-    switch.coordinator = coordinator
-    number.subentry = None
-    switch.subentry = None
-    number._setup_device_info()  # noqa: SLF001
-    switch._setup_device_info()  # noqa: SLF001
+    number = TibberPricesConfigNumber(coordinator, NUMBER_ENTITY_DESCRIPTIONS[0])
+    switch = TibberPricesConfigSwitch(coordinator, SWITCH_ENTITY_DESCRIPTIONS[0])
 
-    entity = TibberPricesEntity(coordinator)
+    entity = TibberPricesEntity(coordinator, EntityDescription(key="sensor_like"))
 
-    assert entity.device_info == number._attr_device_info  # noqa: SLF001
-    assert entity.device_info == switch._attr_device_info  # noqa: SLF001
+    assert entity.device_info == number.device_info
+    assert entity.device_info == switch.device_info
     assert entity.device_info == build_device_info(coordinator)
+
+
+@pytest.mark.unit
+def test_view_device_is_reached_through_its_home(home_device_lookup: Mock) -> None:
+    """Test a view device links to the home device it belongs to.
+
+    Scenario: Device info for the home and for one of its views.
+    Expected: The view carries the home device's ID as via_device_id, looked up
+        by the home's identifier within the same config entry; the home has none.
+    """
+    coordinator = _make_coordinator(entry_data={"home_id": HOME_ID, "home_data": {"appNickname": "My House"}})
+
+    home = build_device_info(coordinator)
+    view = build_device_info(coordinator, _make_subentry())
+
+    assert view.via_device_id == HOME_DEVICE_ID
+    assert home.via_device_id is None
+    home_device_lookup.assert_called_once_with(coordinator.hass, (DOMAIN, "user-123"), config_entry_id="01JENTRYID")
+
+
+@pytest.mark.integration
+async def test_view_device_links_to_the_registered_home_device(hass: HomeAssistant) -> None:
+    """Test the via link against Home Assistant's real device registry.
+
+    Scenario: The home device is registered the way setup does it, then a view
+        device is registered from its DeviceInfo under a subentry.
+    Expected: The view device points at the home device, and both stay owned by
+        the same config entry.
+    """
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        unique_id="user-123",
+        data={"home_id": HOME_ID, "home_data": {"appNickname": "My House"}},
+        subentries_data=[
+            ConfigSubentryData(
+                data={CONF_HEADLESS: False},
+                subentry_id="01JSUBENTRY",
+                subentry_type="time_travel",
+                title="My House (7 days ago)",
+                unique_id=None,
+            )
+        ],
+    )
+    entry.add_to_hass(hass)
+    coordinator = _make_coordinator(unique_id="user-123", entry_id=entry.entry_id)
+    coordinator.hass = hass
+    coordinator.config_entry = entry
+    registry = dr.async_get(hass)
+
+    with patch(
+        "custom_components.energy_price_planner.entity_utils.device.dr.async_get_device_id_by_identifier", wraps=_real_lookup
+    ):
+        home = registry.async_get_or_create_from_info(
+            config_entry_id=entry.entry_id, device_info=build_device_info(coordinator)
+        )
+        view = registry.async_get_or_create_from_info(
+            config_entry_id=entry.entry_id,
+            config_subentry_id="01JSUBENTRY",
+            device_info=build_device_info(coordinator, entry.subentries["01JSUBENTRY"]),
+        )
+
+    assert view.via_device_id == home.id
+    assert view.id != home.id
+    assert view.config_entry_id == home.config_entry_id == entry.entry_id

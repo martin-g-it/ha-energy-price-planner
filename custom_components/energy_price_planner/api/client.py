@@ -30,8 +30,6 @@ or below zero the deviation is scaled by the trailing spread instead (see
 compute_level).
 """
 
-from __future__ import annotations
-
 import asyncio
 from datetime import date, datetime, timedelta
 import logging
@@ -86,6 +84,22 @@ _MIN_AVERAGE_FOR_RATIO = 0.01
 _SPREAD_SHARE = 0.5
 
 
+def extract_home_timezones(user_data: dict[str, Any]) -> dict[str, str]:
+    """Return home_id -> timezone from user_data (module-level, as upstream v1.0)."""
+    homes = ((user_data or {}).get("viewer") or {}).get("homes") or []
+    return {home["id"]: home["timeZone"] for home in homes if home.get("id") and home.get("timeZone")}
+
+
+def calculate_day_before_yesterday_midnight(home_timezone: str | None) -> datetime:
+    """Return day-before-yesterday midnight (real time) in the home's timezone."""
+    now = dt_util.now()
+    try:
+        local = now.astimezone(ZoneInfo(home_timezone)) if home_timezone else dt_util.as_local(now)
+    except KeyError, ValueError, OSError:
+        local = dt_util.as_local(now)
+    return (local - timedelta(days=2)).replace(hour=0, minute=0, second=0, microsecond=0)
+
+
 def compute_total(
     market_kwh: float, markup: float, energy_tax: float, vat_percent: float
 ) -> tuple[float, float, float]:
@@ -119,7 +133,7 @@ def compute_level(price: float, trailing_average: float | None, trailing_spread:
 
 def _spread(values: list[float]) -> float:
     """P90 - P10 of a list of prices (0 for fewer than two)."""
-    if len(values) < 2:  # noqa: PLR2004
+    if len(values) < 2:
         return 0.0
     ordered = sorted(values)
     last = len(ordered) - 1
@@ -352,7 +366,9 @@ class TibberPricesApiClient:
             trailing = running_sum / running_minutes if running_minutes >= 24 * 60 else None
             if trailing is None:
                 # Not enough history: compare with the day's own prices
-                window_totals = [t for (ss, _, t, *_rest) in priced if ss.astimezone(tz).date() == s.astimezone(tz).date()]
+                window_totals = [
+                    t for (ss, _, t, *_rest) in priced if ss.astimezone(tz).date() == s.astimezone(tz).date()
+                ]
                 trailing = sum(window_totals) / len(window_totals) if window_totals else None
             else:
                 window_totals = [item[2] for item in priced[lo:idx]]
@@ -406,37 +422,12 @@ class TibberPricesApiClient:
             raise TibberPricesApiClientError(msg)
         return {"home_id": home_id, "price_info": await self._intervals_for(start_time, end_time)}
 
-    async def async_get_price_info_for_range(
-        self,
-        home_id: str,
-        user_data: dict[str, Any],
-        start_time: datetime,
-        end_time: datetime,
-    ) -> dict:
-        """Get price info for a range via the interval pool (same as upstream)."""
-        from custom_components.energy_price_planner.interval_pool import get_price_intervals_for_range  # noqa: PLC0415
-
-        price_info = await get_price_intervals_for_range(
-            api_client=self,
-            home_id=home_id,
-            user_data=user_data,
-            start_time=start_time,
-            end_time=end_time,
-        )
-        return {"home_id": home_id, "price_info": price_info}
-
     # ------------------------------------------------------------------ helpers used by routing
 
     def _extract_home_timezones(self, user_data: dict[str, Any]) -> dict[str, str]:
         """Return home_id -> timezone from user_data."""
-        homes = ((user_data or {}).get("viewer") or {}).get("homes") or []
-        return {home["id"]: home["timeZone"] for home in homes if home.get("id") and home.get("timeZone")}
+        return extract_home_timezones(user_data)
 
     def _calculate_day_before_yesterday_midnight(self, home_timezone: str | None) -> datetime:
         """Return day-before-yesterday midnight (real time) in the home's timezone."""
-        now = dt_util.now()
-        try:
-            local = now.astimezone(ZoneInfo(home_timezone)) if home_timezone else dt_util.as_local(now)
-        except KeyError, ValueError, OSError:
-            local = dt_util.as_local(now)
-        return (local - timedelta(days=2)).replace(hour=0, minute=0, second=0, microsecond=0)
+        return calculate_day_before_yesterday_midnight(home_timezone)

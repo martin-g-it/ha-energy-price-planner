@@ -20,28 +20,36 @@ Architecture:
 
 from datetime import UTC, datetime
 import json
+import logging
 from unittest.mock import MagicMock
 
 import pytest
 
-from custom_components.energy_price_planner.interval_pool.cache import TibberPricesIntervalPoolFetchGroupCache
-from custom_components.energy_price_planner.interval_pool.garbage_collector import (
+from custom_components.energy_price_planner.coordinator.interval_pool.cache import (
+    TibberPricesIntervalPoolFetchGroupCache,
+)
+from custom_components.energy_price_planner.coordinator.interval_pool.garbage_collector import (
     TibberPricesIntervalPoolGarbageCollector,
 )
-from custom_components.energy_price_planner.interval_pool.index import TibberPricesIntervalPoolTimestampIndex
-from custom_components.energy_price_planner.interval_pool.manager import TibberPricesIntervalPool
+from custom_components.energy_price_planner.coordinator.interval_pool.index import (
+    TibberPricesIntervalPoolTimestampIndex,
+)
+from custom_components.energy_price_planner.coordinator.interval_pool.manager import TibberPricesIntervalPool
+from custom_components.energy_price_planner.utils.log_adapter import TibberPricesLogAdapter
+
+_LOG = TibberPricesLogAdapter(logging.getLogger(__name__), "[Test]")
 
 
 @pytest.fixture
-def mock_api() -> MagicMock:
+def api_client() -> MagicMock:
     """Create a mock API client."""
     return MagicMock()
 
 
 @pytest.fixture
-def pool(mock_api: MagicMock) -> TibberPricesIntervalPool:
+def pool(api_client: MagicMock) -> TibberPricesIntervalPool:
     """Create an interval pool for testing (single-home architecture)."""
-    return TibberPricesIntervalPool(home_id="test_home_id", api=mock_api)
+    return TibberPricesIntervalPool(home_id="test_home_id", api=api_client)
 
 
 @pytest.fixture
@@ -167,7 +175,7 @@ class TestGarbageCollection:
         index: TibberPricesIntervalPoolTimestampIndex,
     ) -> None:
         """Test that GC cleanup removes dead intervals from old fetch groups."""
-        gc = TibberPricesIntervalPoolGarbageCollector(cache, index, "test_home")
+        gc = TibberPricesIntervalPoolGarbageCollector(cache, index, _LOG)
 
         # Create sample intervals
         sample_intervals = [
@@ -213,7 +221,7 @@ class TestGarbageCollection:
         index: TibberPricesIntervalPoolTimestampIndex,
     ) -> None:
         """Test that GC removes empty fetch groups after dead interval cleanup."""
-        gc = TibberPricesIntervalPoolGarbageCollector(cache, index, "test_home")
+        gc = TibberPricesIntervalPoolGarbageCollector(cache, index, _LOG)
 
         # Create sample intervals
         sample_intervals = [

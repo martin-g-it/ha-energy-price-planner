@@ -14,6 +14,7 @@ homeassistant:
 # Debugging integration
 # https://www.home-assistant.io/integrations/debugpy/
 debugpy:
+  port: !env_var HA_DEBUGPY_PORT 5678
 
 # Privacy & analytics settings
 # https://www.home-assistant.io/integrations/analytics/
@@ -32,7 +33,7 @@ system_health:
 
 # Core integrations
 # No http: block: Home Assistant ignores it since 2026.8. The development
-# settings come from scripts/setup/seed-http-config.
+# settings come from script/setup/seed-http-config.
 
 # Config UI integration - useful for development
 config:
@@ -170,19 +171,19 @@ logger:
 
     # Interval pool details (cache operations, GC):
     # Cache lookup/miss, gap detection, fetch group additions
-    custom_components.energy_price_planner.interval_pool.manager.details: info
+    custom_components.energy_price_planner.coordinator.interval_pool.manager.details: info
     # Garbage collection details (eviction, dead interval cleanup)
-    custom_components.energy_price_planner.interval_pool.garbage_collector.details: info
+    custom_components.energy_price_planner.coordinator.interval_pool.garbage_collector.details: info
     # Gap detection and API fetching details
-    custom_components.energy_price_planner.interval_pool.fetcher.details: info
+    custom_components.energy_price_planner.coordinator.interval_pool.fetcher.details: info
     # API endpoint routing decisions
-    custom_components.energy_price_planner.interval_pool.routing.details: info
+    custom_components.energy_price_planner.coordinator.interval_pool.routing.details: info
     # Cache fetch group operations
-    custom_components.energy_price_planner.interval_pool.cache.details: info
+    custom_components.energy_price_planner.coordinator.interval_pool.cache.details: info
     # Index rebuild operations
-    custom_components.energy_price_planner.interval_pool.index.details: info
+    custom_components.energy_price_planner.coordinator.interval_pool.index.details: info
     # Storage save operations
-    custom_components.energy_price_planner.interval_pool.storage.details: info
+    custom_components.energy_price_planner.coordinator.interval_pool.storage.details: info
 
     # API helpers details (response validation):
     # Data emptiness checks, structure validation

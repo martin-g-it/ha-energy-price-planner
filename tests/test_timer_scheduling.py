@@ -6,10 +6,11 @@ This tests the three-timer architecture:
 - Timer #2: Quarter-hour entity refresh (:00, :15, :30, :45)
 - Timer #3: Timing sensors refresh (:00, :30 every minute)
 
-See docs/development/timer-architecture.md for architecture overview.
+See docs/development/ARCHITECTURE.md ("Timers and listeners") for the architecture overview.
 """
 
 from datetime import UTC, datetime
+import logging
 from typing import Any
 from unittest.mock import MagicMock, patch
 
@@ -17,7 +18,10 @@ import pytest
 
 from custom_components.energy_price_planner.coordinator.constants import QUARTER_HOUR_BOUNDARIES
 from custom_components.energy_price_planner.coordinator.listeners import TibberPricesListenerManager
+from custom_components.energy_price_planner.utils.log_adapter import TibberPricesLogAdapter
 from homeassistant.core import HomeAssistant
+
+_LOG = TibberPricesLogAdapter(logging.getLogger(__name__), "[Test]")
 
 
 @pytest.fixture
@@ -29,7 +33,7 @@ def hass_mock() -> HomeAssistant:
 @pytest.fixture
 def listener_manager(hass_mock: HomeAssistant) -> TibberPricesListenerManager:
     """Create a ListenerManager instance for testing."""
-    return TibberPricesListenerManager(hass_mock, log_prefix="test_home")
+    return TibberPricesListenerManager(hass_mock, log=_LOG)
 
 
 def test_schedule_quarter_hour_refresh_registers_timer(

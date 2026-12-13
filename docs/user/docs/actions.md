@@ -41,7 +41,7 @@ Leave `view_id` empty for live data. When you do pick a view, `entry_id` is redu
 ### Scheduling Actions
 
 :::warning Experimental
-The scheduling actions and `plan_charging` are **experimental** and still undergoing testing. Their parameters and response formats may change in future releases. Use them with care and [report issues](https://github.com/jpawlowski/hass.tibber_prices/issues).
+`plan_charging` is **experimental** and still undergoing testing. Its parameters and response format may change in future releases. Use it with care and [report issues](https://github.com/jpawlowski/hass.tibber_prices/issues).
 :::
 
 Find the cheapest (or most expensive) time windows for your appliances. Ideal for automating when to run devices based on real price data.
@@ -60,7 +60,7 @@ Find the cheapest (or most expensive) time windows for your appliances. Ideal fo
 
 ### Chart & Visualization Actions
 
-Generate chart-ready data and ApexCharts configurations for your dashboards.
+Generate chart-ready data for your dashboards, and ApexCharts configurations for existing ApexCharts setups.
 
 | Action | Description |
 |--------|-------------|

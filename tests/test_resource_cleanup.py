@@ -19,7 +19,7 @@ class TestListenerCleanup:
         # Create listener manager
         manager = object.__new__(TibberPricesListenerManager)
         manager._time_sensitive_listeners = []
-        manager._log = lambda *_a, **_kw: None
+        manager._log = Mock()
 
         # Add a listener
         callback = Mock()
@@ -41,7 +41,7 @@ class TestListenerCleanup:
         # Create listener manager
         manager = object.__new__(TibberPricesListenerManager)
         manager._minute_update_listeners = []
-        manager._log = lambda *_a, **_kw: None
+        manager._log = Mock()
 
         # Add a listener
         callback = Mock()
@@ -187,20 +187,27 @@ class TestConfigEntryCleanup:
         coordinator = object.__new__(TibberPricesDataUpdateCoordinator)
         coordinator.hass = hass
         coordinator.config_entry = config_entry
-        coordinator._log_prefix = "[test]"
-        coordinator._log = lambda *_a, **_kw: None
+        coordinator._log = Mock()
 
         # Initialize necessary components
-        from custom_components.energy_price_planner.coordinator.data_transformation import TibberPricesDataTransformer  # noqa: PLC0415
-        from custom_components.energy_price_planner.coordinator.listeners import TibberPricesListenerManager  # noqa: PLC0415
-        from custom_components.energy_price_planner.coordinator.periods import TibberPricesPeriodCalculator  # noqa: PLC0415
-        from custom_components.energy_price_planner.coordinator.time_service import TibberPricesTimeService  # noqa: PLC0415
+        from custom_components.energy_price_planner.coordinator.data_transformation import (
+            TibberPricesDataTransformer,  # noqa: PLC0415
+        )
+        from custom_components.energy_price_planner.coordinator.listeners import (
+            TibberPricesListenerManager,  # noqa: PLC0415
+        )
+        from custom_components.energy_price_planner.coordinator.periods import (
+            TibberPricesPeriodCalculator,  # noqa: PLC0415
+        )
+        from custom_components.energy_price_planner.coordinator.time_service import (
+            TibberPricesTimeService,  # noqa: PLC0415
+        )
 
         coordinator.time = TibberPricesTimeService(hass)
         coordinator._listener_manager = object.__new__(TibberPricesListenerManager)
         coordinator._data_transformer = object.__new__(TibberPricesDataTransformer)
         coordinator._period_calculator = object.__new__(TibberPricesPeriodCalculator)
-        setattr(coordinator, "_lifecycle_callbacks", [])
+        coordinator._lifecycle_callbacks = []
 
         # Manually call the registration that happens in __init__
         # This tests the pattern: entry.async_on_unload(entry.add_update_listener(...))
@@ -222,13 +229,15 @@ class TestCacheInvalidation:
 
     def test_config_cache_invalidated_on_options_change(self) -> None:
         """Test that config caches are cleared when options change."""
-        from custom_components.energy_price_planner.coordinator.data_transformation import TibberPricesDataTransformer  # noqa: PLC0415
+        from custom_components.energy_price_planner.coordinator.data_transformation import (
+            TibberPricesDataTransformer,  # noqa: PLC0415
+        )
 
         # Create transformer with cached config
         transformer = object.__new__(TibberPricesDataTransformer)
         transformer._config_cache = {"some": "data"}
         transformer._config_cache_valid = True
-        transformer._log = lambda *_a, **_kw: None
+        transformer._log = Mock()
 
         # Invalidate cache
         transformer.invalidate_config_cache()
@@ -239,7 +248,9 @@ class TestCacheInvalidation:
 
     def test_period_cache_invalidated_on_options_change(self) -> None:
         """Test that period calculation cache is cleared when options change."""
-        from custom_components.energy_price_planner.coordinator.periods import TibberPricesPeriodCalculator  # noqa: PLC0415
+        from custom_components.energy_price_planner.coordinator.periods import (
+            TibberPricesPeriodCalculator,  # noqa: PLC0415
+        )
 
         # Create calculator with cached data
         calculator = object.__new__(TibberPricesPeriodCalculator)
@@ -247,7 +258,7 @@ class TestCacheInvalidation:
         calculator._config_cache_valid = True
         calculator._cached_periods = {"cached": "periods"}
         calculator._last_periods_hash = "some_hash"
-        calculator._log = lambda *_a, **_kw: None
+        calculator._log = Mock()
 
         # Invalidate cache
         calculator.invalidate_config_cache()
@@ -260,7 +271,9 @@ class TestCacheInvalidation:
 
     def test_trend_cache_cleared_on_coordinator_update(self) -> None:
         """Test that trend cache is cleared when coordinator updates."""
-        from custom_components.energy_price_planner.sensor.calculators.trend import TibberPricesTrendCalculator  # noqa: PLC0415
+        from custom_components.energy_price_planner.sensor.calculators.trend import (
+            TibberPricesTrendCalculator,  # noqa: PLC0415
+        )
 
         # Create calculator with cached trend
         calculator = object.__new__(TibberPricesTrendCalculator)

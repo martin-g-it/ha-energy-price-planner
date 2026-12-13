@@ -91,8 +91,8 @@ response_variable: chart_data
 </details>
 
 **Behavior:**
--   **When tomorrow data available** (typically after ~13:00): Returns today + tomorrow
--   **When tomorrow data not available**: Returns yesterday + today
+-   **When tomorrow's prices are complete** (every quarter hour of tomorrow, typically after ~13:00): Returns today + tomorrow
+-   **Until then** (none or only part of tomorrow is there): Returns yesterday + today. Ask for `day: tomorrow` to get the part that is there
 
 This is useful for charts that should always show a 48-hour window without manual day selection.
 
@@ -219,6 +219,10 @@ Returns data points like:
 
 ## tibber_prices.get_apexcharts_yaml
 
+:::caution ApexCharts Card is no longer maintained
+For new dashboards, use the integration's own **[Chart Card](dashboard-cards.md#chart-card)** ([why](chart-examples.md)).
+:::
+
 > ⚠️ **IMPORTANT:** This action generates a **basic example configuration** as a starting point, NOT a complete solution for all ApexCharts features.
 >
 > This integration is primarily a **data provider**. The generated YAML demonstrates how to use the `get_chartdata` action to fetch price data. Due to the segmented nature of our data (different time periods per series) and the use of Home Assistant's service API instead of entity attributes, many advanced ApexCharts features (like `in_header`, certain transformations) are **not compatible** or require manual customization.
@@ -261,7 +265,7 @@ response_variable: apexcharts_config
 **Day Parameter Options:**
 
 - **Fixed days** (`yesterday`, `today`, `tomorrow`): Static 24-hour views, no additional dependencies
-- **Rolling Window** (default when omitted or `rolling_window`): Dynamic 48-hour window that automatically shifts between yesterday+today and today+tomorrow based on data availability
+- **Rolling Window** (default when omitted or `rolling_window`): Dynamic 48-hour window that automatically shifts from yesterday+today to today+tomorrow once tomorrow's prices are complete
   - **Includes dynamic Y-axis scaling** via `chart_metadata` sensor
 - **Rolling Window (Auto-Zoom)** (`rolling_window_autozoom`): Same as rolling window, but additionally zooms in progressively (2h lookback + remaining time until midnight, graph span decreases every 15 minutes)
   - **Includes dynamic Y-axis scaling** via `chart_metadata` sensor
@@ -362,7 +366,7 @@ If you're still using the `sensor.<home_name>_chart_data_export` sensor, conside
 
 **Migration Steps:**
 
-1. Note your current sensor configuration (the `chart_export` block in `configuration.yaml`)
+1. Note your current sensor configuration (the `chart_export` block in `configuration.yaml`, which is deprecated)
 2. Create automation/script that calls `tibber_prices.get_chartdata` with the same parameters
 3. Test the new approach
 4. Disable the old sensor when satisfied

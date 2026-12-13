@@ -1,8 +1,6 @@
 """Tests for sensor state consistency between connection, tomorrow_data_available, and lifecycle_status."""
 
-from __future__ import annotations
-
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING
 from unittest.mock import Mock
 
@@ -13,7 +11,8 @@ from custom_components.energy_price_planner.coordinator.core import (
     TibberPricesDataUpdateCoordinator,
     get_connection_state,
 )
-from custom_components.energy_price_planner.sensor.calculators.lifecycle import TibberPricesLifecycleCalculator
+from custom_components.energy_price_planner.coordinator.lifecycle import TibberPricesLifecycle
+from custom_components.energy_price_planner.coordinator.time_service import TibberPricesTimeService
 from homeassistant.components.binary_sensor import BinarySensorEntityDescription
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import UpdateFailed
@@ -21,6 +20,15 @@ from homeassistant.util import dt as dt_util
 
 if TYPE_CHECKING:
     from unittest.mock import Mock as MockType
+
+
+def _time_mock() -> Mock:
+    """Mock the time service; its midnights follow whatever now() is set to return."""
+    time = Mock()
+    time.get_local_midnight.side_effect = lambda offset_days=0: (
+        time.now().replace(hour=0, minute=0, second=0, microsecond=0) + timedelta(days=offset_days)
+    )
+    return time
 
 
 def create_mock_coordinator() -> Mock:
@@ -35,7 +43,6 @@ def create_mock_coordinator() -> Mock:
     coordinator = Mock(spec=TibberPricesDataUpdateCoordinator)
     coordinator.data = None
     coordinator.last_exception = None
-    coordinator._is_fetching = False  # noqa: SLF001
 
     # Mock hass for language configuration
     coordinator.hass = Mock()
@@ -66,7 +73,7 @@ def create_price_intervals(day_offset: int = 0) -> list[dict]:
 
     intervals = []
     for i in range(96):
-        interval_time = base_date.replace(day=base_date.day + day_offset, hour=i // 4, minute=(i % 4) * 15)
+        interval_time = (base_date + timedelta(days=day_offset)).replace(hour=i // 4, minute=(i % 4) * 15)
         intervals.append(
             {
                 "startsAt": interval_time.isoformat(),
@@ -166,16 +173,15 @@ def test_sensor_consistency_auth_error() -> None:
     coordinator = Mock(spec=TibberPricesDataUpdateCoordinator)
     coordinator.data = create_coordinator_data(today=True, tomorrow=False)
     coordinator.last_exception = ConfigEntryAuthFailed("Invalid token")
-    coordinator.time = Mock()
-    coordinator._is_fetching = False  # noqa: SLF001
+    coordinator.time = _time_mock()
 
     # Connection: Should be False (disconnected)
     connection_state = get_connection_state(coordinator)
     assert connection_state is False, "Connection should be off when auth fails"
 
     # Lifecycle: Should be "error"
-    lifecycle_calc = TibberPricesLifecycleCalculator(coordinator)
-    lifecycle_state = lifecycle_calc.get_lifecycle_state()
+    lifecycle = TibberPricesLifecycle(coordinator)
+    lifecycle_state = lifecycle.state
     assert lifecycle_state == "error", "Lifecycle should be 'error' when auth fails"
 
 
@@ -184,17 +190,16 @@ def test_sensor_consistency_api_error_with_cache() -> None:
     coordinator = Mock(spec=TibberPricesDataUpdateCoordinator)
     coordinator.data = create_coordinator_data(today=True, tomorrow=True)
     coordinator.last_exception = UpdateFailed("API timeout")
-    coordinator.time = Mock()
-    coordinator._is_fetching = False  # noqa: SLF001
-    coordinator._last_price_update = datetime(2025, 11, 22, 10, 0, 0, tzinfo=UTC)  # noqa: SLF001
+    coordinator.time = _time_mock()
 
     # Connection: Should be True (using cache)
     connection_state = get_connection_state(coordinator)
     assert connection_state is True, "Connection should be on when using cache"
 
     # Lifecycle: Should be "error" (last fetch failed)
-    lifecycle_calc = TibberPricesLifecycleCalculator(coordinator)
-    lifecycle_state = lifecycle_calc.get_lifecycle_state()
+    lifecycle = TibberPricesLifecycle(coordinator)
+    lifecycle.end_fetch(datetime(2025, 11, 22, 10, 0, 0, tzinfo=UTC), fetched=True)
+    lifecycle_state = lifecycle.state
     assert lifecycle_state == "error", "Lifecycle should be 'error' when last fetch failed"
 
 
@@ -203,11 +208,9 @@ def test_sensor_consistency_normal_operation() -> None:
     coordinator = Mock(spec=TibberPricesDataUpdateCoordinator)
     coordinator.data = create_coordinator_data(today=True, tomorrow=False)
     coordinator.last_exception = None
-    coordinator.time = Mock()
-    coordinator._is_fetching = False  # noqa: SLF001
-    coordinator._last_price_update = datetime(2025, 11, 22, 10, 0, 0, tzinfo=UTC)  # noqa: SLF001
+    coordinator.time = _time_mock()
 
-    # Mock time methods for lifecycle calculator
+    # Mock time methods for the lifecycle
     now = datetime(2025, 11, 22, 10, 15, 0, tzinfo=UTC)
     coordinator.time.now.return_value = now
     coordinator.time.as_local.return_value = now
@@ -217,8 +220,9 @@ def test_sensor_consistency_normal_operation() -> None:
     assert connection_state is True, "Connection should be on during normal operation"
 
     # Lifecycle: Should be "cached" (not within 5min of fetch)
-    lifecycle_calc = TibberPricesLifecycleCalculator(coordinator)
-    lifecycle_state = lifecycle_calc.get_lifecycle_state()
+    lifecycle = TibberPricesLifecycle(coordinator)
+    lifecycle.end_fetch(datetime(2025, 11, 22, 10, 0, 0, tzinfo=UTC), fetched=True)
+    lifecycle_state = lifecycle.state
     assert lifecycle_state == "cached", "Lifecycle should be 'cached' during normal operation"
 
 
@@ -227,17 +231,17 @@ def test_sensor_consistency_refreshing() -> None:
     coordinator = Mock(spec=TibberPricesDataUpdateCoordinator)
     coordinator.data = create_coordinator_data(today=True, tomorrow=False)
     coordinator.last_exception = None
-    coordinator.time = Mock()
-    coordinator._is_fetching = True  # noqa: SLF001 - Currently fetching
-    coordinator._last_price_update = datetime(2025, 11, 22, 10, 0, 0, tzinfo=UTC)  # noqa: SLF001
+    coordinator.time = _time_mock()
 
     # Connection: Should be True (has data, no error)
     connection_state = get_connection_state(coordinator)
     assert connection_state is True, "Connection should be on when refreshing"
 
     # Lifecycle: Should be "refreshing"
-    lifecycle_calc = TibberPricesLifecycleCalculator(coordinator)
-    lifecycle_state = lifecycle_calc.get_lifecycle_state()
+    lifecycle = TibberPricesLifecycle(coordinator)
+    lifecycle.end_fetch(datetime(2025, 11, 22, 10, 0, 0, tzinfo=UTC), fetched=True)
+    lifecycle.start_fetch(datetime(2025, 11, 22, 10, 15, 0, tzinfo=UTC))
+    lifecycle_state = lifecycle.state
     assert lifecycle_state == "refreshing", "Lifecycle should be 'refreshing' when actively fetching"
 
 
@@ -251,7 +255,7 @@ def test_tomorrow_data_available_auth_error_returns_none() -> None:
     coordinator = create_mock_coordinator()
     coordinator.data = create_coordinator_data(today=False, tomorrow=True)
     coordinator.last_exception = ConfigEntryAuthFailed("Invalid token")
-    coordinator.time = Mock()
+    coordinator.time = _time_mock()
 
     description = BinarySensorEntityDescription(
         key="tomorrow_data_available",
@@ -270,7 +274,7 @@ def test_tomorrow_data_available_no_data_returns_none() -> None:
     coordinator = create_mock_coordinator()
     coordinator.data = None  # No data
     coordinator.last_exception = None
-    coordinator.time = Mock()
+    coordinator.time = _time_mock()
 
     description = BinarySensorEntityDescription(
         key="tomorrow_data_available",
@@ -289,12 +293,7 @@ def test_tomorrow_data_available_normal_operation_full_data() -> None:
     coordinator.data = create_coordinator_data(today=False, tomorrow=True)
     coordinator.last_exception = None
 
-    # Mock time service for expected intervals calculation
-    now_date = dt_util.now().date()
-    time_service = Mock()
-    time_service.get_local_date.return_value = now_date
-    time_service.get_expected_intervals_for_day.return_value = 96  # Standard day
-    coordinator.time = time_service
+    coordinator.time = TibberPricesTimeService(dt_util.now())
 
     description = BinarySensorEntityDescription(
         key="tomorrow_data_available",
@@ -313,10 +312,7 @@ def test_tomorrow_data_available_normal_operation_missing_data() -> None:
     coordinator.data = create_coordinator_data(today=True, tomorrow=False)  # No tomorrow data
     coordinator.last_exception = None
 
-    time_service = Mock()
-    time_service.get_local_date.return_value = datetime(2025, 11, 23, tzinfo=UTC).date()
-    time_service.get_expected_intervals_for_day.return_value = 96
-    coordinator.time = time_service
+    coordinator.time = TibberPricesTimeService(dt_util.now())
 
     description = BinarySensorEntityDescription(
         key="tomorrow_data_available",
@@ -348,12 +344,8 @@ def test_combined_states_auth_error_scenario() -> None:
     coordinator = create_mock_coordinator()
     coordinator.data = create_coordinator_data(today=True, tomorrow=True)
     coordinator.last_exception = ConfigEntryAuthFailed("Invalid access token")
-    coordinator._is_fetching = False  # noqa: SLF001
 
-    time_service = Mock()
-    time_service.get_local_date.return_value = datetime(2025, 11, 22, tzinfo=UTC).date()  # Today is 22nd
-    time_service.get_expected_intervals_for_day.return_value = 96
-    coordinator.time = time_service
+    coordinator.time = TibberPricesTimeService(dt_util.now())
 
     # Test 1: Connection state
     connection_state = get_connection_state(coordinator)
@@ -369,8 +361,8 @@ def test_combined_states_auth_error_scenario() -> None:
     assert tomorrow_state is None, "Tomorrow data must be None (unknown) on auth error"
 
     # Test 3: Lifecycle state
-    lifecycle_calc = TibberPricesLifecycleCalculator(coordinator)
-    lifecycle_state = lifecycle_calc.get_lifecycle_state()
+    lifecycle = TibberPricesLifecycle(coordinator)
+    lifecycle_state = lifecycle.state
     assert lifecycle_state == "error", "Lifecycle must be 'error' on auth error"
 
 
@@ -388,13 +380,8 @@ def test_combined_states_api_error_with_cache_scenario() -> None:
     coordinator = create_mock_coordinator()
     coordinator.data = create_coordinator_data(today=True, tomorrow=True)
     coordinator.last_exception = UpdateFailed("API timeout after 30s")
-    coordinator._is_fetching = False  # noqa: SLF001
-    coordinator._last_price_update = datetime(2025, 11, 22, 10, 0, 0, tzinfo=UTC)  # noqa: SLF001
 
-    time_service = Mock()
-    time_service.get_local_date.return_value = datetime(2025, 11, 22, tzinfo=UTC).date()  # Today is 22nd
-    time_service.get_expected_intervals_for_day.return_value = 96
-    coordinator.time = time_service
+    coordinator.time = TibberPricesTimeService(dt_util.now())
 
     # Test 1: Connection state
     connection_state = get_connection_state(coordinator)
@@ -410,8 +397,9 @@ def test_combined_states_api_error_with_cache_scenario() -> None:
     assert tomorrow_state is True, "Tomorrow data should check cached data normally"
 
     # Test 3: Lifecycle state
-    lifecycle_calc = TibberPricesLifecycleCalculator(coordinator)
-    lifecycle_state = lifecycle_calc.get_lifecycle_state()
+    lifecycle = TibberPricesLifecycle(coordinator)
+    lifecycle.end_fetch(datetime(2025, 11, 22, 10, 0, 0, tzinfo=UTC), fetched=True)
+    lifecycle_state = lifecycle.state
     assert lifecycle_state == "error", "Lifecycle must be 'error' when last fetch failed"
 
 
@@ -429,17 +417,10 @@ def test_combined_states_normal_operation_scenario() -> None:
     coordinator = create_mock_coordinator()
     coordinator.data = create_coordinator_data(today=True, tomorrow=True)
     coordinator.last_exception = None
-    coordinator._is_fetching = False  # noqa: SLF001
-    coordinator._last_price_update = datetime(2025, 11, 22, 10, 0, 0, tzinfo=UTC)  # noqa: SLF001 - 10 minutes ago
 
     # Mock time (10 minutes after last update = "cached" state)
-    now = datetime(2025, 11, 22, 10, 10, 0, tzinfo=UTC)
-    time_service = Mock()
-    time_service.now.return_value = now
-    time_service.as_local.return_value = now
-    time_service.get_local_date.return_value = datetime(2025, 11, 22, tzinfo=UTC).date()  # Today is 22nd
-    time_service.get_expected_intervals_for_day.return_value = 96
-    coordinator.time = time_service
+    now = dt_util.now().replace(hour=10, minute=10, second=0, microsecond=0)
+    coordinator.time = TibberPricesTimeService(now)
 
     # Test 1: Connection state
     connection_state = get_connection_state(coordinator)
@@ -455,6 +436,7 @@ def test_combined_states_normal_operation_scenario() -> None:
     assert tomorrow_state is True, "Tomorrow data should be available"
 
     # Test 3: Lifecycle state
-    lifecycle_calc = TibberPricesLifecycleCalculator(coordinator)
-    lifecycle_state = lifecycle_calc.get_lifecycle_state()
+    lifecycle = TibberPricesLifecycle(coordinator)
+    lifecycle.end_fetch(now - timedelta(minutes=10), fetched=True)
+    lifecycle_state = lifecycle.state
     assert lifecycle_state == "cached", "Lifecycle should be 'cached' (>5min since fetch)"

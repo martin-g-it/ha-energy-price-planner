@@ -13,12 +13,11 @@
     "http"
   ],
   "documentation": "https://github.com/martin-g-it/ha-energy-price-planner",
+  "integration_type": "service",
   "iot_class": "calculated",
   "issue_tracker": "https://github.com/martin-g-it/ha-energy-price-planner/issues",
-  "requirements": [
-    "aiofiles>=23.2.1"
-  ],
-  "version": "0.40.9",
+  "requirements": [],
+  "version": "1.0.0.1",
   "after_dependencies": [
     "nordpool"
   ]

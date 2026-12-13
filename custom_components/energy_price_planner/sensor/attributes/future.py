@@ -1,7 +1,5 @@
 """Future price/trend attribute builders for Energy Price Planner sensors."""
 
-from __future__ import annotations
-
 from typing import TYPE_CHECKING
 
 from custom_components.energy_price_planner.const import get_display_precision, get_display_unit_factor

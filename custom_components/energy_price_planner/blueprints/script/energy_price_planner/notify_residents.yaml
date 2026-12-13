@@ -2,7 +2,7 @@ blueprint:
   name: "Energy Price Planner: Notify Residents"
   description: >
     **Companion script blueprint for
-    [Energy Price Planner](https://my.home-assistant.io/redirect/hacs_repository/?owner=martin-g-it&repository=ha-energy-price-planner&category=integration)
+    [Energy Price Planner](https://my.home-assistant.io/redirect/marketplace_repository/?owner=martin-g-it&repository=ha-energy-price-planner&category=integration)
     appliance blueprints** · Blueprint v1.0.0
 
 
@@ -60,7 +60,7 @@ blueprint:
   domain: script
   author: jpawlowski
   homeassistant:
-    min_version: 2024.6.0
+    min_version: "2026.12.0"
 
   input:
     presence_settings:

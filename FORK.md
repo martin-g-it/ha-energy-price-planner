@@ -23,9 +23,10 @@ come from upstream unchanged. Only the **price source** is different:
 ## What changed versus upstream
 
 - `api/client.py` - replaced by a Nord Pool backed client with the same interface.
-- `config_flow_handlers/source.py` - new: setup form and price parameter form.
-- `config_flow_handlers/user_flow.py` - `async_step_user` now asks for the Nord Pool source.
-- `config_flow_handlers/options_flow.py` - extra menu item *Price parameters*.
+- `config_flow_handler/source.py` - new: setup form and price parameter form.
+- `config_flow_handler/user_flow.py` - `async_step_user` now asks for the Nord Pool source.
+- `config_flow_handler/options_flow.py` - extra menu item *Price parameters*.
+- `__init__.py` - an entry with a Nord Pool source needs no access token.
 - `__init__.py`, `const.py` - drop caches when price parameters change.
 - `manifest.json`, translations - fork metadata and new strings; user-visible "Tibber" reads
   "Nord Pool" (applied by `tools/fork/rebrand.sh`).
@@ -36,10 +37,12 @@ come from upstream unchanged. Only the **price source** is different:
 
 ## Versions
 
-`<upstream major>.<upstream minor>.<fork number>`, e.g. `0.40.8` = based on upstream v0.40, eighth
-fork release. Plain numbers (no `-suffix`), so the Marketplace treats every release as a normal
-release. Releases up to v0.40.0-epp.7 used the older `-epp.N` suffix. The fork number keeps
-counting after merging a new upstream version (e.g. `0.41.9`).
+`<upstream version>.<fork number>`, e.g. `1.0.0.1` = based on upstream v1.0.0, first fork
+release on it. The fork number starts at 1 again for every new upstream version. Plain numbers
+(no `-suffix`), so the Marketplace treats every release as a normal release.
+
+Older schemes: `0.40.8`/`0.40.9` (`<upstream major>.<upstream minor>.<fork number>`) and
+`v0.40.0-epp.N` before that.
 
 ## Updating from upstream
 
@@ -49,14 +52,16 @@ Branch `upstream-rebranded` holds upstream with only the mechanical rename appli
 ```bash
 git fetch upstream --tags
 git checkout upstream-rebranded
-git checkout <new-tag> -- .            # or: reset to the tag in a temp branch
+git rm -rq . && git checkout <new-tag> -- .   # whole tree, so files upstream dropped go too
 tools/fork/rebrand.sh .
 git commit -am "chore(fork): rebrand upstream <new-tag>"
 git checkout main && git merge upstream-rebranded
 pytest                                 # then release
 ```
 
-Conflicts are normally limited to the files listed above. `README.md` is the fork's own
+Conflicts are normally limited to the files listed above. Upstream tests that drive the Tibber
+API client (the `mock_api` fixture) or the Tibber token flows are skipped by the fork-only
+`conftest.py` in the repository root, so upstream test files stay unchanged. `README.md` is the fork's own
 (upstream's is kept as `README.upstream.md`): on a conflict keep ours and copy upstream's
 README into `README.upstream.md`. The icons in `brand/` and `images/` are the fork's own too.
 
@@ -65,7 +70,7 @@ README into `README.upstream.md`. The icons in `brand/` and `images/` are the fo
 - Built with AI assistance (Claude), reviewed by the repository owner.
 - Automated tests: the full upstream suite passes, plus fork tests that run the config
   flow, setup and options flow against a simulated Nord Pool action.
-- Real-world testing: in progress (Home Assistant 2026.11, area NL).
+- Real-world testing: in use since 0.40 (Home Assistant 2026.11 and 2026.12, area NL).
 - Known limitations: metadata
   sensors that only Tibber provides (e.g. estimated annual consumption) stay unavailable.
 - Maturity: **experimental**.

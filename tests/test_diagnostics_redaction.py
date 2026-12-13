@@ -1,7 +1,5 @@
 """Diagnostics files get attached to public issues: nothing identifying may be in them."""
 
-from __future__ import annotations
-
 import json
 from types import SimpleNamespace
 from unittest.mock import MagicMock
@@ -31,10 +29,10 @@ async def test_diagnostics_redact_address_title_and_home_id() -> None:
     coordinator.time_shift.resolve.return_value = None
     coordinator.time_shift.has_data_coverage.return_value = True
     coordinator.last_exception = RuntimeError(f"Home {HOME_ID} at {ADDRESS} has no subscription")
-    coordinator._last_price_update = None  # noqa: SLF001
-    coordinator._last_user_update = None  # noqa: SLF001
-    coordinator._last_coordinator_update = None  # noqa: SLF001
-    coordinator._last_api_call_date = None  # noqa: SLF001
+    coordinator.last_successful_update = None
+    coordinator.last_user_update = None
+    coordinator.lifecycle.last_coordinator_update = None
+    coordinator.lifecycle.api_call_date = None
 
     view = SimpleNamespace(coordinator=coordinator, subentry=SimpleNamespace(title=f"{ADDRESS} (+1 day)", data={}))
     entry = SimpleNamespace(

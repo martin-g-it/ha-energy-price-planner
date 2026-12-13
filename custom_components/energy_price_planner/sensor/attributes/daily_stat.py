@@ -1,10 +1,12 @@
 """Daily statistics attribute builders for Energy Price Planner sensors."""
 
-from __future__ import annotations
-
 from typing import TYPE_CHECKING
 
-from custom_components.energy_price_planner.const import PRICE_RATING_MAPPING, get_display_precision, get_display_unit_factor
+from custom_components.energy_price_planner.const import (
+    PRICE_RATING_MAPPING,
+    get_display_precision,
+    get_display_unit_factor,
+)
 from custom_components.energy_price_planner.coordinator.helpers import get_intervals_for_day_offsets
 
 if TYPE_CHECKING:
