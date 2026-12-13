@@ -62,7 +62,7 @@ function HomepageFeatures() {
             <div className="text--center padding-horiz--md">
               <h3>🎨 Beautiful Visualizations</h3>
               <p>
-                Auto-generated ApexCharts configurations with dynamic Y-axis scaling.
+                Our own dashboard cards: forecast, the price now and a price chart, nothing to install.
                 Dynamic icons and color-coded sensors for stunning dashboards.
               </p>
             </div>
@@ -89,9 +89,9 @@ function HomepageFeatures() {
           </div>
           <div className={clsx('col col--4')}>
             <div className="text--center padding-horiz--md">
-              <h3>🔧 HACS Integration</h3>
+              <h3>🔧 Marketplace Install</h3>
               <p>
-                Easy installation via Home Assistant Community Store. Regular updates and
+                Easy installation from the Marketplace built into Home Assistant. Regular updates and
                 active development with comprehensive documentation.
               </p>
             </div>
@@ -107,7 +107,7 @@ export default function Home(): ReactNode {
   return (
     <Layout
       title="Home"
-      description="Custom integration for Home Assistant: plan your electricity use around Tibber prices">
+      description="Plan your electricity use around Tibber prices in Home Assistant">
       <HomepageHeader />
       <main>
         <HomepageFeatures />

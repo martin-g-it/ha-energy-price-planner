@@ -1,7 +1,5 @@
 """Forecast-style price outlook: clock hours around now and parts of the day."""
 
-from __future__ import annotations
-
 from datetime import UTC, datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -183,9 +181,14 @@ def test_outlook_attributes_carry_mean_spread_and_level_in_display_unit(berlin: 
     """The sensor attribute converts to the display unit and adds lowest/highest price per block."""
     from unittest.mock import MagicMock  # noqa: PLC0415
 
-    from custom_components.energy_price_planner.const import CONF_CURRENCY_DISPLAY_MODE, DISPLAY_MODE_SUBUNIT  # noqa: PLC0415
+    from custom_components.energy_price_planner.const import (  # noqa: PLC0415
+        CONF_CURRENCY_DISPLAY_MODE,
+        DISPLAY_MODE_SUBUNIT,
+    )
     from custom_components.energy_price_planner.coordinator.time_service import TibberPricesTimeService  # noqa: PLC0415
-    from custom_components.energy_price_planner.sensor.attributes.interval import _add_outlook_attributes  # noqa: PLC0415
+    from custom_components.energy_price_planner.sensor.attributes.interval import (
+        _add_outlook_attributes,  # noqa: PLC0415
+    )
 
     now = datetime(2026, 10, 16, 13, 30, tzinfo=berlin)
     intervals = [
@@ -270,7 +273,9 @@ def test_quarters_reach_back_as_far_as_the_strips(berlin: ZoneInfo) -> None:
     from unittest.mock import MagicMock  # noqa: PLC0415
 
     from custom_components.energy_price_planner.coordinator.time_service import TibberPricesTimeService  # noqa: PLC0415
-    from custom_components.energy_price_planner.sensor.attributes.interval import _add_outlook_attributes  # noqa: PLC0415
+    from custom_components.energy_price_planner.sensor.attributes.interval import (
+        _add_outlook_attributes,  # noqa: PLC0415
+    )
 
     now = datetime(2026, 10, 16, 10, 30, tzinfo=berlin)
     intervals = [
@@ -306,7 +311,9 @@ def test_past_periods_cover_what_the_strips_show_before_today(berlin: ZoneInfo) 
     from unittest.mock import MagicMock  # noqa: PLC0415
 
     from custom_components.energy_price_planner.coordinator.time_service import TibberPricesTimeService  # noqa: PLC0415
-    from custom_components.energy_price_planner.sensor.attributes.interval import _add_outlook_attributes  # noqa: PLC0415
+    from custom_components.energy_price_planner.sensor.attributes.interval import (
+        _add_outlook_attributes,  # noqa: PLC0415
+    )
 
     now = datetime(2026, 10, 16, 10, 30, tzinfo=berlin)
     intervals = [

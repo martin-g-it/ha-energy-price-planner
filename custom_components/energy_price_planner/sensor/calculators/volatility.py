@@ -1,14 +1,15 @@
 """Calculator for price volatility analysis."""
 
-from __future__ import annotations
-
 import bisect
 from typing import TYPE_CHECKING
 
 from custom_components.energy_price_planner.const import get_display_precision, get_display_unit_factor
 from custom_components.energy_price_planner.coordinator.helpers import get_intervals_for_day_offsets
 from custom_components.energy_price_planner.entity_utils import add_icon_color_attribute, get_rolling_hour_window
-from custom_components.energy_price_planner.sensor.attributes import add_volatility_type_attributes, get_prices_for_volatility
+from custom_components.energy_price_planner.sensor.attributes import (
+    add_volatility_type_attributes,
+    get_prices_for_volatility,
+)
 from custom_components.energy_price_planner.utils.average import calculate_mean
 from custom_components.energy_price_planner.utils.price import (
     calculate_iqr_stats,

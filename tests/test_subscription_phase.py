@@ -8,9 +8,9 @@ already "running" before ``validFrom`` has prices and works as usual (issue #237
 After ``validTo`` the entities stay on the last day of the contract.
 """
 
-from __future__ import annotations
-
 from datetime import datetime, timedelta
+import logging
+from types import MethodType
 from unittest.mock import AsyncMock, Mock, patch
 from zoneinfo import ZoneInfo
 
@@ -18,9 +18,10 @@ import pytest
 
 from custom_components.energy_price_planner.const import get_default_currency_for_country
 from custom_components.energy_price_planner.coordinator.core import TibberPricesDataUpdateCoordinator
+from custom_components.energy_price_planner.coordinator.lifecycle import TibberPricesLifecycle
 from custom_components.energy_price_planner.coordinator.price_data_manager import TibberPricesPriceDataManager
-from custom_components.energy_price_planner.sensor.calculators.lifecycle import TibberPricesLifecycleCalculator
 from custom_components.energy_price_planner.time_travel import TimeShift
+from custom_components.energy_price_planner.utils.log_adapter import TibberPricesLogAdapter
 from custom_components.energy_price_planner.utils.subscription import (
     PHASE_ACTIVE,
     PHASE_ENDED,
@@ -28,6 +29,9 @@ from custom_components.energy_price_planner.utils.subscription import (
     get_subscription_last_interval_start,
     get_subscription_phase,
 )
+
+_LOG = TibberPricesLogAdapter(logging.getLogger(__name__), "[Test]")
+
 
 BERLIN = ZoneInfo("Europe/Berlin")
 HOME_ID = "home-123"
@@ -69,7 +73,7 @@ def _manager(user_data: dict | None = None) -> TibberPricesPriceDataManager:
     manager = TibberPricesPriceDataManager(
         api=Mock(),
         store=Mock(),
-        log_prefix="[Test]",
+        log=_LOG,
         user_update_interval=timedelta(days=1),
         time=Mock(),
         home_id=HOME_ID,
@@ -299,7 +303,8 @@ def _coordinator_stub(subscription: dict | None) -> Mock:
     stub = Mock()
     stub._time_shift = TimeShift()  # noqa: SLF001
     stub._home_id = HOME_ID  # noqa: SLF001
-    stub._cached_user_data = _user_data(subscription)  # noqa: SLF001
+    stub.cached_user_data = _user_data(subscription)
+    stub._time_service_for = MethodType(TibberPricesDataUpdateCoordinator._time_service_for, stub)  # noqa: SLF001
     stub._price_data_manager.subscription = subscription  # noqa: SLF001
     return stub
 
@@ -363,9 +368,7 @@ def _lifecycle_coordinator(phase: str) -> Mock:
     coordinator.time = Mock()
     coordinator.time.now.return_value = NOW
     coordinator.time.as_local.side_effect = lambda dt: dt
-    coordinator._is_fetching = False  # noqa: SLF001
     coordinator.last_exception = None
-    coordinator._last_price_update = None  # noqa: SLF001
     coordinator.subscription_phase = phase
     return coordinator
 
@@ -373,9 +376,9 @@ def _lifecycle_coordinator(phase: str) -> Mock:
 @pytest.mark.unit
 def test_lifecycle_state_awaiting_subscription() -> None:
     """Before the contract starts the lifecycle sensor says so instead of searching for data."""
-    calculator = TibberPricesLifecycleCalculator(_lifecycle_coordinator(PHASE_PENDING))
-    assert calculator.get_lifecycle_state() == "awaiting_subscription"
-    assert calculator.get_next_api_poll_time() is None
+    lifecycle = TibberPricesLifecycle(_lifecycle_coordinator(PHASE_PENDING))
+    assert lifecycle.state == "awaiting_subscription"
+    assert lifecycle.next_api_poll is None
 
 
 @pytest.mark.unit
@@ -383,9 +386,9 @@ def test_lifecycle_state_subscription_ended() -> None:
     """After the end the clock stands at 23:45 - that must not read as 'searching tomorrow'."""
     coordinator = _lifecycle_coordinator(PHASE_ENDED)
     coordinator.time.now.return_value = datetime(2026, 11, 9, 23, 45, tzinfo=BERLIN)
-    calculator = TibberPricesLifecycleCalculator(coordinator)
-    assert calculator.get_lifecycle_state() == "subscription_ended"
-    assert calculator.get_next_api_poll_time() is None
+    lifecycle = TibberPricesLifecycle(coordinator)
+    assert lifecycle.state == "subscription_ended"
+    assert lifecycle.next_api_poll is None
 
 
 @pytest.mark.unit
@@ -393,7 +396,7 @@ def test_lifecycle_error_outranks_subscription_phase() -> None:
     """A failing request stays visible."""
     coordinator = _lifecycle_coordinator(PHASE_PENDING)
     coordinator.last_exception = Exception("boom")
-    assert TibberPricesLifecycleCalculator(coordinator).get_lifecycle_state() == "error"
+    assert TibberPricesLifecycle(coordinator).state == "error"
 
 
 # --- review follow-ups ------------------------------------------------------------
@@ -411,12 +414,14 @@ def test_awaiting_market_after_start_still_has_no_price_yet() -> None:
 @pytest.mark.unit
 async def test_outdated_cache_is_kept_when_the_refresh_fails() -> None:
     """A failing refresh must not turn a usable cached copy into an update failure."""
-    from custom_components.energy_price_planner.api.exceptions import TibberPricesApiClientError  # noqa: PLC0415
+    from custom_components.energy_price_planner.api.exceptions import (
+        TibberPricesApiClientTransientError,  # noqa: PLC0415
+    )
 
     cached = _user_data(_subscription("2020-01-01T00:00:00+01:00", current=True))
     manager = _manager(cached)
     manager._validate_user_data = Mock(return_value=False)  # noqa: SLF001
-    manager.api.async_get_viewer_details = AsyncMock(side_effect=TibberPricesApiClientError("down"))
+    manager.api.async_get_viewer_details = AsyncMock(side_effect=TibberPricesApiClientTransientError("down"))
 
     assert await manager._ensure_user_data(NOW) is False  # noqa: SLF001
     assert manager.cached_user_data == cached
@@ -425,7 +430,9 @@ async def test_outdated_cache_is_kept_when_the_refresh_fails() -> None:
 @pytest.mark.unit
 def test_binary_sensor_pending_set_leaves_out_price_dependent_sensors() -> None:
     """tomorrow_data_available has nothing to report before the contract starts."""
-    from custom_components.energy_price_planner.binary_sensor.definitions import PRICE_DEPENDENT_DIAGNOSTIC_KEYS  # noqa: PLC0415
+    from custom_components.energy_price_planner.binary_sensor.definitions import (
+        PRICE_DEPENDENT_DIAGNOSTIC_KEYS,  # noqa: PLC0415
+    )
 
     assert "tomorrow_data_available" in PRICE_DEPENDENT_DIAGNOSTIC_KEYS
 
@@ -433,8 +440,117 @@ def test_binary_sensor_pending_set_leaves_out_price_dependent_sensors() -> None:
 @pytest.mark.unit
 def test_config_flow_accepts_future_subscription_without_status() -> None:
     """A contract with a start date but no status yet is still a contract."""
-    from custom_components.energy_price_planner.config_flow_handlers.user_flow import TibberPricesConfigFlowHandler  # noqa: PLC0415
+    from custom_components.energy_price_planner.config_flow_handler.user_flow import (
+        TibberPricesConfigFlowHandler,  # noqa: PLC0415
+    )
 
     home = {"currentSubscription": {"status": None, "validFrom": "2099-01-01T00:00:00+01:00"}}
     assert TibberPricesConfigFlowHandler._get_subscription_status(home) == "future"  # noqa: SLF001
     assert TibberPricesConfigFlowHandler._get_subscription_status({"currentSubscription": {"status": None}}) == "none"  # noqa: SLF001
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "kind", [pytest.param("rate-limit", id="rate-limit"), pytest.param("unreachable", id="unreachable")]
+)
+async def test_rate_limit_or_silence_without_cache_reaches_the_coordinator_unchanged(kind: str) -> None:
+    """Without a cached copy the error keeps its type: retry_after for the repair issue, the log level for no answer."""
+    from custom_components.energy_price_planner.api.exceptions import (  # noqa: PLC0415 - matches this module's other review follow-ups
+        TibberPricesApiClientRateLimitError,
+        TibberPricesApiClientUnreachableError,
+    )
+
+    manager = _manager()
+    errors = {
+        "rate-limit": TibberPricesApiClientRateLimitError(retry_after=60),
+        "unreachable": TibberPricesApiClientUnreachableError("timeout"),
+    }
+    error = errors[kind]
+    manager.api.async_get_viewer_details = AsyncMock(side_effect=error)
+
+    with pytest.raises(type(error)) as raised:
+        await manager._ensure_user_data(NOW)  # noqa: SLF001
+
+    assert raised.value is error
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    ("kind", "level"),
+    [
+        pytest.param("communication", logging.WARNING, id="communication"),
+        pytest.param("unreachable", logging.INFO, id="unreachable"),
+    ],
+)
+async def test_keeping_the_cached_copy_logs_an_unreachable_tibber_at_info(
+    kind: str, level: int, caplog: pytest.LogCaptureFixture
+) -> None:
+    """Falling back to outdated user data is a warning, unless Tibber did not answer at all."""
+    from custom_components.energy_price_planner.api.exceptions import (  # noqa: PLC0415 - matches this module's other review follow-ups
+        TibberPricesApiClientCommunicationError,
+        TibberPricesApiClientUnreachableError,
+    )
+
+    manager = _manager({"viewer": {"homes": []}})
+    errors = {
+        "communication": TibberPricesApiClientCommunicationError("bad gateway"),
+        "unreachable": TibberPricesApiClientUnreachableError("timeout"),
+    }
+    manager.api.async_get_viewer_details = AsyncMock(side_effect=errors[kind])
+
+    with caplog.at_level(logging.DEBUG):
+        assert await manager._ensure_user_data(NOW) is False  # noqa: SLF001
+
+    [record] = [r for r in caplog.records if "keeping the cached copy" in r.getMessage()]
+    assert record.levelno == level
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("cached", [pytest.param(False, id="no-cache"), pytest.param(True, id="outdated-cache")])
+async def test_rejected_token_on_user_data_reaches_the_coordinator_unchanged(cached: bool) -> None:
+    """A 401 on the account query starts reauth, even where an outdated cached copy could be kept."""
+    from custom_components.energy_price_planner.api.exceptions import (
+        TibberPricesApiClientAuthenticationError,  # noqa: PLC0415 - matches this module's other review follow-ups
+    )
+
+    manager = _manager(_user_data(_subscription("2020-01-01T00:00:00+01:00", current=True)) if cached else None)
+    manager._validate_user_data = Mock(return_value=False)  # noqa: SLF001
+    error = TibberPricesApiClientAuthenticationError("Invalid access token")
+    manager.api.async_get_viewer_details = AsyncMock(side_effect=error)
+
+    with pytest.raises(TibberPricesApiClientAuthenticationError) as raised:
+        await manager._ensure_user_data(NOW)  # noqa: SLF001
+
+    assert raised.value is error
+
+
+@pytest.mark.unit
+async def test_rejected_token_on_daily_user_data_check_reaches_the_coordinator() -> None:
+    """The daily account refresh does not swallow a 401 the way it swallows a passing failure."""
+    from custom_components.energy_price_planner.api.exceptions import (
+        TibberPricesApiClientAuthenticationError,  # noqa: PLC0415 - matches this module's other review follow-ups
+    )
+
+    manager = _manager(_user_data(_subscription("2020-01-01T00:00:00+01:00", current=True)))
+    manager.api.async_get_viewer_details = AsyncMock(
+        side_effect=TibberPricesApiClientAuthenticationError("Invalid access token")
+    )
+
+    with pytest.raises(TibberPricesApiClientAuthenticationError):
+        await manager.update_user_data_if_needed(NOW)
+
+
+@pytest.mark.unit
+async def test_forbidden_user_data_query_keeps_the_cached_copy() -> None:
+    """A 403 is a passing hiccup at Tibber: the outdated cached copy stays in use."""
+    from custom_components.energy_price_planner.api.exceptions import (
+        TibberPricesApiClientPermissionError,  # noqa: PLC0415 - matches this module's other review follow-ups
+    )
+
+    cached = _user_data(_subscription("2020-01-01T00:00:00+01:00", current=True))
+    manager = _manager(cached)
+    manager._validate_user_data = Mock(return_value=False)  # noqa: SLF001
+    manager.api.async_get_viewer_details = AsyncMock(side_effect=TibberPricesApiClientPermissionError("Forbidden"))
+
+    assert await manager._ensure_user_data(NOW) is False  # noqa: SLF001
+    assert manager.cached_user_data == cached

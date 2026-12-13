@@ -4,7 +4,7 @@ import type * as Preset from '@docusaurus/preset-classic';
 
 const config: Config = {
   title: 'Tibber Prices & Planning',
-  tagline: 'Custom integration for Home Assistant: plan your electricity use around Tibber prices',
+  tagline: 'Plan your electricity use around Tibber prices in Home Assistant',
   favicon: 'img/icon.svg',
 
   future: {
@@ -152,7 +152,7 @@ const config: Config = {
           position: 'left',
         },
         {
-          href: 'https://jpawlowski.github.io/hass.tibber_prices/developer/',
+          href: 'https://github.com/jpawlowski/hass.tibber_prices/tree/main/docs/development',
           label: 'Developer Docs',
           position: 'left',
         },
@@ -185,7 +185,7 @@ const config: Config = {
             },
             {
               label: 'Developer Guide',
-              href: 'https://jpawlowski.github.io/hass.tibber_prices/developer/',
+              href: 'https://github.com/jpawlowski/hass.tibber_prices/tree/main/docs/development',
             },
           ],
         },
@@ -216,7 +216,7 @@ const config: Config = {
           ],
         },
       ],
-      copyright: `Not affiliated with Tibber AS. Community-maintained custom integration. Built with Docusaurus.`,
+      copyright: `Not affiliated with Tibber AS. Community-maintained integration. Built with Docusaurus.`,
     },
     prism: {
       theme: prismThemes.github,

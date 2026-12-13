@@ -3,9 +3,12 @@
     "step": {
       "account_choice": {
         "title": "Välj konto",
-        "description": "Du kan lägga till ett annat hem från ett befintligt Tibber-konto eller ange en ny API-token för ett annat konto.",
+        "description": "Du kan lägga till ett annat hem från ett befintligt Nord Pool-konto eller ange en ny API-token för ett annat konto.",
         "data": {
           "account_choice": "Konto"
+        },
+        "data_description": {
+          "account_choice": "Lägg till ett hem från ett Nord Pool-konto som redan är konfigurerat, eller ange en token för ett annat konto."
         },
         "submit": "Fortsätt →"
       },
@@ -15,6 +18,9 @@
         "data": {
           "access_token": "API-åtkomsttoken"
         },
+        "data_description": {
+          "access_token": "Din personliga åtkomsttoken från Nord Pools utvecklarsida som länkas ovan."
+        },
         "submit": "Validera token"
       },
       "user": {
@@ -22,12 +28,18 @@
         "data": {
           "access_token": "API-åtkomsttoken"
         },
+        "data_description": {
+          "access_token": "Din personliga åtkomsttoken från Nord Pools utvecklarsida som länkas ovan."
+        },
         "submit": "Validera token"
       },
       "select_home": {
         "description": "Välj ett hem för att hämta prisinformation och betyg.",
         "data": {
           "home_id": "Hem"
+        },
+        "data_description": {
+          "home_id": "Hemmet vars priser den här posten visar. För ett annat hem lägger du till integrationen igen."
         },
         "title": "Välj ett hem",
         "submit": "Välj hem"
@@ -37,34 +49,42 @@
         "data": {
           "home_id": "Hem-ID"
         },
+        "data_description": {
+          "home_id": "Hemmet vars priser den här posten visar. För ett annat hem lägger du till integrationen igen."
+        },
         "title": "Välj ett hem",
         "submit": "Välj hem"
       },
       "reauth_confirm": {
-        "title": "Återautentisera Tibber-prisintegration",
-        "description": "Åtkomsttoken för Tibber är inte längre giltig. Ange en ny API-åtkomsttoken för att fortsätta använda denna integration.\n\nFör att generera en ny API-åtkomsttoken, besök [{tibber_url}]({tibber_url}).",
+        "title": "Återautentisera Nord Pool-prisintegration",
+        "description": "Åtkomsttoken för Nord Pool är inte längre giltig. Ange en ny API-åtkomsttoken för att fortsätta använda denna integration.\n\nFör att generera en ny API-åtkomsttoken, besök [{tibber_url}]({tibber_url}).",
         "data": {
           "access_token": "API-åtkomsttoken"
+        },
+        "data_description": {
+          "access_token": "En ny personlig åtkomsttoken från Nord Pools utvecklarsida som länkas ovan. Dina hem, entiteter och inställningar förblir som de är."
         },
         "submit": "Uppdatera token"
       }
     },
     "error": {
-      "auth": "Tibber-åtkomsttoken är ogiltig.",
-      "connection": "Kan inte ansluta till Tibber. Kontrollera din internetanslutning.",
+      "auth": "Nord Pool-åtkomsttoken är ogiltig.",
+      "connection": "Kan inte ansluta till Nord Pool. Kontrollera din internetanslutning.",
+      "rate_limited": "Nord Pool begränsar antalet förfrågningar just nu. Din anslutning fungerar; vänta några minuter och försök igen.",
+      "service_error": "Nord Pool nåddes men svarade med ett fel. Det är oftast ett tillfälligt problem hos Nord Pool; försök igen om några minuter.",
       "unknown": "Oväntat fel",
       "cannot_connect": "Anslutning misslyckades",
       "invalid_access_token": "Ogiltig åtkomsttoken",
-      "missing_homes": "Den nya åtkomsttoken har inte åtkomst till alla konfigurerade hem. Använd en åtkomsttoken som har åtkomst till samma Tibber-hem.",
+      "missing_homes": "Den nya åtkomsttoken har inte åtkomst till det här hemmet. Använd en åtkomsttoken från det Nord Pool-konto som hemmet hör till.",
       "home_already_configured": "Detta hem är redan konfigurerat i en annan post. Varje hem kan bara konfigureras en gång.",
-      "no_active_subscription": "Detta hem har inget aktivt Tibber-avtal. Endast hem med aktiva elavtal kan läggas till i Home Assistant.",
-      "subscription_expired": "Tibber-avtalet för detta hem har löpt ut. Endast hem med aktiva eller framtida elavtal kan läggas till i Home Assistant.",
-      "future_subscription_warning": "Obs: Detta hems Tibber-avtal har inte börjat ännu. Funktionaliteten kan vara begränsad tills avtalet blir aktivt."
+      "no_active_subscription": "Detta hem har inget aktivt Nord Pool-avtal. Endast hem med aktiva elavtal kan läggas till i Home Assistant.",
+      "subscription_expired": "Nord Pool-avtalet för detta hem har löpt ut. Endast hem med aktiva eller framtida elavtal kan läggas till i Home Assistant.",
+      "future_subscription_warning": "Obs: Detta hems Nord Pool-avtal har inte börjat ännu. Funktionaliteten kan vara begränsad tills avtalet blir aktivt."
     },
     "abort": {
-      "already_configured": "Alla tillgängliga Tibber-hem är redan konfigurerade. Varje hem kan bara konfigureras en gång.",
-      "entry_not_found": "Tibber-konfigurationspost hittades inte.",
-      "setup_complete": "Konfiguration klar! Du kan ändra ytterligare alternativ för Tibber-priser i integrationens inställningar efter att ha stängt denna dialogruta.",
+      "already_configured": "Alla tillgängliga Nord Pool-hem är redan konfigurerade. Varje hem kan bara konfigureras en gång.",
+      "entry_not_found": "Nord Pool-konfigurationspost hittades inte.",
+      "setup_complete": "Konfiguration klar! Du kan ändra ytterligare alternativ för Nord Pool-priser i integrationens inställningar efter att ha stängt denna dialogruta.",
       "reauth_successful": "Återautentisering lyckades. Integrationen har uppdaterats med den nya åtkomsttoken."
     }
   },
@@ -85,7 +105,9 @@
     "override_field_label_peak_price_min_distance_from_avg": "Minsta avstånd",
     "override_field_label_enable_min_periods_peak": "Uppnå minsta antal",
     "override_field_label_min_periods_peak": "Minimiperioder",
-    "override_field_label_relaxation_attempts_peak": "Avslappningsförsök"
+    "override_field_label_relaxation_attempts_peak": "Avslappningsförsök",
+    "chart_data_export_status_enabled": "✅ **Status: sensorn är aktiverad**\n\nSensorn **Diagramdataexport** är aktiv och ger sina data som attribut. Som standard exporterar den i dag och i morgon i 15-minutersintervall, bara priser.\n\n**Andra data:** anropa åtgärden `energy_price_planner.get_chartdata`, som tar alla parametrar vid varje anrop. `chart_export`-blocket i `configuration.yaml` är föråldrat.",
+    "chart_data_export_status_disabled": "❌ **Status: sensorn är avaktiverad**\n\n**Aktivera sensorn:**\n\n1. Öppna **Inställningar > Enheter och tjänster > Energy Price Planner**\n2. Välj ditt hem och hitta **Diagramdataexport** i diagnostikdelen\n3. Aktivera sensorn"
   },
   "config_subentries": {
     "time_travel": {
@@ -93,18 +115,20 @@
       "initiate_flow": {
         "user": "Skapa tidsresevy"
       },
-      "title": "Skapa tidsresevy",
       "step": {
         "user": {
           "title": "Välj förskjutningsläge",
           "description": "Hur ska den här tidsresevyn välja sitt datum?\n\n**Ett antal dagar tillbaka** förskjuter med ett fast antal dagar.\n\n**Samma datum ett tidigare år** jämför likvärdiga dagar mellan år.",
           "data": {
             "virtual_time_offset_mode": "Förskjutningsläge"
+          },
+          "data_description": {
+            "virtual_time_offset_mode": "Ett fast antal dagar bakåt, eller samma datum ett tidigare år."
           }
         },
         "offset": {
           "title": "Konfigurera tidsresevy",
-          "description": "Välj hur långt tillbaka vyn ska gå och hur den ska bete sig.\n\nKvartspriser finns från {earliest_date}, så just nu är högst **{max_days} dagar** möjligt (**{max_years} år** i årsläge).\n\n**Rekommenderat:** minst 2 dagar, så att vyn inte överlappar live-enhetens \"igår\"-entiteter.\n\n**Lagringstid:** Tibbers historik är inte obegränsad. Bortom ungefär {retention_days} dagar kan en vy inte hitta något och dess entiteter förblir otillgängliga.",
+          "description": "Välj hur långt tillbaka vyn ska gå och hur den ska bete sig.\n\nKvartspriser finns från {earliest_date}, så just nu är högst **{max_days} dagar** möjligt (**{max_years} år** i årsläge).\n\n**Rekommenderat:** minst 2 dagar, så att vyn inte överlappar live-enhetens \"igår\"-entiteter.\n\n**Lagringstid:** Nord Pools historik är inte obegränsad. Bortom ungefär {retention_days} dagar kan en vy inte hitta något och dess entiteter förblir otillgängliga.",
           "data": {
             "virtual_time_offset_days": "Dagar tillbaka",
             "virtual_time_offset_years": "År tillbaka",
@@ -118,13 +142,13 @@
             "virtual_time_offset_years": "Hur många år tillbaka, till samma månad och dag. Den 29 februari är vyn otillgänglig under icke-skottår i stället för att visa ett närliggande datum.",
             "time_offset": "Valfri finjustering i timmar och minuter, utöver förskjutningen ovan. Sekunder ignoreras.",
             "realistic_tomorrow": "Återskapar det ursprungliga dygnet: morgondagens priser förblir dolda tills vyns egen klocka når publiceringstimmen.",
-            "tomorrow_arrival_hour": "Timmen då morgondagens priser dyker upp. Tibber publicerar dem omkring 13:00 lokal tid.",
+            "tomorrow_arrival_hour": "Timmen då morgondagens priser dyker upp. Nord Pool publicerar dem omkring 13:00 lokal tid.",
             "headless": "Skapar inga prisentiteter för vyn. Data hämtas ändå och är tillgängliga via tjänsterna och diagrammen."
           }
         },
         "reconfigure": {
           "title": "Konfigurera om tidsresevy",
-          "description": "Ändra vyns förskjutning och beteende. Förskjutningsläget behålls.\n\n**Visar nu:** {preview}\n\n**Lagringstid:** Tibbers historik är inte obegränsad. Bortom ungefär {retention_days} dagar kan en vy inte hitta något och dess entiteter förblir otillgängliga.",
+          "description": "Ändra vyns förskjutning och beteende. Förskjutningsläget behålls.\n\n**Visar nu:** {preview}\n\n**Lagringstid:** Nord Pools historik är inte obegränsad. Bortom ungefär {retention_days} dagar kan en vy inte hitta något och dess entiteter förblir otillgängliga.",
           "data": {
             "virtual_time_offset_days": "Dagar tillbaka",
             "virtual_time_offset_years": "År tillbaka",
@@ -138,14 +162,14 @@
             "virtual_time_offset_years": "Hur många år tillbaka, till samma månad och dag. Den 29 februari är vyn otillgänglig under icke-skottår i stället för att visa ett närliggande datum.",
             "time_offset": "Valfri finjustering i timmar och minuter, utöver förskjutningen ovan. Sekunder ignoreras.",
             "realistic_tomorrow": "Återskapar det ursprungliga dygnet: morgondagens priser förblir dolda tills vyns egen klocka når publiceringstimmen.",
-            "tomorrow_arrival_hour": "Timmen då morgondagens priser dyker upp. Tibber publicerar dem omkring 13:00 lokal tid.",
+            "tomorrow_arrival_hour": "Timmen då morgondagens priser dyker upp. Nord Pool publicerar dem omkring 13:00 lokal tid.",
             "headless": "Skapar inga prisentiteter för vyn. Data hämtas ändå och är tillgängliga via tjänsterna och diagrammen."
           }
         }
       },
       "error": {
         "no_time_offset": "En vy utan förskjutning visar exakt det som live-enheten redan visar. Välj hur långt tillbaka den ska resa, eller lägg till en tidsförskjutning.",
-        "before_quarter_hourly": "**Inga kvartspriser för det datumet.**\n\nTibber gick över till kvartspriser {earliest_date}; vyn skulle inte ha något att visa. Välj en mindre förskjutning."
+        "before_quarter_hourly": "**Inga kvartspriser för det datumet.**\n\nNord Pool gick över till kvartspriser {earliest_date}; vyn skulle inte ha något att visa. Välj en mindre förskjutning."
       },
       "abort": {
         "already_configured": "**En tidsresevy med exakt denna tidsförskjutning finns redan.**\n\nVälj en annan förskjutning.",
@@ -213,7 +237,7 @@
       },
       "price_level": {
         "title": "🏷️ Prisnivå-inställningar",
-        "description": "**Konfigurera stabilisering för Tibbers prisnivå-klassificering (mycket billig/billig/normal/dyr/mycket dyr).**\n\nTibbers API tillhandahåller ett prisnivå-fält för varje intervall. Denna inställning jämnar ut korta fluktuationer för att förhindra instabilitet i automatiseringar.{entity_warning}",
+        "description": "**Konfigurera stabilisering för Nord Pools prisnivå-klassificering (mycket billig/billig/normal/dyr/mycket dyr).**\n\nNord Pools API tillhandahåller ett prisnivå-fält för varje intervall. Denna inställning jämnar ut korta fluktuationer för att förhindra instabilitet i automatiseringar.{entity_warning}",
         "data": {
           "price_level_gap_tolerance": "Gap-tolerans"
         },
@@ -237,7 +261,7 @@
             "data_description": {
               "best_price_min_period_length": "Minsta varaktighet för en period för att betraktas som 'bästa pris'. Längre perioder är mer praktiska för att köra apparater som diskmaskiner eller värmepumpar. Bästa prisperioder kräver 60 minuter minimum (jämfört med 30 minuter för topprisvarningar) eftersom de bör ge meningsfulla tidsfönster för förbrukningsplanering, inte bara korta möjligheter.",
               "best_price_max_level": "Visa endast bästa prisperioder om de innehåller intervall med prisnivåer ≤ valt värde. Till exempel betyder valet '**Billigt**' att perioden måste ha minst ett '**Mycket billigt**' eller '**Billigt**' intervall. Detta säkerställer att 'bästa pris'-perioder inte bara är relativt billiga för dagen, utan faktiskt billiga i absoluta termer. Välj '**Alla**' för att visa bästa priser oavsett deras absoluta prisnivå.",
-              "best_price_max_level_gap_count": "Maximalt antal konsekutiva intervall som tillåts avvika med exakt ett nivåsteg från den nödvändiga nivån. Till exempel: med '**Billigt**'-filter och gapantal 1, accepteras sekvensen '**Billigt**, **Billigt**, **Normalt**, **Billigt**' (**Normalt** är ett steg över **Billigt**). Detta förhindrar att perioder delas upp av tillfälliga nivåavvikelser. **Obs:** Gaptolerans kräver perioder ≥90 minuter (6 intervall) för att upptäcka avvikare effektivt. Standard: 0 (strikt filtrering, ingen tolerans)."
+              "best_price_max_level_gap_count": "Maximalt antal konsekutiva intervall som tillåts avvika med exakt ett nivåsteg från den nödvändiga nivån. Till exempel: med '**Billigt**'-filter och gapantal 1, accepteras sekvensen '**Billigt**, **Billigt**, **Normalt**, **Billigt**' (**Normalt** är ett steg över **Billigt**). Detta förhindrar att perioder delas upp av tillfälliga nivåavvikelser. **Obs:** För nivåavvikelser kräver gaptolerans perioder ≥90 minuter (6 intervall) för att upptäcka avvikare effektivt. Samma tolerans överbryggar också intervall högst 3 % utanför den inställda flexibiliteten som fortfarande håller minsta avståndet till dagsgenomsnittet, med eller utan nivåfilter. Standard: 1."
             }
           },
           "flexibility_settings": {
@@ -302,7 +326,7 @@
             "data_description": {
               "peak_price_min_period_length": "Minsta varaktighet för en period för att betraktas som 'topppris'. Topprisvarningar är tillåtna för kortare perioder (30 minuters minimum jämfört med 60 minuter för bästa pris) eftersom korta dyra toppar är värda att varna om, även om de är för korta för förbrukningsplanering.",
               "peak_price_min_level": "Visa endast topprisperioder om de innehåller intervall med prisnivåer ≥ valt värde. Till exempel betyder valet '**Dyrt**' att perioden måste ha minst ett '**Dyrt**' eller '**Mycket dyrt**' intervall. Detta säkerställer att 'topppris'-perioder inte bara är relativt dyra för dagen, utan faktiskt dyra i absoluta termer. Välj '**Alla**' för att visa topppriser oavsett deras absoluta prisnivå.",
-              "peak_price_max_level_gap_count": "Maximalt antal konsekutiva intervall som tillåts avvika med exakt ett nivåsteg från den nödvändiga nivån. Till exempel: med '**Dyrt**'-filter och gapantal 2, accepteras sekvensen '**Dyrt**, **Normalt**, **Normalt**, **Dyrt**' (**Normalt** är ett steg under **Dyrt**). Detta förhindrar att perioder delas upp av tillfälliga nivåavvikelser. **Obs:** Gaptolerans kräver perioder ≥90 minuter (6 intervall) för att upptäcka avvikare effektivt. Standard: 0 (strikt filtrering, ingen tolerans)."
+              "peak_price_max_level_gap_count": "Maximalt antal konsekutiva intervall som tillåts avvika med exakt ett nivåsteg från den nödvändiga nivån. Till exempel: med '**Dyrt**'-filter och gapantal 2, accepteras sekvensen '**Dyrt**, **Normalt**, **Normalt**, **Dyrt**' (**Normalt** är ett steg under **Dyrt**). Detta förhindrar att perioder delas upp av tillfälliga nivåavvikelser. **Obs:** För nivåavvikelser kräver gaptolerans perioder ≥90 minuter (6 intervall) för att upptäcka avvikare effektivt. Samma tolerans överbryggar också intervall högst 3 % utanför den inställda flexibiliteten som fortfarande håller minsta avståndet till dagsgenomsnittet, med eller utan nivåfilter. Standard: 1."
             }
           },
           "flexibility_settings": {
@@ -397,16 +421,19 @@
       },
       "reset_to_defaults": {
         "title": "🔄 Återställ till standard",
-        "description": "⚠️ **Varning:** Detta kommer att återställa **ALLA** inställningar till fabriksstandard.\n\n**Vad som kommer att återställas:**\n• Alla prisbetygströsklar\n• Alla volatilitetströsklar\n• Alla pristrendtrösklar\n• Alla bästa prisperiodinställningar\n• Alla topprisperiodinställningar\n• Visningsinställningar\n• Allmänna inställningar\n\n**Vad som INTE kommer att återställas:**\n• Din Tibber API-token\n• Valt hem\n• Valuta\n\n**💡 Tips:** Detta är användbart om du vill börja om från början efter att ha experimenterat med inställningar.",
+        "description": "⚠️ **Varning:** Detta kommer att återställa **ALLA** inställningar till fabriksstandard.\n\n**Vad som kommer att återställas:**\n• Alla prisbetygströsklar\n• Alla volatilitetströsklar\n• Alla pristrendtrösklar\n• Alla bästa prisperiodinställningar\n• Alla topprisperiodinställningar\n• Visningsinställningar\n• Allmänna inställningar\n\n**Vad som INTE kommer att återställas:**\n• Din Nord Pool API-token\n• Valt hem\n• Valuta\n\n**💡 Tips:** Detta är användbart om du vill börja om från början efter att ha experimenterat med inställningar.",
         "data": {
           "confirm_reset": "Ja, återställ allt till standard"
+        },
+        "data_description": {
+          "confirm_reset": "Lämna fältet tomt för att avbryta utan att ändra något."
         },
         "submit": "Återställ nu"
       }
     },
     "error": {
-      "auth": "Tibber-åtkomsttoken är ogiltig.",
-      "connection": "Kan inte ansluta till Tibber. Kontrollera din internetanslutning.",
+      "auth": "Nord Pool-åtkomsttoken är ogiltig.",
+      "connection": "Kan inte ansluta till Nord Pool. Kontrollera din internetanslutning.",
       "unknown": "Ett oväntat fel inträffade. Kontrollera loggarna för detaljer.",
       "cannot_connect": "Anslutning misslyckades",
       "invalid_access_token": "Ogiltig åtkomsttoken",
@@ -433,7 +460,7 @@
       "invalid_trend_strongly_falling_greater_than_falling": "Kraftigt fallande-tröskel måste vara lägre (mer negativ) än fallande-tröskel"
     },
     "abort": {
-      "entry_not_found": "Tibber-konfigurationspost hittades inte.",
+      "entry_not_found": "Nord Pool-konfigurationspost hittades inte.",
       "reset_cancelled": "Återställning avbruten. Inga ändringar gjordes i din konfiguration.",
       "reset_successful": "✅ Alla inställningar har återställts till fabriksstandard. Din konfiguration är nu som en ny installation.",
       "finished": "Konfiguration slutförd."
@@ -5092,7 +5119,7 @@
         }
       },
       "connection": {
-        "name": "Tibber API-anslutning",
+        "name": "Nord Pool API-anslutning",
         "state_attributes": {
           "timestamp": {
             "name": "Tidsstämpel"
@@ -5367,23 +5394,23 @@
   "issues": {
     "tomorrow_data_missing": {
       "title": "Morgondagens prisdata saknas för {home_name}",
-      "description": "Morgondagens elprisdata är fortfarande otillgänglig efter {warning_hour}:00. Detta är ovanligt, eftersom Tibber vanligtvis publicerar morgondagens priser på eftermiddagen (runt 13:00-14:00 CET).\n\nMöjliga orsaker:\n- Tibber har ännu inte publicerat morgondagens priser\n- Tillfälliga API-problem\n- Din elleverantör har inte skickat priser till Tibber\n\nDetta problem löser sig automatiskt när morgondagens data blir tillgänglig. Om detta kvarstår efter 20:00, kontrollera Tibber-appen eller kontakta Tibber support."
+      "description": "Morgondagens elprisdata är fortfarande otillgänglig efter {warning_hour}:00. Detta är ovanligt, eftersom Nord Pool vanligtvis publicerar morgondagens priser på eftermiddagen (runt 13:00-14:00 CET).\n\nMöjliga orsaker:\n- Nord Pool har ännu inte publicerat morgondagens priser\n- Tillfälliga API-problem\n- Din elleverantör har inte skickat priser till Nord Pool\n\nDetta problem löser sig automatiskt när morgondagens data blir tillgänglig. Om detta kvarstår efter 20:00, kontrollera Nord Pool-appen eller kontakta Nord Pool support."
     },
     "rate_limit_exceeded": {
       "title": "API-hastighetsgräns överskriden för {home_name}",
-      "description": "Tibber API har hastighetsbegränsat denna integration efter {error_count} konsekutiva fel. Detta betyder att förfrågningar görs för ofta.\n\nIntegrationen kommer automatiskt att försöka igen med ökande fördröjningar. Detta problem löser sig när hastighetsgränsen löper ut.\n\nOm detta kvarstår i flera timmar, överväg:\n- Kontrollera om flera Home Assistant-instanser använder samma API-token\n- Verifiera att inga andra applikationer använder din Tibber API-token kraftigt\n- Minska uppdateringsfrekvensen om du har anpassat den"
+      "description": "Nord Pool API har hastighetsbegränsat denna integration efter {error_count} konsekutiva fel. Detta betyder att förfrågningar görs för ofta.\n\nIntegrationen kommer automatiskt att försöka igen med ökande fördröjningar. Detta problem löser sig när hastighetsgränsen löper ut.\n\nOm detta kvarstår i flera timmar, överväg:\n- Kontrollera om flera Home Assistant-instanser använder samma API-token\n- Verifiera att inga andra applikationer använder din Nord Pool API-token kraftigt\n- Minska uppdateringsfrekvensen om du har anpassat den"
     },
     "api_outage": {
-      "title": "Tibber API otillgänglig för {home_name}",
-      "description": "Inga färska prisdata har tagits emot från Tibber sedan {since}. Integrationen fortsätter att använda lokalt cachade priser där det är möjligt, så dina sensorer kan fortsätta fungera - men de kan bli otillgängliga om avbrottet fortsätter (till exempel kan morgondagens priser saknas).\n\nDetta orsakas vanligtvis av ett tillfälligt Tibber-avbrott eller ett nätverksproblem. Integrationen försöker automatiskt igen vid varje uppdateringscykel och rensar detta problem så snart färska data anländer.\n\nOm detta kvarstår, kontrollera Tibbers tjänststatus, din internetanslutning och att din API-token fortfarande är giltig (autentisera igen om du uppmanas)."
+      "title": "Nord Pool API otillgänglig för {home_name}",
+      "description": "Inga färska prisdata har tagits emot från Nord Pool sedan {since}. Integrationen fortsätter att använda lokalt cachade priser där det är möjligt, så dina sensorer kan fortsätta fungera - men de kan bli otillgängliga om avbrottet fortsätter (till exempel kan morgondagens priser saknas).\n\nDetta orsakas vanligtvis av ett tillfälligt Nord Pool-avbrott eller ett nätverksproblem. Integrationen försöker automatiskt igen vid varje uppdateringscykel och rensar detta problem så snart färska data anländer.\n\nOm detta kvarstår, kontrollera Nord Pools tjänststatus, din internetanslutning och att din API-token fortfarande är giltig (autentisera igen om du uppmanas)."
     },
     "home_not_found": {
-      "title": "Hem {home_name} hittades inte i Tibber-konto",
+      "title": "Hem {home_name} hittades inte i Nord Pool-konto",
       "fix_flow": {
         "step": {
           "confirm": {
             "title": "Ta bort {home_name}?",
-            "description": "Hemmet som är konfigurerat i den här integrationen (post-ID: {entry_id}) är inte längre tillgängligt i ditt Tibber-konto. Det händer oftast när:\n- hemmet har tagits bort från ditt Tibber-konto\n- hemmet har flyttats till ett annat Tibber-konto\n- åtkomsten till hemmet har dragits tillbaka\n\nBekräftar du tas posten {home_name} bort från Home Assistant, med dess enheter och entiteter (den inspelade historiken finns kvar). Lägg till hemmet igen om det fortfarande ska övervakas. Kommer det tillbaka till ditt konto (t.ex. för att åtkomsten återställts) försvinner det här meddelandet av sig självt."
+            "description": "Hemmet som är konfigurerat i den här integrationen (post-ID: {entry_id}) är inte längre tillgängligt i ditt Nord Pool-konto. Det händer oftast när:\n- hemmet har tagits bort från ditt Nord Pool-konto\n- hemmet har flyttats till ett annat Nord Pool-konto\n- åtkomsten till hemmet har dragits tillbaka\n\nBekräftar du tas posten {home_name} bort från Home Assistant, med dess enheter och entiteter (den inspelade historiken finns kvar). Lägg till hemmet igen om det fortfarande ska övervakas. Kommer det tillbaka till ditt konto (t.ex. för att åtkomsten återställts) försvinner det här meddelandet av sig självt."
           }
         }
       }
@@ -5442,6 +5469,10 @@
           }
         }
       }
+    },
+    "deprecated_yaml_chart_export": {
+      "title": "chart_export-konfigurationen i configuration.yaml försvinner",
+      "description": "Din configuration.yaml har ett `chart_export`-block under `energy_price_planner`. Det fungerar fortfarande, men en framtida version slutar läsa det.\n\nDu får samma data genom att anropa åtgärden `energy_price_planner.get_chartdata` med samma parametrar, till exempel från en mallsensor eller ett kort som stöder åtgärder. Den tar parametrarna vid varje anrop, så en ändring kräver ingen omstart.\n\nNär du har bytt tar du bort `chart_export`-blocket och startar om Home Assistant. Då försvinner det här meddelandet."
     }
   },
   "exceptions": {
@@ -5451,8 +5482,17 @@
     "multiple_entries_no_entry_id": {
       "message": "Flera Energy Price Planner poster hittades. Ange 'entry_id' för att välja vilken post som ska användas."
     },
-    "invalid_entry_id": {
-      "message": "Ogiltig eller otillgänglig konfigurationspost. Kontrollera post-ID:t och se till att integrationen är laddad."
+    "entry_missing_home_id": {
+      "message": "”{title}” har inget Nord Pool-hem kopplat. Ta bort posten och lägg till hemmet igen."
+    },
+    "missing_access_token": {
+      "message": "”{title}” har ingen Nord Pool-åtkomsttoken. Ange din token igen för att fortsätta."
+    },
+    "invalid_access_token": {
+      "message": "Nord Pool godtar inte längre åtkomsttoken. Ange en ny token för att fortsätta."
+    },
+    "api_request_failed": {
+      "message": "Begäran till Nord Pool misslyckades: {error}"
     },
     "missing_home_id": {
       "message": "Hem-ID hittades inte i konfigurationsposten. Konfigurera om integrationen."
@@ -5461,13 +5501,10 @@
       "message": "Användardata är inte tillgänglig ännu. Vänta tills den första datauppdateringen är klar."
     },
     "timezone_not_found": {
-      "message": "Kunde inte fastställa hemmets tidszon. Kontrollera hemkonfigurationen i ditt Tibber-konto."
+      "message": "Kunde inte fastställa hemmets tidszon. Kontrollera hemkonfigurationen i ditt Nord Pool-konto."
     },
     "end_before_start": {
       "message": "Sluttidpunkten ({search_end}) måste vara efter starttidpunkten ({search_start}). Kontrollera tidsparametrarna och eventuella day-offsets."
-    },
-    "price_fetch_failed": {
-      "message": "Det gick inte att hämta prisdata för det begärda sökintervallet."
     },
     "invalid_search_scope": {
       "message": "Ogiltigt sökområde. Giltiga värden är: today, tomorrow, remaining_today, next_24h, next_48h."
@@ -5599,11 +5636,11 @@
   "services": {
     "get_price": {
       "name": "Hämta prisdata",
-      "description": "Hämta prisdata för ett specifikt tidsintervall med automatisk routing. Utvecklings- och testservice för price_info_for_range API-funktionen. Använder automatiskt PRICE_INFO, PRICE_INFO_RANGE eller båda baserat på tidsintervallets gränser.",
+      "description": "Hämta prisdata för ett specifikt tidsintervall med automatisk routing. Tjänst för utveckling och testning. Använder automatiskt PRICE_INFO, PRICE_INFO_RANGE eller båda baserat på tidsintervallets gränser.",
       "fields": {
         "entry_id": {
           "name": "Entry-ID",
-          "description": "Config entry-ID för Tibber-integrationen."
+          "description": "Config entry-ID för Nord Pool-integrationen."
         },
         "view_id": {
           "name": "Tidsresevy",
@@ -5621,11 +5658,11 @@
     },
     "get_apexcharts_yaml": {
       "name": "Hämta ApexCharts Card YAML",
-      "description": "⚠️ VIKTIGT: Denna service genererar en GRUNDLÄGGANDE EXEMPELKONFIGURATION för ApexCharts Card som en startpunkt. Det är INTE en komplett lösning för alla ApexCharts-funktioner. Denna integration är primärt en DATALEVERANTÖR. Den genererade YAML:en demonstrerar hur man använder `get_chartdata`-servicen för att hämta prisdata. På grund av den segmenterade naturen hos vår data (olika tidsperioder per serie) och användningen av Home Assistants service-API istället för entitetsattribut är många avancerade ApexCharts-funktioner (som in_header, vissa transformationer) inte kompatibla eller kräver manuell anpassning. Du är välkommen att anpassa den genererade YAML:en för dina specifika behov, men förstå att omfattande ApexCharts-konfigurationsstöd ligger utanför denna integrations omfång. Community-bidrag med förbättrade konfigurationer uppskattas alltid - om du hittar en bättre konfiguration som fungerar, dela den så att alla kan dra nytta av den! För direkt dataåtkomst för att bygga dina egna diagram, använd `get_chartdata`-servicen istället.",
+      "description": "ApexCharts Card underhålls inte längre. För nya instrumentpaneler, använd integrationens eget diagramkort (`get_dashboard_yaml` bygger en vy med det); denna åtgärd finns kvar för befintliga ApexCharts-uppsättningar. ⚠️ VIKTIGT: Denna service genererar en GRUNDLÄGGANDE EXEMPELKONFIGURATION för ApexCharts Card som en startpunkt. Det är INTE en komplett lösning för alla ApexCharts-funktioner. Denna integration är primärt en DATALEVERANTÖR. Den genererade YAML:en demonstrerar hur man använder `get_chartdata`-servicen för att hämta prisdata. På grund av den segmenterade naturen hos vår data (olika tidsperioder per serie) och användningen av Home Assistants service-API istället för entitetsattribut är många avancerade ApexCharts-funktioner (som in_header, vissa transformationer) inte kompatibla eller kräver manuell anpassning. Du är välkommen att anpassa den genererade YAML:en för dina specifika behov, men förstå att omfattande ApexCharts-konfigurationsstöd ligger utanför denna integrations omfång. Community-bidrag med förbättrade konfigurationer uppskattas alltid - om du hittar en bättre konfiguration som fungerar, dela den så att alla kan dra nytta av den! För direkt dataåtkomst för att bygga dina egna diagram, använd `get_chartdata`-servicen istället.",
       "fields": {
         "entry_id": {
           "name": "Entry-ID",
-          "description": "Config entry-ID för Tibber-integrationen."
+          "description": "Config entry-ID för Nord Pool-integrationen."
         },
         "view_id": {
           "name": "Tidsresevy",
@@ -5637,7 +5674,7 @@
         },
         "level_type": {
           "name": "Nivåtyp",
-          "description": "Välj vilken prisnivåklassificering som ska visualiseras: 'rating_level' (låg/normal/hög baserat på dina konfigurerade tröskelvärden) eller 'level' (Tibber API-nivåer: mycket billigt/billigt/normalt/dyrt/mycket dyrt)."
+          "description": "Välj vilken prisnivåklassificering som ska visualiseras: 'rating_level' (låg/normal/hög baserat på dina konfigurerade tröskelvärden) eller 'level' (Nord Pool API-nivåer: mycket billigt/billigt/normalt/dyrt/mycket dyrt)."
         },
         "resolution": {
           "name": "Upplösning",
@@ -5663,11 +5700,11 @@
     },
     "get_dashboard_yaml": {
       "name": "Hämta dashboard-YAML",
-      "description": "Ger en dashboardvy för ett hem som en startpunkt: prisbedömningen för nu, diagram och dagens förlopp med tider på dygnet, idag och imorgon. Kopiera svaret under `views:` till råkonfigurationsredigeraren för en av dina dashboards och anpassa det sedan. Inget skrivs till någon dashboard, och senare uppdateringar ändrar inte kopian. Diagrammen ritas som standard av integrationens eget diagramkort, utan att något behöver installeras. Med ApexCharts som diagramkort använder de ApexCharts Card, Config Template Card och TabDeck Card från Marketplace eller HACS; utan dem visar svaret en hint i stället för diagrammen och bara den första fliken i varje flikgrupp.",
+      "description": "Ger en dashboardvy för ett hem som en startpunkt: prisbedömningen för nu, diagram och dagens förlopp med tider på dygnet, idag och imorgon. Kopiera svaret under `views:` till råkonfigurationsredigeraren för en av dina dashboards och anpassa det sedan. Inget skrivs till någon dashboard, och senare uppdateringar ändrar inte kopian. Diagrammen ritas som standard av integrationens eget diagramkort, utan att något behöver installeras. Med ApexCharts som diagramkort använder de ApexCharts Card, Config Template Card och TabDeck Card från Marketplace; utan dem visar svaret en hint i stället för diagrammen och bara den första fliken i varje flikgrupp.",
       "fields": {
         "entry_id": {
           "name": "Entry-ID",
-          "description": "Config entry-ID för Tibber-integrationen."
+          "description": "Config entry-ID för Nord Pool-integrationen."
         },
         "view_id": {
           "name": "Tidsresevy",
@@ -5683,7 +5720,7 @@
         },
         "chart_card": {
           "name": "Diagramkort",
-          "description": "Vad som ritar diagrammen: integrationens eget diagramkort (standard: inget att installera, en markör över kurvan visar varje pris) eller ApexCharts-diagram i flikar (ApexCharts Card, Config Template Card och TabDeck Card från Marketplace eller HACS)."
+          "description": "Vad som ritar diagrammen: integrationens eget diagramkort (standard: inget att installera, en markör över kurvan visar varje pris) eller ApexCharts-diagram i flikar (ApexCharts Card, Config Template Card och TabDeck Card från Marketplace). ApexCharts Card underhålls inte längre, så välj det bara för befintliga uppsättningar."
         },
         "language": {
           "name": "Språk",
@@ -5693,7 +5730,7 @@
     },
     "get_chartdata": {
       "name": "Hämta diagramdata",
-      "description": "Returnerar prisdata i ett enkelt diagramvänligt format som är kompatibelt med Tibber Core-integrationens utdatastruktur. Perfekt för användning med populära diagramkort som ha-price-timeline-card, ApexCharts Card, Plotly Graph Card, Mini Graph Card eller det inbyggda History Graph Card. Fältnamn och datastruktur kan anpassas för att matcha dina specifika diagramkrav.",
+      "description": "Returnerar prisdata i ett enkelt diagramvänligt format som är kompatibelt med Nord Pool Core-integrationens utdatastruktur. Perfekt för användning med populära diagramkort som ha-price-timeline-card, Plotly Graph Card, Mini Graph Card eller det inbyggda History Graph Card. Fältnamn och datastruktur kan anpassas för att matcha dina specifika diagramkrav.",
       "sections": {
         "general": {
           "name": "Allmänt",
@@ -5727,7 +5764,7 @@
       "fields": {
         "entry_id": {
           "name": "Entry-ID",
-          "description": "Config entry-ID för Tibber-integrationen."
+          "description": "Config entry-ID för Nord Pool-integrationen."
         },
         "view_id": {
           "name": "Tidsresevy",
@@ -5767,7 +5804,7 @@
         },
         "include_level": {
           "name": "Inkludera nivå",
-          "description": "Inkludera Tibbers prisnivåfält (mycket billigt/billigt/normalt/dyrt/mycket dyrt) i varje datapunkt."
+          "description": "Inkludera Nord Pools prisnivåfält (mycket billigt/billigt/normalt/dyrt/mycket dyrt) i varje datapunkt."
         },
         "include_rating_level": {
           "name": "Inkludera betygsnivå",
@@ -5779,15 +5816,15 @@
         },
         "include_energy": {
           "name": "Inkludera energipris",
-          "description": "Inkludera rått energi-/spotpris (exklusive skatter och avgifter) i varje datapunkt. Detta är 'energy'-fältet från Tibber-API:et, användbart för inmatnings-/nettomätningsberäkningar."
+          "description": "Inkludera rått energi-/spotpris (exklusive skatter och avgifter) i varje datapunkt. Detta är 'energy'-fältet från Nord Pool-API:et, användbart för inmatnings-/nettomätningsberäkningar."
         },
         "include_tax": {
           "name": "Inkludera skatt",
-          "description": "Inkludera skattedelen av priset i varje datapunkt. Detta är 'tax'-fältet från Tibber-API:et, som representerar avgifter, skatter och nätavgifter."
+          "description": "Inkludera skattedelen av priset i varje datapunkt. Detta är 'tax'-fältet från Nord Pool-API:et, som representerar avgifter, skatter och nätavgifter."
         },
         "level_filter": {
           "name": "Nivåfilter",
-          "description": "Filtrera intervaller för att endast inkludera specifika Tibber-prisnivåer (mycket billigt/billigt/normalt/dyrt/mycket dyrt). Om inget anges inkluderas alla nivåer."
+          "description": "Filtrera intervaller för att endast inkludera specifika Nord Pool-prisnivåer (mycket billigt/billigt/normalt/dyrt/mycket dyrt). Om inget anges inkluderas alla nivåer."
         },
         "rating_level_filter": {
           "name": "Betygsnivåfilter",
@@ -5849,16 +5886,16 @@
     },
     "refresh_user_data": {
       "name": "Uppdatera användardata",
-      "description": "Tvingar en uppdatering av användardata (hem, profilinformation) från Tibber API. Detta kan vara användbart efter att ha gjort ändringar i ditt Tibber-konto eller vid felsökning av anslutningsproblem.",
+      "description": "Tvingar en uppdatering av användardata (hem, profilinformation) från Nord Pool API. Detta kan vara användbart efter att ha gjort ändringar i ditt Nord Pool-konto eller vid felsökning av anslutningsproblem.",
       "fields": {
         "entry_id": {
           "name": "Entry-ID",
-          "description": "Config entry-ID för Tibber-integrationen."
+          "description": "Config entry-ID för Nord Pool-integrationen."
         }
       }
     },
     "find_cheapest_block": {
-      "name": "Hitta billigaste blocket (Experimentell)",
+      "name": "Hitta billigaste blocket",
       "description": "Hittar det billigaste sammanhängande tidsfönstret med en given varaktighet. Designat för apparatschemaläggning: diskmaskin, tvättmaskin, torktumlare osv. Returnerar det billigaste fönstret med start-/sluttider och prisstatistik.",
       "sections": {
         "search_range": {
@@ -5871,7 +5908,7 @@
         },
         "price_filter": {
           "name": "Prisnivåfilter",
-          "description": "Begränsa sökningen till intervall inom det angivna Tibber-prisnivåintervallet."
+          "description": "Begränsa sökningen till intervall inom det angivna Nord Pool-prisnivåintervallet."
         },
         "search_tuning": {
           "name": "Finjustering av sökalgoritm",
@@ -5889,7 +5926,7 @@
       "fields": {
         "entry_id": {
           "name": "Entry-ID",
-          "description": "Config entry-ID för Tibber-integrationen."
+          "description": "Config entry-ID för Nord Pool-integrationen."
         },
         "view_id": {
           "name": "Tidsresevy",
@@ -5949,11 +5986,11 @@
         },
         "max_price_level": {
           "name": "Maximal prisnivaae",
-          "description": "Ta bara med intervall paa eller under denna Tibber-prisnivaae. very_cheap = mest restriktivt, very_expensive = ingen begraensning."
+          "description": "Ta bara med intervall paa eller under denna Nord Pool-prisnivaae. very_cheap = mest restriktivt, very_expensive = ingen begraensning."
         },
         "min_price_level": {
           "name": "Minimal prisnivaae",
-          "description": "Ta bara med intervall paa eller oever denna Tibber-prisnivaae. Anvaendbart foer find_most_expensive foer att fokusera paa verkligt dyra intervall."
+          "description": "Ta bara med intervall paa eller oever denna Nord Pool-prisnivaae. Anvaendbart foer find_most_expensive foer att fokusera paa verkligt dyra intervall."
         },
         "include_comparison_details": {
           "name": "Inkludera jaemfoerelsdetaljer",
@@ -5982,7 +6019,7 @@
       }
     },
     "find_most_expensive_block": {
-      "name": "Hitta dyraste blocket (Experimentell)",
+      "name": "Hitta dyraste blocket",
       "description": "Hittar det dyraste sammanhängande tidsfönstret med en given varaktighet. Användbart för att identifiera topprisperioder som bör undvikas. Returnerar det dyraste fönstret med start-/sluttider och prisstatistik.",
       "sections": {
         "search_range": {
@@ -5995,7 +6032,7 @@
         },
         "price_filter": {
           "name": "Prisnivåfilter",
-          "description": "Begränsa sökningen till intervall inom det angivna Tibber-prisnivåintervallet."
+          "description": "Begränsa sökningen till intervall inom det angivna Nord Pool-prisnivåintervallet."
         },
         "search_tuning": {
           "name": "Finjustering av sökalgoritm",
@@ -6013,7 +6050,7 @@
       "fields": {
         "entry_id": {
           "name": "Entry-ID",
-          "description": "Config entry-ID för Tibber-integrationen."
+          "description": "Config entry-ID för Nord Pool-integrationen."
         },
         "view_id": {
           "name": "Tidsresevy",
@@ -6073,11 +6110,11 @@
         },
         "max_price_level": {
           "name": "Maximal prisnivaae",
-          "description": "Ta bara med intervall paa eller under denna Tibber-prisnivaae. very_cheap = mest restriktivt, very_expensive = ingen begraensning."
+          "description": "Ta bara med intervall paa eller under denna Nord Pool-prisnivaae. very_cheap = mest restriktivt, very_expensive = ingen begraensning."
         },
         "min_price_level": {
           "name": "Minimal prisnivaae",
-          "description": "Ta bara med intervall paa eller oever denna Tibber-prisnivaae. Anvaendbart foer find_most_expensive foer att fokusera paa verkligt dyra intervall."
+          "description": "Ta bara med intervall paa eller oever denna Nord Pool-prisnivaae. Anvaendbart foer find_most_expensive foer att fokusera paa verkligt dyra intervall."
         },
         "include_comparison_details": {
           "name": "Inkludera jaemfoerelsdetaljer",
@@ -6106,7 +6143,7 @@
       }
     },
     "find_cheapest_hours": {
-      "name": "Hitta billigaste timmarna (Experimentell)",
+      "name": "Hitta billigaste timmarna",
       "description": "Hittar de billigaste intervallen för en given total varaktighet, inte nödvändigtvis sammanhängande. Designat för flexibla laster: batteriladdning, elbil, varmvattenberedare. Returnerar ett schema av intervaller grupperade i sammanhängande segment.",
       "sections": {
         "search_range": {
@@ -6119,7 +6156,7 @@
         },
         "price_filter": {
           "name": "Prisnivåfilter",
-          "description": "Begränsa sökningen till intervall inom det angivna Tibber-prisnivåintervallet."
+          "description": "Begränsa sökningen till intervall inom det angivna Nord Pool-prisnivåintervallet."
         },
         "search_tuning": {
           "name": "Finjustering av sökalgoritm",
@@ -6137,7 +6174,7 @@
       "fields": {
         "entry_id": {
           "name": "Entry-ID",
-          "description": "Config entry-ID för Tibber-integrationen."
+          "description": "Config entry-ID för Nord Pool-integrationen."
         },
         "view_id": {
           "name": "Tidsresevy",
@@ -6201,11 +6238,11 @@
         },
         "max_price_level": {
           "name": "Maximal prisnivaae",
-          "description": "Ta bara med intervall paa eller under denna Tibber-prisnivaae. very_cheap = mest restriktivt, very_expensive = ingen begraensning."
+          "description": "Ta bara med intervall paa eller under denna Nord Pool-prisnivaae. very_cheap = mest restriktivt, very_expensive = ingen begraensning."
         },
         "min_price_level": {
           "name": "Minimal prisnivaae",
-          "description": "Ta bara med intervall paa eller oever denna Tibber-prisnivaae. Anvaendbart foer find_most_expensive foer att fokusera paa verkligt dyra intervall."
+          "description": "Ta bara med intervall paa eller oever denna Nord Pool-prisnivaae. Anvaendbart foer find_most_expensive foer att fokusera paa verkligt dyra intervall."
         },
         "include_comparison_details": {
           "name": "Inkludera jaemfoerelsdetaljer",
@@ -6234,7 +6271,7 @@
       }
     },
     "find_most_expensive_hours": {
-      "name": "Hitta dyraste timmarna (Experimentell)",
+      "name": "Hitta dyraste timmarna",
       "description": "Hittar de dyraste intervallen för en given total varaktighet, inte nödvändigtvis sammanhängande. Användbart för att identifiera topprisperioder som bör undvikas. Returnerar ett schema av intervaller grupperade i sammanhängande segment.",
       "sections": {
         "search_range": {
@@ -6247,7 +6284,7 @@
         },
         "price_filter": {
           "name": "Prisnivåfilter",
-          "description": "Begränsa sökningen till intervall inom det angivna Tibber-prisnivåintervallet."
+          "description": "Begränsa sökningen till intervall inom det angivna Nord Pool-prisnivåintervallet."
         },
         "search_tuning": {
           "name": "Finjustering av sökalgoritm",
@@ -6265,7 +6302,7 @@
       "fields": {
         "entry_id": {
           "name": "Entry-ID",
-          "description": "Config entry-ID för Tibber-integrationen."
+          "description": "Config entry-ID för Nord Pool-integrationen."
         },
         "view_id": {
           "name": "Tidsresevy",
@@ -6329,11 +6366,11 @@
         },
         "max_price_level": {
           "name": "Maximal prisnivaae",
-          "description": "Ta bara med intervall paa eller under denna Tibber-prisnivaae. very_cheap = mest restriktivt, very_expensive = ingen begraensning."
+          "description": "Ta bara med intervall paa eller under denna Nord Pool-prisnivaae. very_cheap = mest restriktivt, very_expensive = ingen begraensning."
         },
         "min_price_level": {
           "name": "Minimal prisnivaae",
-          "description": "Ta bara med intervall paa eller oever denna Tibber-prisnivaae. Anvaendbart foer find_most_expensive foer att fokusera paa verkligt dyra intervall."
+          "description": "Ta bara med intervall paa eller oever denna Nord Pool-prisnivaae. Anvaendbart foer find_most_expensive foer att fokusera paa verkligt dyra intervall."
         },
         "include_comparison_details": {
           "name": "Inkludera jaemfoerelsdetaljer",
@@ -6362,7 +6399,7 @@
       }
     },
     "find_cheapest_schedule": {
-      "name": "Hitta billigaste schema (Experimentell)",
+      "name": "Hitta billigaste schema",
       "description": "Schemalaggar flera apparater optimalt utan tidsoeverlapp. Varje uppgift tilldelas det billigaste tillgaengliga sammanhangande tidsfoenster.",
       "sections": {
         "search_range": {
@@ -6375,7 +6412,7 @@
         },
         "price_filter": {
           "name": "Prisnivåfilter",
-          "description": "Begränsa sökningen till intervall inom det angivna Tibber-prisnivåintervallet."
+          "description": "Begränsa sökningen till intervall inom det angivna Nord Pool-prisnivåintervallet."
         },
         "search_tuning": {
           "name": "Finjustering av sökalgoritm",
@@ -6389,7 +6426,7 @@
       "fields": {
         "entry_id": {
           "name": "Entry-ID",
-          "description": "Config entry-ID för Tibber-integrationen."
+          "description": "Config entry-ID för Nord Pool-integrationen."
         },
         "view_id": {
           "name": "Tidsresevy",
@@ -6453,11 +6490,11 @@
         },
         "max_price_level": {
           "name": "Maximal prisnivaae",
-          "description": "Ta bara med intervall paa eller under denna Tibber-prisnivaae. very_cheap = mest restriktivt, very_expensive = ingen begraensning."
+          "description": "Ta bara med intervall paa eller under denna Nord Pool-prisnivaae. very_cheap = mest restriktivt, very_expensive = ingen begraensning."
         },
         "min_price_level": {
           "name": "Minimal prisnivaae",
-          "description": "Ta bara med intervall paa eller oever denna Tibber-prisnivaae. Anvaendbart foer find_most_expensive foer att fokusera paa verkligt dyra intervall."
+          "description": "Ta bara med intervall paa eller oever denna Nord Pool-prisnivaae. Anvaendbart foer find_most_expensive foer att fokusera paa verkligt dyra intervall."
         },
         "include_comparison_details": {
           "name": "Inkludera jaemfoerelsedetaljer",
@@ -6507,7 +6544,7 @@
         },
         "price_filter": {
           "name": "Prisnivåfilter",
-          "description": "Begränsa sökningen till intervall inom den angivna Tibber-prisnivån."
+          "description": "Begränsa sökningen till intervall inom den angivna Nord Pool-prisnivån."
         },
         "search_tuning": {
           "name": "Finjustering av sökalgoritm",
@@ -6525,7 +6562,7 @@
       "fields": {
         "entry_id": {
           "name": "Post-ID",
-          "description": "Konfigurationspost-ID för Tibber-integrationen."
+          "description": "Konfigurationspost-ID för Nord Pool-integrationen."
         },
         "view_id": {
           "name": "Tidsresevy",
@@ -6605,11 +6642,11 @@
         },
         "max_price_level": {
           "name": "Maximal prisnivå",
-          "description": "Beakta endast intervall på eller under denna Tibber-prisnivå. very_cheap = mest restriktiv, very_expensive = ingen begränsning."
+          "description": "Beakta endast intervall på eller under denna Nord Pool-prisnivå. very_cheap = mest restriktiv, very_expensive = ingen begränsning."
         },
         "min_price_level": {
           "name": "Minsta prisnivå",
-          "description": "Beakta endast intervall på eller över denna Tibber-prisnivå. Användbart för att utesluta orealistiskt billiga fönster med enbart negativa priser från blandade sökningar."
+          "description": "Beakta endast intervall på eller över denna Nord Pool-prisnivå. Användbart för att utesluta orealistiskt billiga fönster med enbart negativa priser från blandade sökningar."
         },
         "include_comparison_details": {
           "name": "Inkludera jämförelsedetaljer",
@@ -6703,7 +6740,7 @@
   "selector": {
     "account_choice": {
       "options": {
-        "new_token": "Lägg till ny Tibber-konto API-token"
+        "new_token": "Lägg till ny Nord Pool-konto API-token"
       }
     },
     "day": {
@@ -6730,7 +6767,7 @@
     "level_type": {
       "options": {
         "rating_level": "Betygnivå (låg/normal/hög)",
-        "level": "Tibber-nivå (mycket billigt till mycket dyrt)"
+        "level": "Nord Pool-nivå (mycket billigt till mycket dyrt)"
       }
     },
     "level_filter": {

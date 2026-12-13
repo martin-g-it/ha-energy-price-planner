@@ -1,13 +1,11 @@
 """Focused regression tests for relaxation phase sequencing."""
 
-from __future__ import annotations
-
 from datetime import timedelta
 from unittest.mock import Mock
 
 import pytest
 
-from custom_components.energy_price_planner.coordinator.period_handlers import core as core_module
+from custom_components.energy_price_planner.coordinator.period_handlers import relaxation as relaxation_module
 from custom_components.energy_price_planner.coordinator.period_handlers.relaxation import relax_all_prices
 from custom_components.energy_price_planner.coordinator.period_handlers.types import TibberPricesPeriodConfig
 from custom_components.energy_price_planner.coordinator.time_service import TibberPricesTimeService
@@ -64,7 +62,7 @@ def test_relaxation_preserves_level_filter_before_trying_any(monkeypatch: pytest
         calculate_periods_calls.append((round(config.flex, 2), config.level_filter))
         return {"periods": [], "metadata": {}, "reference_data": {}}
 
-    monkeypatch.setattr(core_module, "calculate_periods", fake_calculate_periods)
+    monkeypatch.setattr(relaxation_module, "calculate_periods", fake_calculate_periods)
 
     relax_all_prices(
         all_prices=all_prices,

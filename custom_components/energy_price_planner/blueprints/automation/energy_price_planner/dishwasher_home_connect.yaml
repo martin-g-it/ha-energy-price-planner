@@ -2,8 +2,7 @@ blueprint:
   name: "Energy Price Planner: Dishwasher (Home Connect)"
   description: >
     **Companion blueprint for
-    [Energy Price Planner](https://my.home-assistant.io/redirect/hacs_repository/?owner=martin-g-it&repository=ha-energy-price-planner&category=integration)
-    (custom integration)** · Blueprint v1.0.0
+    [Energy Price Planner](https://my.home-assistant.io/redirect/marketplace_repository/?owner=martin-g-it&repository=ha-energy-price-planner&category=integration)** · Blueprint v1.0.0
 
     **Device-driven** dishwasher automation with electricity price
     optimization using the **Home Connect** integration (HA Core).
@@ -28,7 +27,7 @@ blueprint:
 
     **Prerequisites:**
 
-    - [Energy Price Planner integration](https://my.home-assistant.io/redirect/hacs_repository/?owner=martin-g-it&repository=ha-energy-price-planner&category=integration) installed
+    - [Energy Price Planner integration](https://my.home-assistant.io/redirect/marketplace_repository/?owner=martin-g-it&repository=ha-energy-price-planner&category=integration) installed
 
     - [Home Connect](https://www.home-assistant.io/integrations/home_connect/) integration configured
 
@@ -41,7 +40,7 @@ blueprint:
   domain: automation
   author: jpawlowski
   homeassistant:
-    min_version: "2024.11.0"
+    min_version: "2026.12.0"
   source_url: https://github.com/martin-g-it/ha-energy-price-planner/blob/main/custom_components/energy_price_planner/blueprints/automation/energy_price_planner/dishwasher_home_connect.yaml
   input:
     appliance:
@@ -235,7 +234,7 @@ actions:
           _n_title: "{{ title_setup_required }}"
           _n_message: >
             Install the Energy Price Planner integration and
-            configure your Tibber account.
+            configure your Nord Pool account.
       - choose:
           - conditions:
               - condition: template

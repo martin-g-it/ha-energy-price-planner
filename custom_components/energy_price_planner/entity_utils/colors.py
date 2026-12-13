@@ -1,7 +1,5 @@
 """Color utilities for Energy Price Planner entities."""
 
-from __future__ import annotations
-
 from typing import Any
 
 from custom_components.energy_price_planner.const import (

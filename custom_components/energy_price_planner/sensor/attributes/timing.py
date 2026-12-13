@@ -1,7 +1,5 @@
 """Period timing attribute builders for Energy Price Planner sensors."""
 
-from __future__ import annotations
-
 from typing import TYPE_CHECKING, Any
 
 from custom_components.energy_price_planner.entity_utils import add_icon_color_attribute

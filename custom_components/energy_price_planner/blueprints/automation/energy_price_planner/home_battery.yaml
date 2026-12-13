@@ -2,8 +2,7 @@ blueprint:
   name: "Energy Price Planner: Home Battery — Charge Cheap, Discharge Expensive"
   description: >
     **Companion blueprint for
-    [Energy Price Planner](https://my.home-assistant.io/redirect/hacs_repository/?owner=martin-g-it&repository=ha-energy-price-planner&category=integration)
-    (custom integration)** · Blueprint v1.0.0
+    [Energy Price Planner](https://my.home-assistant.io/redirect/marketplace_repository/?owner=martin-g-it&repository=ha-energy-price-planner&category=integration)** · Blueprint v1.0.0
 
     Optimize your home battery by charging from the grid during cheap
     prices and discharging during expensive periods.
@@ -20,7 +19,7 @@ blueprint:
 
     **Prerequisites:**
 
-    - [Energy Price Planner integration](https://my.home-assistant.io/redirect/hacs_repository/?owner=martin-g-it&repository=ha-energy-price-planner&category=integration) installed
+    - [Energy Price Planner integration](https://my.home-assistant.io/redirect/marketplace_repository/?owner=martin-g-it&repository=ha-energy-price-planner&category=integration) installed
 
     - Switch entities for grid charging and grid discharge
 
@@ -28,7 +27,7 @@ blueprint:
   domain: automation
   author: jpawlowski
   homeassistant:
-    min_version: "2024.6.0"
+    min_version: "2026.12.0"
   source_url: https://github.com/martin-g-it/ha-energy-price-planner/blob/main/custom_components/energy_price_planner/blueprints/automation/energy_price_planner/home_battery.yaml
   input:
     sensors:

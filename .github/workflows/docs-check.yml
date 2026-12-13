@@ -9,7 +9,7 @@ on:
       - main
     paths:
       - "docs/**"
-      - "mise.toml"
+      - ".config/mise/conf.d/project.toml"
       - ".github/workflows/docs-check.yml"
   workflow_dispatch:
 
@@ -26,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        site: [user, developer]
+        site: [user]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -40,13 +40,13 @@ jobs:
           SITE: ${{ matrix.site }}
         run: |
           if [[ $GITHUB_EVENT_NAME != pull_request ]] ||
-              git diff --name-only HEAD^1 HEAD | grep -qE "^(docs/${SITE}/|mise\.toml$|\.github/workflows/docs-check\.yml$)"; then
+              git diff --name-only HEAD^1 HEAD | grep -qE "^(docs/${SITE}/|\.config/mise/conf\.d/project\.toml$|\.github/workflows/docs-check\.yml$)"; then
               echo "build=true" >>"$GITHUB_OUTPUT"
           fi
 
       - name: Set up Node (mise.toml)
         if: steps.changed.outputs.build == 'true'
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
+        uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
         with:
           install_args: "node"
 

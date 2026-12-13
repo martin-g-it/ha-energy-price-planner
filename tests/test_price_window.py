@@ -8,8 +8,6 @@ Tests the pure algorithm functions in utils/price_window.py:
 - calculate_window_statistics
 """
 
-from __future__ import annotations
-
 from datetime import UTC, datetime, timedelta
 
 from custom_components.energy_price_planner.utils.price_window import (

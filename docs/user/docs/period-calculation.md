@@ -153,7 +153,7 @@ Result: Continuous period 00:00-01:15 instead of split periods
 
 </details>
 
-**How it works:** The algorithm looks at 3 intervals before and after each price point, calculates an expected trend, and flags prices that deviate significantly. On flat days (low price variation), smoothing is more conservative; on volatile days, it's more aggressive. Daily minimum and maximum prices are never smoothed — they serve as reference points for period detection.
+**How it works:** The algorithm looks at 3 intervals before and after each price point, calculates an expected trend, and flags prices that deviate significantly. On flat days (low price variation), smoothing is more conservative; on volatile days, it's more aggressive. Only spikes against the period's direction are smoothed: an expensive interval inside a cheap period, or a cheap interval inside a peak. A cheaper interval in a best price period, or a more expensive one in a peak, already belongs there and is left alone. Daily minimum and maximum prices are never smoothed — they serve as reference points for period detection.
 
 **Important:**
 -   Original prices are always preserved in all statistics (min/max/avg show real values)
@@ -310,7 +310,8 @@ flowchart LR
 - Each day is evaluated independently — a day that already has enough periods is skipped
 - On **flat days** (price variation < 10%), the target is automatically reduced to 1 period
 - Hard limit: flex never exceeds 50%
-- The `relaxation_active` and `relaxation_level` attributes show if and how relaxation was applied
+- A period found next to or over an existing period does not replace it: the existing period only grows by the neighboring intervals priced close to its own average
+- The `relaxation_active` and `relaxation_level` attributes show if and how relaxation was applied; for a period that grew, they describe the larger part of it
 
 **See [Relaxation Guide](period-relaxation.md)** for a deep dive.
 
@@ -456,11 +457,11 @@ best_price_max_level: cheap    # Only show if at least one interval is CHEAP
 
 **ℹ️ Volatility Thresholds:** The level filter also supports volatility-based levels (`volatility_low`, `volatility_medium`, `volatility_high`). These use **fixed internal thresholds** (LOW < 10%, MEDIUM < 20%, HIGH ≥ 20%) that are separate from the sensor volatility thresholds you configure in the UI. This separation ensures that changing sensor display preferences doesn't affect period calculation behavior.
 
-#### Gap Tolerance (for Level Filter)
+#### Gap Tolerance
 
-**What:** Allow some "mediocre" intervals within an otherwise good period
-**Default:** 0 (strict)
-**Range:** 0-10
+**What:** Allow some "mediocre" intervals within an otherwise good period: intervals one price level off the level filter, and intervals no more than 3 % beyond the flexibility setting (one relaxation step) that still keep the minimum distance from the daily average. The second kind is bridged with or without a level filter, so a single interval a fraction of a cent below the threshold no longer splits a period in two. Gaps at the end of a period are never added.
+**Default:** 1
+**Range:** 0-8
 
 <details>
 <summary>Show YAML: Gap Tolerance</summary>
@@ -640,9 +641,9 @@ automation:
 
 ### Fewer Periods Than Configured
 
-**Symptom:** You configured `min_periods_best: 2` or `min_periods_peak: 2` but the sensor shows fewer periods on some days, and the attributes contain `flat_days_detected: 1` or `relaxation_incomplete: true`.
+**Symptom:** You configured `min_periods_best: 2` or `min_periods_peak: 2` but the sensor shows fewer periods on some days, and the attributes show `flat_days_detected: 1` or `relaxation_incomplete: true`.
 
-**If `flat_days_detected` is present:**
+**If `flat_days_detected` is above 0:**
 
 This is **expected behavior** on days with very uniform electricity prices. When prices vary by less than ~10% across the day (e.g. on sunny spring days with high solar generation), there is no meaningful second "cheap window" or second "expensive peak" – all hours are equally priced. The integration automatically reduces the target to 1 period for that day. This applies to both Best Price and Peak Price periods.
 
@@ -665,7 +666,7 @@ flat_days_detected: 1    # No distinct peaks today → 1 period is the right ans
 
 You don't need to change anything. This is the integration protecting you from artificial periods.
 
-**If `relaxation_incomplete` is present (without `flat_days_detected`):**
+**If `relaxation_incomplete` is `true` (and `flat_days_detected` is 0):**
 
 Relaxation tried all configured attempts but couldn't reach your target. Options:
 
@@ -740,7 +741,7 @@ Relaxation tried all configured attempts but couldn't reach your target. Options
 
 **Common Solutions:**
 
-1. **If using level filter, add gap tolerance**
+1. **Raise the gap tolerance**
   <details>
   <summary>Show YAML example (level gap tolerance)</summary>
 
@@ -784,20 +785,21 @@ price_mean: 18.5                     # Arithmetic mean price in the period
 price_median: 18.3                   # Median price in the period
 rating_level: "LOW"                  # All intervals have LOW rating
 
-# Relaxation info (shows if filter loosening was needed):
-relaxation_active: true              # This day needed relaxation
+# Relaxation info (whether filter loosening was needed):
+relaxation_active: true              # This period needed relaxation (false and level null without it)
 relaxation_level: "price_diff_18.0%+level_any"  # Found at 18% flex, level filter removed
 
 # Calculation summary (always shown – diagnostic overview of this calculation run):
 min_periods_configured: 2           # What you configured as target
 period_count_today: 2               # How many periods are scheduled today
 period_count_tomorrow: 2            # How many periods are scheduled tomorrow (when data available)
+flat_days_detected: 1               # Days where prices were so flat that 1 period is enough (0 if none)
+relaxation_incomplete: true         # Some days couldn't reach the configured target (false otherwise)
 
 # Optional (only shown when relevant):
 period_interval_smoothed_count: 2    # Number of price spikes smoothed
 period_interval_level_gap_count: 1   # Number of "mediocre" intervals tolerated
-flat_days_detected: 1               # Days where prices were so flat that 1 period is enough
-relaxation_incomplete: true         # Some days couldn't reach the configured target
+period_interval_flex_gap_count: 1    # Number of intervals up to 3 % beyond flexibility tolerated
 ```
 
 </details>
@@ -846,7 +848,7 @@ When prices barely change across the day – typically a variation of less than 
 
 **`relaxation_incomplete`**
 
-This flag appears when even after all relaxation attempts, at least one day could not reach the configured minimum number of periods:
+This flag is `true` when even after all relaxation attempts, at least one day could not reach the configured minimum number of periods:
 
 <details>
 <summary>Show YAML: Relaxation Incomplete Attribute</summary>
@@ -920,9 +922,10 @@ automation:
         entity_id: binary_sensor.<home_name>_best_price_period
         to: "on"
     condition:
-      - condition: numeric_state
-        entity_id: sensor.<home_name>_today_s_price_volatility
-        above: 15  # Only act if volatility > 15%
+      - condition: template
+        value_template: >
+          {{ state_attr('sensor.<home_name>_today_s_price_volatility', 'price_volatility')
+             in ['high', 'very_high'] }}
     action:
       - service: switch.turn_on
         entity_id: switch.dishwasher

@@ -1,7 +1,5 @@
 """Interval attribute builders for Energy Price Planner sensors."""
 
-from __future__ import annotations
-
 from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING, Any
 from weakref import WeakKeyDictionary
@@ -21,7 +19,7 @@ from custom_components.energy_price_planner.const import (
 from custom_components.energy_price_planner.coordinator.helpers import get_intervals_for_day_offsets
 from custom_components.energy_price_planner.entity_utils import add_icon_color_attribute, get_rolling_hour_window
 from custom_components.energy_price_planner.sensor.definitions import ROLLING_HOUR_SENSOR_WINDOWS
-from custom_components.energy_price_planner.sensor.helpers import aggregate_average_data, aggregate_level_data
+from custom_components.energy_price_planner.sensor.helpers import aggregate_average_data
 from custom_components.energy_price_planner.utils.average import clock_hour_bounds, clock_hour_key
 from custom_components.energy_price_planner.utils.day_outlook import (
     DAY_PART_HOURS,
@@ -32,6 +30,7 @@ from custom_components.energy_price_planner.utils.day_outlook import (
     known_starts,
 )
 from custom_components.energy_price_planner.utils.price import (
+    aggregate_level_data,
     calculate_volatility_with_cv,
     find_level_run_times,
     find_price_data_for_interval,

@@ -2,9 +2,11 @@
 
 This guide showcases the different chart configurations available through the `tibber_prices.get_apexcharts_yaml` action.
 
-> **Looking for the simplest way?** The integration's own **[Chart Card](dashboard-cards.md#chart-card)** draws the price curve with nothing to install. ApexCharts stays the choice when you already use it a lot and want your price charts to look like your other charts.
+:::caution ApexCharts Card is no longer maintained
+ApexCharts Card has been [archived](https://github.com/RomRider/apexcharts-card) since December 2026 and gets no more fixes, so we no longer recommend starting with it. For new dashboards, use the integration's own **[Chart Card](dashboard-cards.md#chart-card)**. The generator stays as a starting point for existing setups.
+:::
 
-> **Quick Start:** Call the action with your desired parameters, copy the generated YAML, and paste it into your Lovelace dashboard!
+> **Quick Start for existing ApexCharts setups:** Call the action with your desired parameters, copy the generated YAML, and paste it into your Lovelace dashboard!
 
 > **Using another card or integration?** See **[Third-Party Cards & Integrations](chart-third-party.md)**.
 
@@ -142,7 +144,7 @@ data:
 Looks like **Today**, with tomorrow's data. `day: yesterday` works the same way.
 
 :::tip Hide the chart until the data is there
-Wrap the card in a `visibility` condition on the **Tomorrow's Data Available** binary sensor (`tomorrow_data_available`), so the dashboard doesn't show an empty chart in the morning.
+Wrap the card in a `visibility` condition on the **Tomorrow's Data Available** binary sensor (`tomorrow_data_available`), so the dashboard doesn't show an empty chart in the morning. It turns on only once all of tomorrow's prices are there.
 :::
 
 ---
@@ -305,8 +307,8 @@ The examples above enable it for **Today**, **Tomorrow** and **2 days**. For **O
 <summary>Show shell command: Prerequisite for All Modes</summary>
 
   ```bash
-  # Install via HACS
-  HACS → Frontend → Search "ApexCharts Card" → Download
+  # Install from the Marketplace
+  Settings → Marketplace → Search "ApexCharts Card" → Download
   ```
 
 </details>
@@ -318,8 +320,8 @@ The examples above enable it for **Today**, **Tomorrow** and **2 days**. For **O
 <summary>Show shell command: Config Template Card</summary>
 
   ```bash
-  # Install via HACS
-  HACS → Frontend → Search "Config Template Card" → Download
+  # Install from the Marketplace
+  Settings → Marketplace → Search "Config Template Card" → Download
   ```
 
 </details>
@@ -371,7 +373,7 @@ apex_config:
 
 ### Switching Between Modes with Tabs
 
-Instead of placing several charts below each other, put them into tabs. **[TabDeck Card](https://github.com/tempus2016/tabdeck-card)** (HACS) supports per-tab visibility, so the **Tomorrow** tab only appears once tomorrow's prices exist:
+Instead of placing several charts below each other, put them into tabs. **[TabDeck Card](https://github.com/tempus2016/tabdeck-card)** (Marketplace) supports per-tab visibility, so the **Tomorrow** tab only appears once tomorrow's prices exist:
 
 <details>
 <summary>Show YAML: Chart Modes as Tabs</summary>

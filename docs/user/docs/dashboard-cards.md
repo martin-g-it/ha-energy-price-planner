@@ -168,7 +168,7 @@ In a sections view the tile takes one row and the gauge and clock four and five,
 
 ## Chart Card
 
-**Tibber Prices Chart** draws the price curve, and you read it by moving a cursor across it: the price, its time and how it relates to the average appear in the line on top, never under your finger. It reads the prices the integration already has, so it draws at once, and like the other cards it comes with the integration. It's the integration's own answer to the ApexCharts dashboard: the same zoom levels as tabs, without anything to install (ApexCharts stays available, see **[Charts](chart-examples.md)**).
+**Tibber Prices Chart** draws the price curve, and you read it by moving a cursor across it: the price, its time and how it relates to the average appear in the line on top, never under your finger. It reads the prices the integration already has, so it draws at once, and like the other cards it comes with the integration. It's the integration's own answer to the ApexCharts dashboard: the same zoom levels as tabs, without anything to install (ApexCharts stays available for existing setups, see **[Charts](chart-examples.md)**).
 
 ![Chart card: the price curve with the price in the line on top, a style switch, and below one card with the price in a ring and one with only the outlook](/img/cards/chart.jpg#gh-light-mode-only)
 ![Chart card: the price curve with the price in the line on top, a style switch, and below one card with the price in a ring and one with only the outlook](/img/cards/chart-dark.jpg#gh-dark-mode-only)
@@ -199,6 +199,7 @@ today: # Optional: a view's own options, the same keys as all_views
   resolution: quarter_hour
 units: { header: full, tag: full, axis: none } # Optional, per place: full (ct/kWh), currency (ct) or none
 axis_decimals: auto # Optional: decimals of the price axis: auto (one in €/kr, none in ct/øre) or 0–3
+price_decimals: auto # Optional: decimals of the prices in the head and on the curve: auto (one decimal from 10 on, else two), entity (as set for the price entity) or 0–4
 axis_title_x: false # Optional: "Time" under the hours
 axis_title_y: false # Optional: "Price" up the price axis
 grid_line_width: 0.75 # Optional: the price lines, in px (0: none)
@@ -224,13 +225,13 @@ tap_action: # Optional, on the card's top line (the curve is the cursor's)
 
 **Views and resolution:** each view is a tab under the curve. **Outlook** starts two hours before now and runs to the end of the known prices, **Today**, **Tomorrow** and **Yesterday** show one day, **2 days** today and tomorrow. Each shows 15-minute prices or hourly averages, or offers a **15 min | 60 min** switch in the chart (`resolution`). The resolution you pick holds for all views until you reload the page, and both share one scale, so switching never makes the curve jump.
 
-**Until tomorrow's prices are in** (`tomorrow_pending`, right under the views in the editor): the **Tomorrow** tab says when they usually come, stays away, or makes way for **Yesterday** until then. You don't need to list Yesterday in the views for that: it shows up before Today (in order of time) and goes again once tomorrow's prices arrive.
+**Until tomorrow's prices are in** (`tomorrow_pending`, right under the views in the editor): the **Tomorrow** tab says when they usually come, stays away, or makes way for **Yesterday** until then. You don't need to list Yesterday in the views for that: it shows up before Today (in order of time) and goes again once tomorrow's prices arrive. Tomorrow's prices count as in once the whole day is there, the moment **Tomorrow's Data Available** (`tomorrow_data_available`) turns on; a day Tibber delivered only in part still waits.
 
 **Styles:** a style is a line color (`level`: the price level's colors; `average`: like the area; `single`: one color) and an area (`level`, or below and above an average: of all prices shown, `average_shown`, as in Tibber's app, or of each day, `average_day`), with or without the dashed average line. List several under `styles` and switch on **Switchable in the card** (`style_switch`): two styles get small buttons in the chart, more a menu. The editor shows a preview of each.
 
 **Every view its own:** **All views** sets what every view does; each view's panel can override it (empty fields follow **All views**). The editor shows the values in effect and saves only what you change.
 
-**Lines, axes and colors:** the price lines and the day line are thin and grey by default; their thickness and strength are a share of the text color, so one value suits light and dark themes. Midnight on the time axis is bold, and a soft shade off the day line falls towards the other day. The axes can carry titles and the unit; the price axis has as many decimals as fit the unit unless you set them. **Line colors**, **Area colors** and **Day colors** take colors of your own per state, for light and dark separately; empty means the theme's.
+**Lines, axes and colors:** the price lines and the day line are thin and grey by default; their thickness and strength are a share of the text color, so one value suits light and dark themes. Midnight on the time axis is bold, and a soft shade off the day line falls towards the other day. The axes can carry titles and the unit; the price axis has as many decimals as fit the unit unless you set them. The prices in the head, at the cursor and on the curve (the day's lowest, highest and average price) have one decimal from 10 on (as in ct and øre) and two below (as in € and kr); **Decimals of the prices** (`price_decimals`) sets a fixed number, or **As the price entity** takes as many as **Current Electricity Price** (`current_interval_price`) shows in Home Assistant (set under the entity's display precision). **Line colors**, **Area colors** and **Day colors** take colors of your own per state, for light and dark separately; empty means the theme's.
 
 **Tap and windows:** the card's actions run on its top line (the curve is the cursor's). **Tap opens** (`tap_opens: forecast`) opens the forecast card in a window; see **[Cards inside cards](#cards-inside-cards)**.
 

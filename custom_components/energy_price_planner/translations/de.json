@@ -3,9 +3,12 @@
     "step": {
       "account_choice": {
         "title": "Konto wählen",
-        "description": "Du kannst ein weiteres Zuhause aus einem bestehenden Tibber-Konto hinzufügen oder einen neuen API-Token für ein anderes Konto eingeben.",
+        "description": "Du kannst ein weiteres Zuhause aus einem bestehenden Nord Pool-Konto hinzufügen oder einen neuen API-Token für ein anderes Konto eingeben.",
         "data": {
           "account_choice": "Konto"
+        },
+        "data_description": {
+          "account_choice": "Füge ein Zuhause aus einem bereits eingerichteten Nord Pool-Konto hinzu, oder gib einen Token für ein anderes Konto ein."
         },
         "submit": "Weiter →"
       },
@@ -15,6 +18,9 @@
         "data": {
           "access_token": "API-Zugriffstoken"
         },
+        "data_description": {
+          "access_token": "Dein persönlicher Zugriffstoken von der oben verlinkten Nord Pool-Entwicklerseite."
+        },
         "submit": "Token validieren"
       },
       "user": {
@@ -22,12 +28,18 @@
         "data": {
           "access_token": "API-Zugriffstoken"
         },
+        "data_description": {
+          "access_token": "Dein persönlicher Zugriffstoken von der oben verlinkten Nord Pool-Entwicklerseite."
+        },
         "submit": "Token validieren"
       },
       "select_home": {
         "description": "Wähle ein Zuhause, um Preisinformationen und Bewertungen abzurufen.",
         "data": {
           "home_id": "Zuhause"
+        },
+        "data_description": {
+          "home_id": "Das Zuhause, dessen Preise dieser Eintrag zeigt. Für ein weiteres Zuhause fügst du die Integration erneut hinzu."
         },
         "title": "Wähle ein Zuhause",
         "submit": "Zuhause auswählen"
@@ -37,33 +49,41 @@
         "data": {
           "home_id": "Zuhause-ID"
         },
+        "data_description": {
+          "home_id": "Das Zuhause, dessen Preise dieser Eintrag zeigt. Für ein weiteres Zuhause fügst du die Integration erneut hinzu."
+        },
         "title": "Wähle ein Zuhause",
         "submit": "Zuhause auswählen"
       },
       "reauth_confirm": {
-        "title": "Tibber Preis-Integration erneut authentifizieren",
-        "description": "Der Zugriffstoken für Tibber ist nicht mehr gültig. Bitte gib einen neuen API-Zugriffstoken ein, um diese Integration weiter zu nutzen.\n\nUm einen neuen API-Zugriffstoken zu generieren, besuche [{tibber_url}]({tibber_url}).",
+        "title": "Nord Pool Preis-Integration erneut authentifizieren",
+        "description": "Der Zugriffstoken für Nord Pool ist nicht mehr gültig. Bitte gib einen neuen API-Zugriffstoken ein, um diese Integration weiter zu nutzen.\n\nUm einen neuen API-Zugriffstoken zu generieren, besuche [{tibber_url}]({tibber_url}).",
         "data": {
           "access_token": "API-Zugriffstoken"
+        },
+        "data_description": {
+          "access_token": "Ein neuer persönlicher Zugriffstoken von der oben verlinkten Nord Pool-Entwicklerseite. Deine Zuhause, Entitäten und Einstellungen bleiben, wie sie sind."
         },
         "submit": "Token aktualisieren"
       }
     },
     "error": {
-      "auth": "Der Tibber Zugangstoken ist ungültig.",
-      "connection": "Verbindung zu Tibber nicht möglich. Bitte überprüfe deine Internetverbindung.",
+      "auth": "Der Nord Pool Zugangstoken ist ungültig.",
+      "connection": "Verbindung zu Nord Pool nicht möglich. Bitte überprüfe deine Internetverbindung.",
+      "rate_limited": "Nord Pool begrenzt gerade die Anzahl der Anfragen. Deine Verbindung ist in Ordnung; warte ein paar Minuten und versuche es dann erneut.",
+      "service_error": "Nord Pool ist erreichbar, hat aber mit einem Fehler geantwortet. Das ist meist ein vorübergehendes Problem bei Nord Pool; versuche es in ein paar Minuten erneut.",
       "unknown": "Ein unerwarteter Fehler ist aufgetreten. Bitte überprüfe die Logs für Details.",
       "cannot_connect": "Verbindung fehlgeschlagen",
       "invalid_access_token": "Ungültiges Zugriffstoken",
-      "missing_homes": "Der neue Zugriffstoken hat keinen Zugriff auf alle konfigurierten Zuhause. Bitte verwende einen Zugriffstoken, der Zugriff auf die gleichen Tibber-Zuhause hat.",
+      "missing_homes": "Der neue Zugriffstoken hat keinen Zugriff auf dieses Zuhause. Verwende einen Zugriffstoken des Nord Pool-Kontos, zu dem das Zuhause gehört.",
       "home_already_configured": "Dieses Zuhause ist bereits in einem anderen Eintrag konfiguriert. Jedes Zuhause kann nur einmal konfiguriert werden.",
-      "no_active_subscription": "Dieses Zuhause hat keinen aktiven Tibber-Vertrag. Nur Häuser mit aktivem Stromvertrag können zu Home Assistant hinzugefügt werden.",
-      "subscription_expired": "Der Tibber-Vertrag für dieses Zuhause ist abgelaufen. Nur Häuser mit aktivem oder zukünftigem Stromvertrag können zu Home Assistant hinzugefügt werden.",
-      "future_subscription_warning": "Hinweis: Der Tibber-Vertrag für dieses Zuhause hat noch nicht begonnen. Die Funktionalität ist möglicherweise eingeschränkt, bis der Vertrag aktiv wird."
+      "no_active_subscription": "Dieses Zuhause hat keinen aktiven Nord Pool-Vertrag. Nur Häuser mit aktivem Stromvertrag können zu Home Assistant hinzugefügt werden.",
+      "subscription_expired": "Der Nord Pool-Vertrag für dieses Zuhause ist abgelaufen. Nur Häuser mit aktivem oder zukünftigem Stromvertrag können zu Home Assistant hinzugefügt werden.",
+      "future_subscription_warning": "Hinweis: Der Nord Pool-Vertrag für dieses Zuhause hat noch nicht begonnen. Die Funktionalität ist möglicherweise eingeschränkt, bis der Vertrag aktiv wird."
     },
     "abort": {
-      "already_configured": "Alle verfügbaren Tibber-Zuhause sind bereits konfiguriert. Jedes Zuhause kann nur einmal konfiguriert werden.",
-      "entry_not_found": "Tibber-Konfigurationseintrag nicht gefunden.",
+      "already_configured": "Alle verfügbaren Nord Pool-Zuhause sind bereits konfiguriert. Jedes Zuhause kann nur einmal konfiguriert werden.",
+      "entry_not_found": "Nord Pool-Konfigurationseintrag nicht gefunden.",
       "setup_complete": "Einrichtung abgeschlossen! Du kannst zusätzliche Optionen für Energy Price Planner in den Integrationsoptionen nach Schließen dieses Dialogs ändern.",
       "reauth_successful": "Neuauthentifizierung erfolgreich. Die Integration wurde mit dem neuen Zugriffstoken aktualisiert."
     }
@@ -85,7 +105,9 @@
     "override_field_label_peak_price_min_distance_from_avg": "Mindestabstand",
     "override_field_label_enable_min_periods_peak": "Mindestzahl erreichen",
     "override_field_label_min_periods_peak": "Mindestperioden",
-    "override_field_label_relaxation_attempts_peak": "Lockerungsversuche"
+    "override_field_label_relaxation_attempts_peak": "Lockerungsversuche",
+    "chart_data_export_status_enabled": "✅ **Status: Sensor ist aktiviert**\n\nDer Sensor **Diagramm-Datenexport** ist aktiv und stellt seine Daten als Attribute bereit. Standardmäßig exportiert er heute und morgen in 15-Minuten-Intervallen, nur Preise.\n\n**Andere Daten:** Rufe die Aktion `energy_price_planner.get_chartdata` auf, die jeden Parameter pro Aufruf nimmt. Der `chart_export`-Block in der `configuration.yaml` ist abgekündigt.",
+    "chart_data_export_status_disabled": "❌ **Status: Sensor ist deaktiviert**\n\n**Sensor aktivieren:**\n\n1. Öffne **Einstellungen > Geräte & Dienste > Energy Price Planner**\n2. Wähle dein Zuhause und suche **Diagramm-Datenexport** im Diagnosebereich\n3. Aktiviere den Sensor"
   },
   "config_subentries": {
     "time_travel": {
@@ -93,18 +115,20 @@
       "initiate_flow": {
         "user": "Zeitreise-Ansicht erstellen"
       },
-      "title": "Zeitreise-Ansicht erstellen",
       "step": {
         "user": {
           "title": "Versatzmodus wählen",
           "description": "Wie soll diese Zeitreise-Ansicht ihr Datum bestimmen?\n\n**Eine Anzahl Tage zurück** verschiebt um eine feste Anzahl Tage – praktisch, um Automationen an einem kürzlich vergangenen Tag zu proben.\n\n**Dasselbe Datum in einem früheren Jahr** vergleicht Gleiches mit Gleichem über Jahre hinweg (z. B. letztes Weihnachten).",
           "data": {
             "virtual_time_offset_mode": "Versatzmodus"
+          },
+          "data_description": {
+            "virtual_time_offset_mode": "Eine feste Anzahl Tage zurück, oder dasselbe Datum in einem früheren Jahr."
           }
         },
         "offset": {
           "title": "Zeitreise-Ansicht konfigurieren",
-          "description": "Lege fest, wie weit diese Ansicht zurückreist und wie sie sich verhält.\n\nViertelstündliche Preise gibt es ab {earliest_date}, derzeit sind also höchstens **{max_days} Tage** möglich (**{max_years} Jahr(e)** im Jahresmodus).\n\n**Empfehlung:** mindestens 2 Tage, damit sich die Ansicht nicht mit den „Gestern\"-Entitäten des Live-Geräts überschneidet.\n\n**Verfügbarkeit:** Tibbers Historie ist nicht unbegrenzt. Jenseits von etwa {retention_days} Tagen findet eine Ansicht möglicherweise nichts und ihre Entitäten bleiben nicht verfügbar.",
+          "description": "Lege fest, wie weit diese Ansicht zurückreist und wie sie sich verhält.\n\nViertelstündliche Preise gibt es ab {earliest_date}, derzeit sind also höchstens **{max_days} Tage** möglich (**{max_years} Jahr(e)** im Jahresmodus).\n\n**Empfehlung:** mindestens 2 Tage, damit sich die Ansicht nicht mit den „Gestern\"-Entitäten des Live-Geräts überschneidet.\n\n**Verfügbarkeit:** Nord Pools Historie ist nicht unbegrenzt. Jenseits von etwa {retention_days} Tagen findet eine Ansicht möglicherweise nichts und ihre Entitäten bleiben nicht verfügbar.",
           "data": {
             "virtual_time_offset_days": "Tage zurück",
             "virtual_time_offset_years": "Jahre zurück",
@@ -114,17 +138,17 @@
             "headless": "Headless (nur Diagnose-Sensoren)"
           },
           "data_description": {
-            "virtual_time_offset_days": "Wie viele Tage zurückgereist wird. Aktuell auf {max_days} Tage begrenzt, weil Tibber nicht mehr viertelstündliche Daten hat.",
+            "virtual_time_offset_days": "Wie viele Tage zurückgereist wird. Aktuell auf {max_days} Tage begrenzt, weil Nord Pool nicht mehr viertelstündliche Daten hat.",
             "virtual_time_offset_years": "Wie viele Jahre zurückgereist wird, auf denselben Monat und Tag. Am 29. Februar ist die Ansicht in Nicht-Schaltjahren nicht verfügbar, statt ein benachbartes Datum zu zeigen.",
             "time_offset": "Optionale Feinjustierung in Stunden und Minuten, zusätzlich zum Versatz oben abgezogen. Sekunden werden ignoriert.",
             "realistic_tomorrow": "Bildet den ursprünglichen Tagesverlauf nach: Die Preise für morgen bleiben verborgen, bis die Uhr der Ansicht die Veröffentlichungsstunde erreicht. Ausschalten, um immer den vollen historischen Bereich zu zeigen.",
-            "tomorrow_arrival_hour": "Die Stunde, ab der die Preise für morgen erscheinen. Tibber veröffentlicht sie gegen 13:00 Ortszeit.",
+            "tomorrow_arrival_hour": "Die Stunde, ab der die Preise für morgen erscheinen. Nord Pool veröffentlicht sie gegen 13:00 Ortszeit.",
             "headless": "Erzeugt keine Preis-Entitäten für diese Ansicht. Die Daten werden trotzdem abgerufen und bleiben über die Dienste und Diagramme verfügbar – sinnvoll für Vergleichsansichten, die sonst Dutzende Entitäten anlegen würden."
           }
         },
         "reconfigure": {
           "title": "Zeitreise-Ansicht neu konfigurieren",
-          "description": "Versatz und Verhalten dieser Ansicht ändern. Der Versatzmodus bleibt bestehen – lege eine zweite Ansicht an, um einen anderen Modus zu vergleichen.\n\n**Zeigt derzeit:** {preview}\n\n**Verfügbarkeit:** Tibbers Historie ist nicht unbegrenzt. Jenseits von etwa {retention_days} Tagen findet eine Ansicht möglicherweise nichts und ihre Entitäten bleiben nicht verfügbar.",
+          "description": "Versatz und Verhalten dieser Ansicht ändern. Der Versatzmodus bleibt bestehen – lege eine zweite Ansicht an, um einen anderen Modus zu vergleichen.\n\n**Zeigt derzeit:** {preview}\n\n**Verfügbarkeit:** Nord Pools Historie ist nicht unbegrenzt. Jenseits von etwa {retention_days} Tagen findet eine Ansicht möglicherweise nichts und ihre Entitäten bleiben nicht verfügbar.",
           "data": {
             "virtual_time_offset_days": "Tage zurück",
             "virtual_time_offset_years": "Jahre zurück",
@@ -134,18 +158,18 @@
             "headless": "Headless (nur Diagnose-Sensoren)"
           },
           "data_description": {
-            "virtual_time_offset_days": "Wie viele Tage zurückgereist wird. Aktuell auf {max_days} Tage begrenzt, weil Tibber nicht mehr viertelstündliche Daten hat.",
+            "virtual_time_offset_days": "Wie viele Tage zurückgereist wird. Aktuell auf {max_days} Tage begrenzt, weil Nord Pool nicht mehr viertelstündliche Daten hat.",
             "virtual_time_offset_years": "Wie viele Jahre zurückgereist wird, auf denselben Monat und Tag. Am 29. Februar ist die Ansicht in Nicht-Schaltjahren nicht verfügbar, statt ein benachbartes Datum zu zeigen.",
             "time_offset": "Optionale Feinjustierung in Stunden und Minuten, zusätzlich zum Versatz oben abgezogen. Sekunden werden ignoriert.",
             "realistic_tomorrow": "Bildet den ursprünglichen Tagesverlauf nach: Die Preise für morgen bleiben verborgen, bis die Uhr der Ansicht die Veröffentlichungsstunde erreicht. Ausschalten, um immer den vollen historischen Bereich zu zeigen.",
-            "tomorrow_arrival_hour": "Die Stunde, ab der die Preise für morgen erscheinen. Tibber veröffentlicht sie gegen 13:00 Ortszeit.",
+            "tomorrow_arrival_hour": "Die Stunde, ab der die Preise für morgen erscheinen. Nord Pool veröffentlicht sie gegen 13:00 Ortszeit.",
             "headless": "Erzeugt keine Preis-Entitäten für diese Ansicht. Die Daten werden trotzdem abgerufen und bleiben über die Dienste und Diagramme verfügbar – sinnvoll für Vergleichsansichten, die sonst Dutzende Entitäten anlegen würden."
           }
         }
       },
       "error": {
         "no_time_offset": "Eine Ansicht ohne Versatz würde genau das zeigen, was das Live-Gerät schon zeigt. Wähle, wie weit sie zurückreisen soll, oder ergänze einen Zeitversatz.",
-        "before_quarter_hourly": "**Für dieses Datum gibt es keine viertelstündlichen Preisdaten.**\n\nTibber hat am {earliest_date} auf viertelstündliche Preise umgestellt; diese Ansicht hätte nichts anzuzeigen. Bitte einen kleineren Versatz wählen."
+        "before_quarter_hourly": "**Für dieses Datum gibt es keine viertelstündlichen Preisdaten.**\n\nNord Pool hat am {earliest_date} auf viertelstündliche Preise umgestellt; diese Ansicht hätte nichts anzuzeigen. Bitte einen kleineren Versatz wählen."
       },
       "abort": {
         "already_configured": "**Eine Zeitreise-Ansicht mit diesem exakten Zeitversatz existiert bereits.**\n\nBitte wähle einen anderen Versatz.",
@@ -212,8 +236,8 @@
         "submit": "↩ Speichern & Zurück"
       },
       "price_level": {
-        "title": "🏷️ Preisniveau-Einstellungen (von Tibber API)",
-        "description": "**Konfiguriere die Stabilisierung für Tibbers Preisniveau-Klassifizierung (sehr günstig/günstig/normal/teuer/sehr teuer).**\n\nTibbers API liefert ein Preisniveau-Feld für jedes Intervall. Diese Einstellung glättet kurze Schwankungen, um Instabilität in Automatisierungen zu verhindern.{entity_warning}",
+        "title": "🏷️ Preisniveau-Einstellungen (von Nord Pool API)",
+        "description": "**Konfiguriere die Stabilisierung für Nord Pools Preisniveau-Klassifizierung (sehr günstig/günstig/normal/teuer/sehr teuer).**\n\nNord Pools API liefert ein Preisniveau-Feld für jedes Intervall. Diese Einstellung glättet kurze Schwankungen, um Instabilität in Automatisierungen zu verhindern.{entity_warning}",
         "data": {
           "price_level_gap_tolerance": "Gap-Toleranz"
         },
@@ -237,7 +261,7 @@
             "data_description": {
               "best_price_min_period_length": "Mindestdauer für einen Zeitraum um als 'Bestpreis' zu gelten. Längere Zeiträume sind praktischer für Geräte wie Geschirrspüler oder Wärmepumpen. Bestpreis-Zeiträume benötigen mindestens 60 Minuten (vs. 30 Minuten für Spitzenlast-Warnungen), da sie aussagekräftige Zeitfenster für die Verbrauchsplanung bieten sollten.",
               "best_price_max_level": "Nur Bestpreis-Zeiträume anzeigen, wenn sie Intervalle mit Preisniveaus ≤ dem ausgewählten Wert enthalten. Beispiel: Auswahl '**Günstig**' bedeutet, der Zeitraum muss mindestens ein '**Sehr günstig**' oder '**Günstig**' Intervall enthalten. Dies stellt sicher, dass 'Bestpreis'-Zeiträume nicht nur relativ billig für den Tag sind, sondern auch absolut günstig. Wähle '**Alle**' um Bestpreise unabhängig vom absoluten Preisniveau anzuzeigen.",
-              "best_price_max_level_gap_count": "Maximale Anzahl aufeinanderfolgender Intervalle, die um genau eine Preisstufe vom erforderlichen Niveau abweichen dürfen. Beispiel: Mit '**Günstig**'-Filter und Lückenzähler 1 wird eine Sequenz '**Günstig**, **Günstig**, **Normal**, **Günstig**' akzeptiert (**Normal** ist eine Stufe über **Günstig**). Dies verhindert, dass Zeiträume durch gelegentliche Niveauabweichungen aufgeteilt werden. **Hinweis:** Lückentoleranz erfordert Zeiträume ≥90 Minuten (6 Intervalle), um Ausreißer effektiv zu erkennen. Standard: 0 (strikte Filterung, keine Toleranz)."
+              "best_price_max_level_gap_count": "Maximale Anzahl aufeinanderfolgender Intervalle, die um genau eine Preisstufe vom erforderlichen Niveau abweichen dürfen. Beispiel: Mit '**Günstig**'-Filter und Lückenzähler 1 wird eine Sequenz '**Günstig**, **Günstig**, **Normal**, **Günstig**' akzeptiert (**Normal** ist eine Stufe über **Günstig**). Dies verhindert, dass Zeiträume durch gelegentliche Niveauabweichungen aufgeteilt werden. **Hinweis:** Für Niveauabweichungen erfordert die Lückentoleranz Zeiträume ≥90 Minuten (6 Intervalle), um Ausreißer effektiv zu erkennen. Dieselbe Toleranz überbrückt auch Intervalle höchstens 3 % jenseits der eingestellten Flexibilität, die noch den Mindestabstand zum Tagesdurchschnitt einhalten, mit oder ohne Niveaufilter. Standard: 1."
             }
           },
           "flexibility_settings": {
@@ -302,7 +326,7 @@
             "data_description": {
               "peak_price_min_period_length": "Minimale Dauer, damit ein Zeitraum als 'Spitzenpreis' gilt. Spitzenpreis-Warnungen sind für kürzere Zeiträume zulässig (mindestens 30 Minuten im Vergleich zu 60 Minuten für Bestpreis), da kurze teure Spitzen eine Warnung wert sind, auch wenn sie für die Verbrauchsplanung zu kurz sind.",
               "peak_price_min_level": "Zeigt Spitzenpreis-Zeiträume nur an, wenn sie Intervalle mit Preisniveaus ≥ dem gewählten Wert enthalten. Beispiel: Wahl von '**Teuer**' bedeutet, dass der Zeitraum mindestens ein '**Teuer**' oder '**Sehr teuer**' Intervall haben muss. Dies stellt sicher, dass Spitzenpreis-Zeiträume nicht nur relativ teuer für den Tag sind, sondern tatsächlich teuer in absoluten Zahlen. Wähle '**Beliebig**' um Spitzenpreise unabhängig vom absoluten Preisniveau anzuzeigen.",
-              "peak_price_max_level_gap_count": "Maximale Anzahl aufeinanderfolgender Intervalle, die exakt um eine Niveaustufe vom geforderten Level abweichen dürfen. Beispiel: Bei Filter '**Teuer**' und Lückentoleranz 2 wird die Sequenz '**Teuer**, **Normal**, **Normal**, **Teuer**' akzeptiert (**Normal** ist eine Stufe unter **Teuer**). Dies verhindert, dass Zeiträume durch gelegentliche Niveau-Abweichungen aufgespalten werden. **Hinweis:** Lückentoleranz erfordert Zeiträume ≥90 Minuten (6 Intervalle), um Ausreißer effektiv zu erkennen. Standard: 0 (strenge Filterung, keine Toleranz)."
+              "peak_price_max_level_gap_count": "Maximale Anzahl aufeinanderfolgender Intervalle, die exakt um eine Niveaustufe vom geforderten Level abweichen dürfen. Beispiel: Bei Filter '**Teuer**' und Lückentoleranz 2 wird die Sequenz '**Teuer**, **Normal**, **Normal**, **Teuer**' akzeptiert (**Normal** ist eine Stufe unter **Teuer**). Dies verhindert, dass Zeiträume durch gelegentliche Niveau-Abweichungen aufgespalten werden. **Hinweis:** Für Niveauabweichungen erfordert die Lückentoleranz Zeiträume ≥90 Minuten (6 Intervalle), um Ausreißer effektiv zu erkennen. Dieselbe Toleranz überbrückt auch Intervalle höchstens 3 % jenseits der eingestellten Flexibilität, die noch den Mindestabstand zum Tagesdurchschnitt einhalten, mit oder ohne Niveaufilter. Standard: 1."
             }
           },
           "flexibility_settings": {
@@ -397,16 +421,19 @@
       },
       "reset_to_defaults": {
         "title": "🔄 Auf Werkseinstellungen zurücksetzen",
-        "description": "⚠️ **Warnung:** Dies setzt **ALLE** Einstellungen auf Werkseinstellungen zurück.\n\n**Was wird zurückgesetzt:**\n• Alle Preisbewertungs-Schwellwerte\n• Alle Volatilitäts-Schwellwerte\n• Alle Preistrend-Schwellwerte\n• Alle Einstellungen für Best-Price-Perioden\n• Alle Einstellungen für Peak-Price-Perioden\n• Anzeigeeinstellungen\n• Allgemeine Einstellungen\n\n**Was wird NICHT zurückgesetzt:**\n• Dein Tibber API-Token\n• Ausgewähltes Zuhause\n• Währung\n\n**💡 Tipp:** Nützlich, wenn du nach dem Experimentieren mit Einstellungen neu beginnen möchtest.",
+        "description": "⚠️ **Warnung:** Dies setzt **ALLE** Einstellungen auf Werkseinstellungen zurück.\n\n**Was wird zurückgesetzt:**\n• Alle Preisbewertungs-Schwellwerte\n• Alle Volatilitäts-Schwellwerte\n• Alle Preistrend-Schwellwerte\n• Alle Einstellungen für Best-Price-Perioden\n• Alle Einstellungen für Peak-Price-Perioden\n• Anzeigeeinstellungen\n• Allgemeine Einstellungen\n\n**Was wird NICHT zurückgesetzt:**\n• Dein Nord Pool API-Token\n• Ausgewähltes Zuhause\n• Währung\n\n**💡 Tipp:** Nützlich, wenn du nach dem Experimentieren mit Einstellungen neu beginnen möchtest.",
         "data": {
           "confirm_reset": "Ja, alles auf Werkseinstellungen zurücksetzen"
+        },
+        "data_description": {
+          "confirm_reset": "Lass das Feld leer, um ohne Änderung abzubrechen."
         },
         "submit": "Jetzt zurücksetzen"
       }
     },
     "error": {
-      "auth": "Der Tibber Zugangstoken ist ungültig.",
-      "connection": "Verbindung zu Tibber nicht möglich. Bitte überprüfe deine Internetverbindung.",
+      "auth": "Der Nord Pool Zugangstoken ist ungültig.",
+      "connection": "Verbindung zu Nord Pool nicht möglich. Bitte überprüfe deine Internetverbindung.",
       "unknown": "Ein unerwarteter Fehler ist aufgetreten. Bitte überprüfe die Logs für Details.",
       "cannot_connect": "Verbindung fehlgeschlagen",
       "invalid_access_token": "Ungültiges Zugriffstoken",
@@ -433,7 +460,7 @@
       "invalid_trend_strongly_falling_greater_than_falling": "Stark fallend-Schwelle muss kleiner (negativer) als fallend-Schwelle sein"
     },
     "abort": {
-      "entry_not_found": "Tibber Konfigurationseintrag nicht gefunden.",
+      "entry_not_found": "Nord Pool Konfigurationseintrag nicht gefunden.",
       "reset_cancelled": "Zurücksetzen abgebrochen. Es wurden keine Änderungen an deiner Konfiguration vorgenommen.",
       "reset_successful": "✅ Alle Einstellungen wurden auf Werkseinstellungen zurückgesetzt. Deine Konfiguration ist jetzt wie bei einer frischen Installation.",
       "finished": "Konfiguration abgeschlossen."
@@ -5092,7 +5119,7 @@
         }
       },
       "connection": {
-        "name": "Tibber-API-Verbindung",
+        "name": "Nord Pool-API-Verbindung",
         "state_attributes": {
           "timestamp": {
             "name": "Zeitstempel"
@@ -5367,23 +5394,23 @@
   "issues": {
     "tomorrow_data_missing": {
       "title": "Preisdaten für morgen fehlen für {home_name}",
-      "description": "Die Strompreisdaten für morgen sind nach {warning_hour}:00 Uhr immer noch nicht verfügbar. Das ist ungewöhnlich, da Tibber normalerweise die Preise für morgen am Nachmittag veröffentlicht (ca. 13:00-14:00 Uhr MEZ).\n\nMögliche Ursachen:\n- Tibber hat die Preise für morgen noch nicht veröffentlicht\n- Temporäre API-Probleme\n- Dein Stromanbieter hat die Preise noch nicht an Tibber übermittelt\n\nDieses Problem löst sich automatisch, sobald die Daten für morgen verfügbar sind. Falls dies nach 20:00 Uhr weiterhin besteht, prüfe bitte die Tibber-App oder kontaktiere den Tibber-Support."
+      "description": "Die Strompreisdaten für morgen sind nach {warning_hour}:00 Uhr immer noch nicht verfügbar. Das ist ungewöhnlich, da Nord Pool normalerweise die Preise für morgen am Nachmittag veröffentlicht (ca. 13:00-14:00 Uhr MEZ).\n\nMögliche Ursachen:\n- Nord Pool hat die Preise für morgen noch nicht veröffentlicht\n- Temporäre API-Probleme\n- Dein Stromanbieter hat die Preise noch nicht an Nord Pool übermittelt\n\nDieses Problem löst sich automatisch, sobald die Daten für morgen verfügbar sind. Falls dies nach 20:00 Uhr weiterhin besteht, prüfe bitte die Nord Pool-App oder kontaktiere den Nord Pool-Support."
     },
     "rate_limit_exceeded": {
       "title": "API-Ratenlimit erreicht für {home_name}",
-      "description": "Die Tibber-API hat diese Integration nach {error_count} aufeinanderfolgenden Fehlern ratenlimitiert. Das bedeutet, dass Anfragen zu häufig gestellt werden.\n\nDie Integration wird automatisch mit zunehmenden Verzögerungen erneut versuchen. Dieses Problem löst sich, sobald das Ratenlimit abläuft.\n\nFalls dies mehrere Stunden anhält, überprüfe:\n- Ob mehrere Home Assistant Instanzen denselben API-Token verwenden\n- Ob andere Anwendungen deinen Tibber-API-Token stark nutzen\n- Die Update-Frequenz reduzieren, falls du sie angepasst hast"
+      "description": "Die Nord Pool-API hat diese Integration nach {error_count} aufeinanderfolgenden Fehlern ratenlimitiert. Das bedeutet, dass Anfragen zu häufig gestellt werden.\n\nDie Integration wird automatisch mit zunehmenden Verzögerungen erneut versuchen. Dieses Problem löst sich, sobald das Ratenlimit abläuft.\n\nFalls dies mehrere Stunden anhält, überprüfe:\n- Ob mehrere Home Assistant Instanzen denselben API-Token verwenden\n- Ob andere Anwendungen deinen Nord Pool-API-Token stark nutzen\n- Die Update-Frequenz reduzieren, falls du sie angepasst hast"
     },
     "api_outage": {
-      "title": "Tibber-API nicht erreichbar für {home_name}",
-      "description": "Seit {since} wurden keine aktuellen Preisdaten mehr von Tibber empfangen. Die Integration verwendet weiterhin lokal zwischengespeicherte Preise, sofern verfügbar, sodass deine Sensoren möglicherweise weiterarbeiten - sie können aber unverfügbar werden, wenn der Ausfall andauert (z. B. könnten die Preise für morgen fehlen).\n\nUrsache ist meist ein vorübergehender Tibber-Ausfall oder ein Netzwerkproblem. Die Integration versucht es bei jedem Update-Zyklus automatisch erneut und löst dieses Problem, sobald wieder frische Daten eintreffen.\n\nFalls dies anhält, überprüfe den Tibber-Dienststatus, deine Internetverbindung und ob dein API-Token noch gültig ist (ggf. neu anmelden)."
+      "title": "Nord Pool-API nicht erreichbar für {home_name}",
+      "description": "Seit {since} wurden keine aktuellen Preisdaten mehr von Nord Pool empfangen. Die Integration verwendet weiterhin lokal zwischengespeicherte Preise, sofern verfügbar, sodass deine Sensoren möglicherweise weiterarbeiten - sie können aber unverfügbar werden, wenn der Ausfall andauert (z. B. könnten die Preise für morgen fehlen).\n\nUrsache ist meist ein vorübergehender Nord Pool-Ausfall oder ein Netzwerkproblem. Die Integration versucht es bei jedem Update-Zyklus automatisch erneut und löst dieses Problem, sobald wieder frische Daten eintreffen.\n\nFalls dies anhält, überprüfe den Nord Pool-Dienststatus, deine Internetverbindung und ob dein API-Token noch gültig ist (ggf. neu anmelden)."
     },
     "home_not_found": {
-      "title": "Zuhause {home_name} nicht im Tibber-Konto gefunden",
+      "title": "Zuhause {home_name} nicht im Nord Pool-Konto gefunden",
       "fix_flow": {
         "step": {
           "confirm": {
             "title": "{home_name} entfernen?",
-            "description": "Das in dieser Integration eingerichtete Zuhause (Eintrags-ID: {entry_id}) ist in deinem Tibber-Konto nicht mehr verfügbar. Das passiert meist, wenn:\n- das Zuhause aus deinem Tibber-Konto gelöscht wurde\n- das Zuhause in ein anderes Tibber-Konto verschoben wurde\n- der Zugriff auf dieses Zuhause entzogen wurde\n\nBestätigst du, wird der Eintrag {home_name} aus Home Assistant entfernt, mit seinen Geräten und Entitäten (der aufgezeichnete Verlauf bleibt). Füge das Zuhause neu hinzu, wenn es weiter überwacht werden soll. Kommt es in dein Konto zurück (z. B. weil der Zugriff wiederhergestellt wurde), verschwindet dieser Hinweis von selbst."
+            "description": "Das in dieser Integration eingerichtete Zuhause (Eintrags-ID: {entry_id}) ist in deinem Nord Pool-Konto nicht mehr verfügbar. Das passiert meist, wenn:\n- das Zuhause aus deinem Nord Pool-Konto gelöscht wurde\n- das Zuhause in ein anderes Nord Pool-Konto verschoben wurde\n- der Zugriff auf dieses Zuhause entzogen wurde\n\nBestätigst du, wird der Eintrag {home_name} aus Home Assistant entfernt, mit seinen Geräten und Entitäten (der aufgezeichnete Verlauf bleibt). Füge das Zuhause neu hinzu, wenn es weiter überwacht werden soll. Kommt es in dein Konto zurück (z. B. weil der Zugriff wiederhergestellt wurde), verschwindet dieser Hinweis von selbst."
           }
         }
       }
@@ -5442,6 +5469,10 @@
           }
         }
       }
+    },
+    "deprecated_yaml_chart_export": {
+      "title": "Die chart_export-Konfiguration in der configuration.yaml fällt weg",
+      "description": "Deine configuration.yaml enthält unter `energy_price_planner` einen `chart_export`-Block. Er funktioniert vorerst weiter, ein künftiges Release liest ihn aber nicht mehr.\n\nDieselben Daten bekommst du, wenn du die Aktion `energy_price_planner.get_chartdata` mit denselben Parametern aufrufst, zum Beispiel aus einem Template-Sensor oder einer Karte, die Aktionen unterstützt. Sie nimmt die Parameter bei jedem Aufruf, eine Änderung braucht also keinen Neustart.\n\nSobald du umgestellt hast, entferne den `chart_export`-Block und starte Home Assistant neu. Dann verschwindet dieser Hinweis."
     }
   },
   "exceptions": {
@@ -5451,8 +5482,17 @@
     "multiple_entries_no_entry_id": {
       "message": "Mehrere Energy Price Planner Einträge gefunden. Bitte gib 'entry_id' an, um den gewünschten Eintrag auszuwählen."
     },
-    "invalid_entry_id": {
-      "message": "Ungültige oder nicht verfügbare Konfigurations-Entry. Bitte überprüfe die Entry-ID und stelle sicher, dass die Integration geladen ist."
+    "entry_missing_home_id": {
+      "message": "„{title}“ ist kein Nord Pool-Zuhause zugeordnet. Lösche diesen Eintrag und füge das Zuhause erneut hinzu."
+    },
+    "missing_access_token": {
+      "message": "Für „{title}“ ist kein Nord Pool-Zugriffstoken hinterlegt. Gib deinen Token erneut ein, um fortzufahren."
+    },
+    "invalid_access_token": {
+      "message": "Nord Pool akzeptiert den Zugriffstoken nicht mehr. Gib einen neuen Token ein, um fortzufahren."
+    },
+    "api_request_failed": {
+      "message": "Die Anfrage an Nord Pool ist fehlgeschlagen: {error}"
     },
     "missing_home_id": {
       "message": "Home-ID nicht im Konfigurationseintrag gefunden. Bitte konfiguriere die Integration neu."
@@ -5461,13 +5501,10 @@
       "message": "Benutzerdaten sind noch nicht verfügbar. Bitte warte, bis das erste Datenupdate abgeschlossen ist."
     },
     "timezone_not_found": {
-      "message": "Zeitzone des Zuhauses konnte nicht ermittelt werden. Bitte überprüfe die Konfiguration in deinem Tibber-Konto."
+      "message": "Zeitzone des Zuhauses konnte nicht ermittelt werden. Bitte überprüfe die Konfiguration in deinem Nord Pool-Konto."
     },
     "end_before_start": {
       "message": "Der Endzeitpunkt ({search_end}) muss nach dem Startzeitpunkt ({search_start}) liegen. Überprüfe die Zeit-Parameter und eventuelle Day-Offsets."
-    },
-    "price_fetch_failed": {
-      "message": "Preisdaten für den angeforderten Suchbereich konnten nicht abgerufen werden."
     },
     "invalid_search_scope": {
       "message": "Ungültiger Suchbereich. Gültige Werte sind: today, tomorrow, remaining_today, next_24h, next_48h."
@@ -5584,7 +5621,7 @@
       "message": "Der aufgelöste Stichtag muss innerhalb des ausgewählten Suchbereichs liegen."
     },
     "invalid_view_device": {
-      "message": "Unbekanntes Gerät. Wähle ein Tibber-Prices-Gerät - eine Zeitreise-Ansicht oder das Zuhause selbst für Live-Daten."
+      "message": "Unbekanntes Gerät. Wähle ein Nord Pool-Prices-Gerät - eine Zeitreise-Ansicht oder das Zuhause selbst für Live-Daten."
     },
     "view_entry_mismatch": {
       "message": "Die gewählte Ansicht gehört zu „{view_home}“, die Eintrag-ID nennt aber „{entry_home}“. Wähle eine Ansicht von „{entry_home}“, oder leere die Eintrag-ID - das Zuhause ergibt sich schon aus der Ansicht."
@@ -5599,11 +5636,11 @@
   "services": {
     "get_price": {
       "name": "Preisdaten abrufen",
-      "description": "Preisdaten für einen bestimmten Zeitraum mit automatischem Routing abrufen. Entwicklungs- und Test-Service für die price_info_for_range API-Funktion. Verwendet automatisch PRICE_INFO, PRICE_INFO_RANGE oder beide basierend auf der Zeitraumgrenze.",
+      "description": "Preisdaten für einen bestimmten Zeitraum mit automatischem Routing abrufen. Service für Entwicklung und Tests. Verwendet automatisch PRICE_INFO, PRICE_INFO_RANGE oder beide basierend auf der Zeitraumgrenze.",
       "fields": {
         "entry_id": {
           "name": "Eintrag-ID",
-          "description": "Die Konfigurations-Eintrag-ID für die Tibber-Integration."
+          "description": "Die Konfigurations-Eintrag-ID für die Nord Pool-Integration."
         },
         "view_id": {
           "name": "Zeitreise-Ansicht",
@@ -5621,11 +5658,11 @@
     },
     "get_apexcharts_yaml": {
       "name": "ApexCharts-Karten-YAML abrufen",
-      "description": "⚠️ WICHTIG: Dieser Service generiert eine GRUNDLEGENDE BEISPIEL-Konfiguration für die ApexCharts-Karte als Startpunkt. Es ist KEINE vollständige Lösung für alle ApexCharts-Funktionen. Diese Integration ist primär ein DATENLIEFERANT. Das generierte YAML zeigt, wie du den `get_chartdata`-Service zum Abrufen von Preisdaten nutzt. Aufgrund der segmentierten Natur unserer Daten (verschiedene Zeitabschnitte pro Serie) und der Nutzung von Home Assistants Service-API statt Entity-Attributen sind viele erweiterte ApexCharts-Funktionen (wie in_header, bestimmte Transformationen) nicht kompatibel oder erfordern manuelle Anpassung. Du darfst das generierte YAML gerne für deine spezifischen Bedürfnisse anpassen, aber bitte verstehe, dass umfassender ApexCharts-Konfigurations-Support außerhalb des Umfangs dieser Integration liegt. Community-Beiträge mit verbesserten Konfigurationen sind immer willkommen - wenn du ein besseres Setup findest, das funktioniert, teile es bitte, damit alle davon profitieren können! Für direkten Datenzugriff zum Erstellen eigener Diagramme nutze stattdessen den `get_chartdata`-Service.",
+      "description": "Die ApexCharts Card wird nicht mehr gepflegt. Für neue Dashboards nutze die eigene Chart-Karte der Integration (`get_dashboard_yaml` baut eine Ansicht damit); diese Aktion bleibt für bestehende ApexCharts-Setups. ⚠️ WICHTIG: Dieser Service generiert eine GRUNDLEGENDE BEISPIEL-Konfiguration für die ApexCharts-Karte als Startpunkt. Es ist KEINE vollständige Lösung für alle ApexCharts-Funktionen. Diese Integration ist primär ein DATENLIEFERANT. Das generierte YAML zeigt, wie du den `get_chartdata`-Service zum Abrufen von Preisdaten nutzt. Aufgrund der segmentierten Natur unserer Daten (verschiedene Zeitabschnitte pro Serie) und der Nutzung von Home Assistants Service-API statt Entity-Attributen sind viele erweiterte ApexCharts-Funktionen (wie in_header, bestimmte Transformationen) nicht kompatibel oder erfordern manuelle Anpassung. Du darfst das generierte YAML gerne für deine spezifischen Bedürfnisse anpassen, aber bitte verstehe, dass umfassender ApexCharts-Konfigurations-Support außerhalb des Umfangs dieser Integration liegt. Community-Beiträge mit verbesserten Konfigurationen sind immer willkommen - wenn du ein besseres Setup findest, das funktioniert, teile es bitte, damit alle davon profitieren können! Für direkten Datenzugriff zum Erstellen eigener Diagramme nutze stattdessen den `get_chartdata`-Service.",
       "fields": {
         "entry_id": {
           "name": "Eintrags-ID",
-          "description": "Die Konfigurationseintrags-ID für die Tibber-Integration."
+          "description": "Die Konfigurationseintrags-ID für die Nord Pool-Integration."
         },
         "view_id": {
           "name": "Zeitreise-Ansicht",
@@ -5637,7 +5674,7 @@
         },
         "level_type": {
           "name": "Stufen-Typ",
-          "description": "Wähle, welche Preisstufen-Klassifizierung visualisiert werden soll: 'rating_level' (niedrig/normal/hoch basierend auf deinen konfigurierten Schwellenwerten) oder 'level' (Tibber-API-Stufen: sehr günstig/günstig/normal/teuer/sehr teuer)."
+          "description": "Wähle, welche Preisstufen-Klassifizierung visualisiert werden soll: 'rating_level' (niedrig/normal/hoch basierend auf deinen konfigurierten Schwellenwerten) oder 'level' (Nord Pool-API-Stufen: sehr günstig/günstig/normal/teuer/sehr teuer)."
         },
         "resolution": {
           "name": "Auflösung",
@@ -5663,11 +5700,11 @@
     },
     "get_dashboard_yaml": {
       "name": "Dashboard-YAML abrufen",
-      "description": "Liefert eine Dashboard-Ansicht für ein Zuhause als Startpunkt: die Preisempfehlung für jetzt, Charts und den Tagesverlauf mit Tageszeiten, heute und morgen. Kopiere die Antwort unter `views:` in den Rohkonfigurations-Editor eines deiner Dashboards und passe sie dann an. Es wird in kein Dashboard geschrieben, und spätere Updates ändern deine Kopie nicht. Die Charts zeichnet standardmäßig die Chart-Karte der Integration, ohne dass etwas zu installieren ist. Mit ApexCharts als Chart-Karte nutzen sie ApexCharts Card, Config Template Card und TabDeck Card aus dem Marketplace oder HACS; fehlen sie, zeigt die Antwort an Stelle der Charts einen Hinweis und von jeder Tab-Gruppe nur den ersten Tab.",
+      "description": "Liefert eine Dashboard-Ansicht für ein Zuhause als Startpunkt: die Preisempfehlung für jetzt, Charts und den Tagesverlauf mit Tageszeiten, heute und morgen. Kopiere die Antwort unter `views:` in den Rohkonfigurations-Editor eines deiner Dashboards und passe sie dann an. Es wird in kein Dashboard geschrieben, und spätere Updates ändern deine Kopie nicht. Die Charts zeichnet standardmäßig die Chart-Karte der Integration, ohne dass etwas zu installieren ist. Mit ApexCharts als Chart-Karte nutzen sie ApexCharts Card, Config Template Card und TabDeck Card aus dem Marketplace; fehlen sie, zeigt die Antwort an Stelle der Charts einen Hinweis und von jeder Tab-Gruppe nur den ersten Tab.",
       "fields": {
         "entry_id": {
           "name": "Eintrags-ID",
-          "description": "Die Konfigurationseintrags-ID für die Tibber-Integration."
+          "description": "Die Konfigurationseintrags-ID für die Nord Pool-Integration."
         },
         "view_id": {
           "name": "Zeitreise-Ansicht",
@@ -5683,7 +5720,7 @@
         },
         "chart_card": {
           "name": "Chart-Karte",
-          "description": "Was die Charts zeichnet: die eigene Chart-Karte der Integration (Standard: nichts zu installieren, ein Cursor über der Kurve zeigt jeden Preis) oder ApexCharts-Charts in Tabs (ApexCharts Card, Config Template Card und TabDeck Card aus dem Marketplace oder HACS)."
+          "description": "Was die Charts zeichnet: die eigene Chart-Karte der Integration (Standard: nichts zu installieren, ein Cursor über der Kurve zeigt jeden Preis) oder ApexCharts-Charts in Tabs (ApexCharts Card, Config Template Card und TabDeck Card aus dem Marketplace). Die ApexCharts Card wird nicht mehr gepflegt, wähle sie also nur für bestehende Setups."
         },
         "language": {
           "name": "Sprache",
@@ -5693,7 +5730,7 @@
     },
     "get_chartdata": {
       "name": "Diagrammdaten abrufen",
-      "description": "Gibt Preisdaten in einem einfachen, diagrammfreundlichen Format kompatibel mit der Tibber Core Integration zurück. Perfekt für beliebte Diagramm-Karten wie ha-price-timeline-card, ApexCharts Card, Plotly Graph Card, Mini Graph Card oder die eingebaute History Graph Card. Feldnamen und Datenstruktur können an die Anforderungen deines Diagramms angepasst werden.",
+      "description": "Gibt Preisdaten in einem einfachen, diagrammfreundlichen Format kompatibel mit der Nord Pool Core Integration zurück. Perfekt für beliebte Diagramm-Karten wie ha-price-timeline-card, Plotly Graph Card, Mini Graph Card oder die eingebaute History Graph Card. Feldnamen und Datenstruktur können an die Anforderungen deines Diagramms angepasst werden.",
       "sections": {
         "general": {
           "name": "Allgemein",
@@ -5727,7 +5764,7 @@
       "fields": {
         "entry_id": {
           "name": "Eintrag-ID",
-          "description": "Die Konfigurationseintrag-ID für die Tibber-Integration."
+          "description": "Die Konfigurationseintrag-ID für die Nord Pool-Integration."
         },
         "view_id": {
           "name": "Zeitreise-Ansicht",
@@ -5767,7 +5804,7 @@
         },
         "include_level": {
           "name": "Preisniveau einschließen",
-          "description": "Fügt das Tibber-Preisniveau (sehr günstig/günstig/normal/teuer/sehr teuer) zu jedem Datenpunkt hinzu."
+          "description": "Fügt das Nord Pool-Preisniveau (sehr günstig/günstig/normal/teuer/sehr teuer) zu jedem Datenpunkt hinzu."
         },
         "include_rating_level": {
           "name": "Preisbewertung einschließen",
@@ -5779,15 +5816,15 @@
         },
         "include_energy": {
           "name": "Energiepreis einschließen",
-          "description": "Den reinen Energie-/Spotpreis (ohne Steuern und Gebühren) in jedem Datenpunkt einschließen. Dies ist das 'energy'-Feld aus der Tibber-API, nützlich für Einspeisungs-/Salderungsberechnungen."
+          "description": "Den reinen Energie-/Spotpreis (ohne Steuern und Gebühren) in jedem Datenpunkt einschließen. Dies ist das 'energy'-Feld aus der Nord Pool-API, nützlich für Einspeisungs-/Salderungsberechnungen."
         },
         "include_tax": {
           "name": "Steueranteil einschließen",
-          "description": "Den Steueranteil des Preises in jedem Datenpunkt einschließen. Dies ist das 'tax'-Feld aus der Tibber-API, das Gebühren, Steuern und Netzentgelte darstellt."
+          "description": "Den Steueranteil des Preises in jedem Datenpunkt einschließen. Dies ist das 'tax'-Feld aus der Nord Pool-API, das Gebühren, Steuern und Netzentgelte darstellt."
         },
         "level_filter": {
           "name": "Preisniveau-Filter",
-          "description": "Intervalle filtern, um nur bestimmte Tibber-Preisniveaus einzuschließen (sehr günstig/günstig/normal/teuer/sehr teuer). Falls nicht angegeben, werden alle Niveaus eingeschlossen."
+          "description": "Intervalle filtern, um nur bestimmte Nord Pool-Preisniveaus einzuschließen (sehr günstig/günstig/normal/teuer/sehr teuer). Falls nicht angegeben, werden alle Niveaus eingeschlossen."
         },
         "rating_level_filter": {
           "name": "Preisbewertungs-Filter",
@@ -5849,16 +5886,16 @@
     },
     "refresh_user_data": {
       "name": "Benutzerdaten aktualisieren",
-      "description": "Erzwingt eine Aktualisierung der Benutzerdaten (Häuser, Profilinformationen) aus der Tibber API. Dies kann nützlich sein, nachdem Änderungen an deinem Tibber-Konto vorgenommen wurden oder bei der Fehlerbehebung von Verbindungsproblemen.",
+      "description": "Erzwingt eine Aktualisierung der Benutzerdaten (Häuser, Profilinformationen) aus der Nord Pool API. Dies kann nützlich sein, nachdem Änderungen an deinem Nord Pool-Konto vorgenommen wurden oder bei der Fehlerbehebung von Verbindungsproblemen.",
       "fields": {
         "entry_id": {
           "name": "Eintrag-ID",
-          "description": "Die Konfigurationseintrag-ID für die Tibber-Integration."
+          "description": "Die Konfigurationseintrag-ID für die Nord Pool-Integration."
         }
       }
     },
     "find_cheapest_block": {
-      "name": "Günstigsten Block finden (Experimentell)",
+      "name": "Günstigsten Block finden",
       "description": "Findet das günstigste zusammenhängende Zeitfenster einer bestimmten Dauer. Gedacht für Geräteplanung: Spülmaschine, Waschmaschine, Trockner usw. Gibt das günstigste Fenster mit Start-/Endzeiten und Preisstatistiken zurück.",
       "sections": {
         "search_range": {
@@ -5871,7 +5908,7 @@
         },
         "price_filter": {
           "name": "Preisstufen-Filter",
-          "description": "Suche auf Intervalle innerhalb des angegebenen Tibber-Preisstufen-Bereichs einschränken."
+          "description": "Suche auf Intervalle innerhalb des angegebenen Nord Pool-Preisstufen-Bereichs einschränken."
         },
         "search_tuning": {
           "name": "Suchalgorithmus-Feinabstimmung",
@@ -5889,7 +5926,7 @@
       "fields": {
         "entry_id": {
           "name": "Eintrag-ID",
-          "description": "Die Konfigurationseintrag-ID für die Tibber-Integration."
+          "description": "Die Konfigurationseintrag-ID für die Nord Pool-Integration."
         },
         "view_id": {
           "name": "Zeitreise-Ansicht",
@@ -5949,11 +5986,11 @@
         },
         "max_price_level": {
           "name": "Maximale Preisstufe",
-          "description": "Nur Intervalle bis zu dieser Tibber-Preisstufe berücksichtigen. very_cheap = restriktivste, very_expensive = keine Einschränkung."
+          "description": "Nur Intervalle bis zu dieser Nord Pool-Preisstufe berücksichtigen. very_cheap = restriktivste, very_expensive = keine Einschränkung."
         },
         "min_price_level": {
           "name": "Minimale Preisstufe",
-          "description": "Nur Intervalle ab dieser Tibber-Preisstufe berücksichtigen. Nützlich für find_most_expensive, um wirklich teure Intervalle zu fokussieren."
+          "description": "Nur Intervalle ab dieser Nord Pool-Preisstufe berücksichtigen. Nützlich für find_most_expensive, um wirklich teure Intervalle zu fokussieren."
         },
         "include_comparison_details": {
           "name": "Vergleichsdetails einschliessen",
@@ -5982,7 +6019,7 @@
       }
     },
     "find_most_expensive_block": {
-      "name": "Teuersten Block finden (Experimentell)",
+      "name": "Teuersten Block finden",
       "description": "Findet das teuerste zusammenhängende Zeitfenster einer bestimmten Dauer. Nützlich zur Erkennung von Spitzenpreiszeiträumen, die vermieden werden sollten. Gibt das teuerste Fenster mit Start-/Endzeiten und Preisstatistiken zurück.",
       "sections": {
         "search_range": {
@@ -5995,7 +6032,7 @@
         },
         "price_filter": {
           "name": "Preisstufen-Filter",
-          "description": "Suche auf Intervalle innerhalb des angegebenen Tibber-Preisstufen-Bereichs einschränken."
+          "description": "Suche auf Intervalle innerhalb des angegebenen Nord Pool-Preisstufen-Bereichs einschränken."
         },
         "search_tuning": {
           "name": "Suchalgorithmus-Feinabstimmung",
@@ -6013,7 +6050,7 @@
       "fields": {
         "entry_id": {
           "name": "Eintrag-ID",
-          "description": "Die Konfigurationseintrag-ID für die Tibber-Integration."
+          "description": "Die Konfigurationseintrag-ID für die Nord Pool-Integration."
         },
         "view_id": {
           "name": "Zeitreise-Ansicht",
@@ -6073,11 +6110,11 @@
         },
         "max_price_level": {
           "name": "Maximale Preisstufe",
-          "description": "Nur Intervalle bis zu dieser Tibber-Preisstufe berücksichtigen. very_cheap = restriktivste, very_expensive = keine Einschränkung."
+          "description": "Nur Intervalle bis zu dieser Nord Pool-Preisstufe berücksichtigen. very_cheap = restriktivste, very_expensive = keine Einschränkung."
         },
         "min_price_level": {
           "name": "Minimale Preisstufe",
-          "description": "Nur Intervalle ab dieser Tibber-Preisstufe berücksichtigen. Nützlich für find_most_expensive, um wirklich teure Intervalle zu fokussieren."
+          "description": "Nur Intervalle ab dieser Nord Pool-Preisstufe berücksichtigen. Nützlich für find_most_expensive, um wirklich teure Intervalle zu fokussieren."
         },
         "include_comparison_details": {
           "name": "Vergleichsdetails einschliessen",
@@ -6106,7 +6143,7 @@
       }
     },
     "find_cheapest_hours": {
-      "name": "Günstigste Stunden finden (Experimentell)",
+      "name": "Günstigste Stunden finden",
       "description": "Findet die günstigsten Intervalle für eine bestimmte Gesamtdauer, nicht unbedingt zusammenhängend. Gedacht für flexible Lasten: Batterieladung, E-Auto, Warmwasserspeicher. Gibt einen Zeitplan mit Intervallen gruppiert in zusammenhängende Segmente zurück.",
       "sections": {
         "search_range": {
@@ -6119,7 +6156,7 @@
         },
         "price_filter": {
           "name": "Preisstufen-Filter",
-          "description": "Suche auf Intervalle innerhalb des angegebenen Tibber-Preisstufen-Bereichs einschränken."
+          "description": "Suche auf Intervalle innerhalb des angegebenen Nord Pool-Preisstufen-Bereichs einschränken."
         },
         "search_tuning": {
           "name": "Suchalgorithmus-Feinabstimmung",
@@ -6137,7 +6174,7 @@
       "fields": {
         "entry_id": {
           "name": "Eintrag-ID",
-          "description": "Die Konfigurationseintrag-ID für die Tibber-Integration."
+          "description": "Die Konfigurationseintrag-ID für die Nord Pool-Integration."
         },
         "view_id": {
           "name": "Zeitreise-Ansicht",
@@ -6201,11 +6238,11 @@
         },
         "max_price_level": {
           "name": "Maximale Preisstufe",
-          "description": "Nur Intervalle bis zu dieser Tibber-Preisstufe berücksichtigen. very_cheap = restriktivste, very_expensive = keine Einschränkung."
+          "description": "Nur Intervalle bis zu dieser Nord Pool-Preisstufe berücksichtigen. very_cheap = restriktivste, very_expensive = keine Einschränkung."
         },
         "min_price_level": {
           "name": "Minimale Preisstufe",
-          "description": "Nur Intervalle ab dieser Tibber-Preisstufe berücksichtigen. Nützlich für find_most_expensive, um wirklich teure Intervalle zu fokussieren."
+          "description": "Nur Intervalle ab dieser Nord Pool-Preisstufe berücksichtigen. Nützlich für find_most_expensive, um wirklich teure Intervalle zu fokussieren."
         },
         "include_comparison_details": {
           "name": "Vergleichsdetails einschliessen",
@@ -6234,7 +6271,7 @@
       }
     },
     "find_most_expensive_hours": {
-      "name": "Teuerste Stunden finden (Experimentell)",
+      "name": "Teuerste Stunden finden",
       "description": "Findet die teuersten Intervalle für eine bestimmte Gesamtdauer, nicht unbedingt zusammenhängend. Nützlich zur Erkennung von Spitzenpreiszeiträumen, die vermieden werden sollten. Gibt einen Zeitplan mit Intervallen gruppiert in zusammenhängende Segmente zurück.",
       "sections": {
         "search_range": {
@@ -6247,7 +6284,7 @@
         },
         "price_filter": {
           "name": "Preisstufen-Filter",
-          "description": "Suche auf Intervalle innerhalb des angegebenen Tibber-Preisstufen-Bereichs einschränken."
+          "description": "Suche auf Intervalle innerhalb des angegebenen Nord Pool-Preisstufen-Bereichs einschränken."
         },
         "search_tuning": {
           "name": "Suchalgorithmus-Feinabstimmung",
@@ -6265,7 +6302,7 @@
       "fields": {
         "entry_id": {
           "name": "Eintrag-ID",
-          "description": "Die Konfigurationseintrag-ID für die Tibber-Integration."
+          "description": "Die Konfigurationseintrag-ID für die Nord Pool-Integration."
         },
         "view_id": {
           "name": "Zeitreise-Ansicht",
@@ -6329,11 +6366,11 @@
         },
         "max_price_level": {
           "name": "Maximale Preisstufe",
-          "description": "Nur Intervalle bis zu dieser Tibber-Preisstufe berücksichtigen. very_cheap = restriktivste, very_expensive = keine Einschränkung."
+          "description": "Nur Intervalle bis zu dieser Nord Pool-Preisstufe berücksichtigen. very_cheap = restriktivste, very_expensive = keine Einschränkung."
         },
         "min_price_level": {
           "name": "Minimale Preisstufe",
-          "description": "Nur Intervalle ab dieser Tibber-Preisstufe berücksichtigen. Nützlich für find_most_expensive, um wirklich teure Intervalle zu fokussieren."
+          "description": "Nur Intervalle ab dieser Nord Pool-Preisstufe berücksichtigen. Nützlich für find_most_expensive, um wirklich teure Intervalle zu fokussieren."
         },
         "include_comparison_details": {
           "name": "Vergleichsdetails einschliessen",
@@ -6362,7 +6399,7 @@
       }
     },
     "find_cheapest_schedule": {
-      "name": "Günstigstes Programm planen (Experimentell)",
+      "name": "Günstigstes Programm planen",
       "description": "Plant mehrere Geräte optimal ohne Zeitüberschneidung. Jede Aufgabe erhält das günstigste verfügbare zusammenhängende Zeitfenster.",
       "sections": {
         "search_range": {
@@ -6375,7 +6412,7 @@
         },
         "price_filter": {
           "name": "Preisstufen-Filter",
-          "description": "Suche auf Intervalle innerhalb des angegebenen Tibber-Preisstufen-Bereichs einschränken."
+          "description": "Suche auf Intervalle innerhalb des angegebenen Nord Pool-Preisstufen-Bereichs einschränken."
         },
         "search_tuning": {
           "name": "Suchalgorithmus-Feinabstimmung",
@@ -6389,7 +6426,7 @@
       "fields": {
         "entry_id": {
           "name": "Eintrag-ID",
-          "description": "Die Konfigurationseintrag-ID für die Tibber-Integration."
+          "description": "Die Konfigurationseintrag-ID für die Nord Pool-Integration."
         },
         "view_id": {
           "name": "Zeitreise-Ansicht",
@@ -6453,11 +6490,11 @@
         },
         "max_price_level": {
           "name": "Maximale Preisstufe",
-          "description": "Nur Intervalle bis zu dieser Tibber-Preisstufe berücksichtigen. very_cheap = restriktivste, very_expensive = keine Einschränkung."
+          "description": "Nur Intervalle bis zu dieser Nord Pool-Preisstufe berücksichtigen. very_cheap = restriktivste, very_expensive = keine Einschränkung."
         },
         "min_price_level": {
           "name": "Minimale Preisstufe",
-          "description": "Nur Intervalle ab dieser Tibber-Preisstufe berücksichtigen. Nützlich für find_most_expensive, um wirklich teure Intervalle zu fokussieren."
+          "description": "Nur Intervalle ab dieser Nord Pool-Preisstufe berücksichtigen. Nützlich für find_most_expensive, um wirklich teure Intervalle zu fokussieren."
         },
         "include_comparison_details": {
           "name": "Vergleichsdetails einbeziehen",
@@ -6507,7 +6544,7 @@
         },
         "price_filter": {
           "name": "Preisniveau-Filter",
-          "description": "Beschränke die Suche auf Intervalle innerhalb des angegebenen Tibber-Preisniveaus."
+          "description": "Beschränke die Suche auf Intervalle innerhalb des angegebenen Nord Pool-Preisniveaus."
         },
         "search_tuning": {
           "name": "Suchalgorithmus-Feinabstimmung",
@@ -6525,7 +6562,7 @@
       "fields": {
         "entry_id": {
           "name": "Eintrags-ID",
-          "description": "Die Konfigurationseintrags-ID der Tibber-Integration."
+          "description": "Die Konfigurationseintrags-ID der Nord Pool-Integration."
         },
         "view_id": {
           "name": "Zeitreise-Ansicht",
@@ -6605,11 +6642,11 @@
         },
         "max_price_level": {
           "name": "Maximales Preisniveau",
-          "description": "Berücksichtige nur Intervalle bei oder unter diesem Tibber-Preisniveau. very_cheap = am restriktivsten, very_expensive = keine Einschränkung."
+          "description": "Berücksichtige nur Intervalle bei oder unter diesem Nord Pool-Preisniveau. very_cheap = am restriktivsten, very_expensive = keine Einschränkung."
         },
         "min_price_level": {
           "name": "Minimales Preisniveau",
-          "description": "Berücksichtige nur Intervalle bei oder über diesem Tibber-Preisniveau. Nützlich, um unrealistisch günstige Fenster mit ausschließlich negativen Preisen aus gemischten Suchen auszuschließen."
+          "description": "Berücksichtige nur Intervalle bei oder über diesem Nord Pool-Preisniveau. Nützlich, um unrealistisch günstige Fenster mit ausschließlich negativen Preisen aus gemischten Suchen auszuschließen."
         },
         "include_comparison_details": {
           "name": "Vergleichsdetails einbeziehen",
@@ -6703,7 +6740,7 @@
   "selector": {
     "account_choice": {
       "options": {
-        "new_token": "Neues Tibber-Konto per API-Token hinzufügen"
+        "new_token": "Neues Nord Pool-Konto per API-Token hinzufügen"
       }
     },
     "day": {

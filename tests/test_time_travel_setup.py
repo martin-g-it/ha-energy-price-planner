@@ -6,8 +6,6 @@ config entry has to be reloaded - the parts that a pure data-level test would
 miss.
 """
 
-from __future__ import annotations
-
 from typing import TYPE_CHECKING
 from unittest.mock import AsyncMock, Mock, patch
 
@@ -259,7 +257,11 @@ async def test_removed_view_purges_its_storage() -> None:
 
 
 @pytest.mark.unit
-async def test_headless_view_gets_diagnostic_sensors_only() -> None:
+@patch(
+    "custom_components.energy_price_planner.entity_utils.device.dr.async_get_device_id_by_identifier",
+    return_value="home-device-id",
+)
+async def test_headless_view_gets_diagnostic_sensors_only(home_device_lookup: Mock) -> None:
     """
     Test a headless view creates no price entities.
 

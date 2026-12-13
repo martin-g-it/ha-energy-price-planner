@@ -18,23 +18,18 @@ async def test_coordinator_shutdown_saves_cache() -> None:
     # Create mock coordinator bypassing __init__
     coordinator = object.__new__(TibberPricesDataUpdateCoordinator)
 
-    # Mock the _store_cache method, listener manager, and repair manager
+    # Mock the _store_cache method and listener manager
     coordinator._store_cache = AsyncMock()
     mock_listener_manager = MagicMock()
     mock_listener_manager.cancel_timers = MagicMock()
     coordinator._listener_manager = mock_listener_manager
-    mock_repair_manager = MagicMock()
-    mock_repair_manager.clear_all_repairs = AsyncMock()
-    coordinator._repair_manager = mock_repair_manager
-    coordinator._log = lambda *_a, **_kw: None
+    coordinator._log = MagicMock()
 
     # Call shutdown
     await coordinator.async_shutdown()
 
     # Verify cache was saved
     coordinator._store_cache.assert_called_once()
-    # Verify repairs were cleared
-    mock_repair_manager.clear_all_repairs.assert_called_once()
     # Verify timers were cancelled
     mock_listener_manager.cancel_timers.assert_called_once()
 
@@ -54,10 +49,7 @@ async def test_coordinator_shutdown_handles_cache_error() -> None:
     mock_listener_manager = MagicMock()
     mock_listener_manager.cancel_timers = MagicMock()
     coordinator._listener_manager = mock_listener_manager
-    mock_repair_manager = MagicMock()
-    mock_repair_manager.clear_all_repairs = AsyncMock()
-    coordinator._repair_manager = mock_repair_manager
-    coordinator._log = lambda *_a, **_kw: None
+    coordinator._log = MagicMock()
 
     # Shutdown should complete without raising
     await coordinator.async_shutdown()

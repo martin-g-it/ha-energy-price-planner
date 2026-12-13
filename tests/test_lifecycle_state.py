@@ -1,11 +1,9 @@
 """
 Unit tests for lifecycle state determination.
 
-Tests the get_lifecycle_state() method which determines the current
+Tests the lifecycle state which determines the current
 data lifecycle state shown to users.
 """
-
-from __future__ import annotations
 
 from datetime import datetime, timedelta
 from unittest.mock import Mock
@@ -13,10 +11,19 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from custom_components.energy_price_planner.sensor.calculators.lifecycle import (
+from custom_components.energy_price_planner.coordinator.lifecycle import (
     FRESH_DATA_THRESHOLD_MINUTES,
-    TibberPricesLifecycleCalculator,
+    TibberPricesLifecycle,
 )
+
+
+def _time_mock() -> Mock:
+    """Mock the time service; its midnights follow whatever now() is set to return."""
+    time = Mock()
+    time.get_local_midnight.side_effect = lambda offset_days=0: (
+        time.now().replace(hour=0, minute=0, second=0, microsecond=0) + timedelta(days=offset_days)
+    )
+    return time
 
 
 @pytest.mark.unit
@@ -28,19 +35,18 @@ def test_lifecycle_state_fresh() -> None:
     Expected: State is 'fresh' (< 5 minutes threshold)
     """
     coordinator = Mock()
-    coordinator.time = Mock()
+    coordinator.time = _time_mock()
 
     current_time = datetime(2025, 11, 22, 10, 30, 0, tzinfo=ZoneInfo("Europe/Oslo"))  # 10:30 (before 13:00)
     last_update = current_time - timedelta(minutes=3)
 
     coordinator.time.now.return_value = current_time
     coordinator.time.as_local.side_effect = lambda dt: dt  # Need for midnight check
-    coordinator._is_fetching = False  # noqa: SLF001
     coordinator.last_exception = None
-    coordinator._last_price_update = last_update  # noqa: SLF001
 
-    calculator = TibberPricesLifecycleCalculator(coordinator)
-    state = calculator.get_lifecycle_state()
+    lifecycle = TibberPricesLifecycle(coordinator)
+    lifecycle.end_fetch(last_update, fetched=True)
+    state = lifecycle.state
 
     assert state == "fresh"
 
@@ -54,16 +60,14 @@ def test_lifecycle_state_cached() -> None:
     Expected: State is 'cached' (normal operation)
     """
     coordinator = Mock()
-    coordinator.time = Mock()
+    coordinator.time = _time_mock()
 
     current_time = datetime(2025, 11, 22, 14, 30, 0, tzinfo=ZoneInfo("Europe/Oslo"))
     last_update = current_time - timedelta(minutes=10)
 
     coordinator.time.now.return_value = current_time
     coordinator.time.as_local.side_effect = lambda dt: dt
-    coordinator._is_fetching = False  # noqa: SLF001
     coordinator.last_exception = None
-    coordinator._last_price_update = last_update  # noqa: SLF001
 
     # Mock get_day_boundaries
     today_midnight = datetime(2025, 11, 22, 0, 0, 0, tzinfo=ZoneInfo("Europe/Oslo"))
@@ -71,10 +75,11 @@ def test_lifecycle_state_cached() -> None:
     coordinator.time.get_day_boundaries.return_value = (today_midnight, tomorrow_midnight)
 
     # Not in tomorrow search mode (before 13:00)
-    coordinator._needs_tomorrow_data.return_value = False  # noqa: SLF001
+    coordinator.needs_tomorrow_data.return_value = False
 
-    calculator = TibberPricesLifecycleCalculator(coordinator)
-    state = calculator.get_lifecycle_state()
+    lifecycle = TibberPricesLifecycle(coordinator)
+    lifecycle.end_fetch(last_update, fetched=True)
+    state = lifecycle.state
 
     assert state == "cached"
 
@@ -88,15 +93,15 @@ def test_lifecycle_state_refreshing() -> None:
     Expected: State is 'refreshing' (highest priority)
     """
     coordinator = Mock()
-    coordinator.time = Mock()
+    coordinator.time = _time_mock()
 
     current_time = datetime(2025, 11, 22, 14, 30, 0, tzinfo=ZoneInfo("Europe/Oslo"))
     coordinator.time.now.return_value = current_time
-    coordinator._is_fetching = True  # noqa: SLF001 - Currently fetching!
     coordinator.last_exception = None
 
-    calculator = TibberPricesLifecycleCalculator(coordinator)
-    state = calculator.get_lifecycle_state()
+    lifecycle = TibberPricesLifecycle(coordinator)
+    lifecycle.start_fetch(current_time)
+    state = lifecycle.state
 
     assert state == "refreshing"
 
@@ -110,15 +115,14 @@ def test_lifecycle_state_error() -> None:
     Expected: State is 'error' (high priority)
     """
     coordinator = Mock()
-    coordinator.time = Mock()
+    coordinator.time = _time_mock()
 
     current_time = datetime(2025, 11, 22, 14, 30, 0, tzinfo=ZoneInfo("Europe/Oslo"))
     coordinator.time.now.return_value = current_time
-    coordinator._is_fetching = False  # noqa: SLF001
     coordinator.last_exception = Exception("API Error")  # Last call failed!
 
-    calculator = TibberPricesLifecycleCalculator(coordinator)
-    state = calculator.get_lifecycle_state()
+    lifecycle = TibberPricesLifecycle(coordinator)
+    state = lifecycle.state
 
     assert state == "error"
 
@@ -132,7 +136,7 @@ def test_lifecycle_state_searching_tomorrow() -> None:
     Expected: State is 'searching_tomorrow'
     """
     coordinator = Mock()
-    coordinator.time = Mock()
+    coordinator.time = _time_mock()
 
     # 15:00 (after 13:00 tomorrow check hour)
     current_time = datetime(2025, 11, 22, 15, 0, 0, tzinfo=ZoneInfo("Europe/Oslo"))
@@ -140,9 +144,7 @@ def test_lifecycle_state_searching_tomorrow() -> None:
 
     coordinator.time.now.return_value = current_time
     coordinator.time.as_local.side_effect = lambda dt: dt
-    coordinator._is_fetching = False  # noqa: SLF001
     coordinator.last_exception = None
-    coordinator._last_price_update = last_update  # noqa: SLF001
 
     # Mock get_day_boundaries
     today_midnight = datetime(2025, 11, 22, 0, 0, 0, tzinfo=ZoneInfo("Europe/Oslo"))
@@ -150,10 +152,11 @@ def test_lifecycle_state_searching_tomorrow() -> None:
     coordinator.time.get_day_boundaries.return_value = (today_midnight, tomorrow_midnight)
 
     # Tomorrow data is missing
-    coordinator._needs_tomorrow_data.return_value = True  # noqa: SLF001
+    coordinator.needs_tomorrow_data.return_value = True
 
-    calculator = TibberPricesLifecycleCalculator(coordinator)
-    state = calculator.get_lifecycle_state()
+    lifecycle = TibberPricesLifecycle(coordinator)
+    lifecycle.end_fetch(last_update, fetched=True)
+    state = lifecycle.state
 
     assert state == "searching_tomorrow"
 
@@ -167,7 +170,7 @@ def test_lifecycle_state_turnover_pending() -> None:
     Expected: State is 'turnover_pending' (< 5 minutes threshold)
     """
     coordinator = Mock()
-    coordinator.time = Mock()
+    coordinator.time = _time_mock()
 
     # 23:57 (3 minutes before midnight)
     current_time = datetime(2025, 11, 22, 23, 57, 0, tzinfo=ZoneInfo("Europe/Oslo"))
@@ -175,12 +178,11 @@ def test_lifecycle_state_turnover_pending() -> None:
 
     coordinator.time.now.return_value = current_time
     coordinator.time.as_local.side_effect = lambda dt: dt
-    coordinator._is_fetching = False  # noqa: SLF001
     coordinator.last_exception = None
-    coordinator._last_price_update = last_update  # noqa: SLF001
 
-    calculator = TibberPricesLifecycleCalculator(coordinator)
-    state = calculator.get_lifecycle_state()
+    lifecycle = TibberPricesLifecycle(coordinator)
+    lifecycle.end_fetch(last_update, fetched=True)
+    state = lifecycle.state
 
     assert state == "turnover_pending"
 
@@ -196,17 +198,16 @@ def test_lifecycle_state_priority_error_over_turnover() -> None:
     Priority: error (2) > turnover_pending (3)
     """
     coordinator = Mock()
-    coordinator.time = Mock()
+    coordinator.time = _time_mock()
 
     # 23:58 (2 minutes before midnight) BUT error occurred
     current_time = datetime(2025, 11, 22, 23, 58, 0, tzinfo=ZoneInfo("Europe/Oslo"))
     coordinator.time.now.return_value = current_time
     coordinator.time.as_local.side_effect = lambda dt: dt
-    coordinator._is_fetching = False  # noqa: SLF001
     coordinator.last_exception = Exception("API Error")  # Error has priority!
 
-    calculator = TibberPricesLifecycleCalculator(coordinator)
-    state = calculator.get_lifecycle_state()
+    lifecycle = TibberPricesLifecycle(coordinator)
+    state = lifecycle.state
 
     assert state == "error"
 
@@ -222,13 +223,12 @@ def test_lifecycle_state_priority_turnover_over_searching() -> None:
     Priority: turnover_pending (3) > searching_tomorrow (4)
     """
     coordinator = Mock()
-    coordinator.time = Mock()
+    coordinator.time = _time_mock()
 
     # 23:57 (3 minutes before midnight) + tomorrow missing
     current_time = datetime(2025, 11, 22, 23, 57, 0, tzinfo=ZoneInfo("Europe/Oslo"))
     coordinator.time.now.return_value = current_time
     coordinator.time.as_local.side_effect = lambda dt: dt
-    coordinator._is_fetching = False  # noqa: SLF001
     coordinator.last_exception = None
 
     # Mock get_day_boundaries
@@ -237,10 +237,10 @@ def test_lifecycle_state_priority_turnover_over_searching() -> None:
     coordinator.time.get_day_boundaries.return_value = (today_midnight, tomorrow_midnight)
 
     # Tomorrow data is missing
-    coordinator._needs_tomorrow_data.return_value = True  # noqa: SLF001
+    coordinator.needs_tomorrow_data.return_value = True
 
-    calculator = TibberPricesLifecycleCalculator(coordinator)
-    state = calculator.get_lifecycle_state()
+    lifecycle = TibberPricesLifecycle(coordinator)
+    state = lifecycle.state
 
     assert state == "turnover_pending"
 
@@ -260,7 +260,7 @@ def test_lifecycle_state_priority_searching_over_fresh() -> None:
     - With priority: searching_tomorrow (stable until tomorrow data arrives)
     """
     coordinator = Mock()
-    coordinator.time = Mock()
+    coordinator.time = _time_mock()
 
     # 15:00 (after 13:00 tomorrow check hour)
     current_time = datetime(2025, 11, 22, 15, 0, 0, tzinfo=ZoneInfo("Europe/Oslo"))
@@ -268,9 +268,7 @@ def test_lifecycle_state_priority_searching_over_fresh() -> None:
 
     coordinator.time.now.return_value = current_time
     coordinator.time.as_local.side_effect = lambda dt: dt
-    coordinator._is_fetching = False  # noqa: SLF001
     coordinator.last_exception = None
-    coordinator._last_price_update = last_update  # noqa: SLF001 - Data is fresh!
 
     # Mock get_day_boundaries
     today_midnight = datetime(2025, 11, 22, 0, 0, 0, tzinfo=ZoneInfo("Europe/Oslo"))
@@ -278,10 +276,11 @@ def test_lifecycle_state_priority_searching_over_fresh() -> None:
     coordinator.time.get_day_boundaries.return_value = (today_midnight, tomorrow_midnight)
 
     # Tomorrow data is missing
-    coordinator._needs_tomorrow_data.return_value = True  # noqa: SLF001
+    coordinator.needs_tomorrow_data.return_value = True
 
-    calculator = TibberPricesLifecycleCalculator(coordinator)
-    state = calculator.get_lifecycle_state()
+    lifecycle = TibberPricesLifecycle(coordinator)
+    lifecycle.end_fetch(last_update, fetched=True)
+    state = lifecycle.state
 
     # Should be searching_tomorrow (not fresh) to avoid flickering
     assert state == "searching_tomorrow"
@@ -298,7 +297,7 @@ def test_lifecycle_state_priority_turnover_over_fresh() -> None:
     Priority: turnover_pending (3) > fresh (5)
     """
     coordinator = Mock()
-    coordinator.time = Mock()
+    coordinator.time = _time_mock()
 
     # 23:57 (3 minutes before midnight)
     current_time = datetime(2025, 11, 22, 23, 57, 0, tzinfo=ZoneInfo("Europe/Oslo"))
@@ -306,12 +305,11 @@ def test_lifecycle_state_priority_turnover_over_fresh() -> None:
 
     coordinator.time.now.return_value = current_time
     coordinator.time.as_local.side_effect = lambda dt: dt
-    coordinator._is_fetching = False  # noqa: SLF001
     coordinator.last_exception = None
-    coordinator._last_price_update = last_update  # noqa: SLF001 - Data is fresh!
 
-    calculator = TibberPricesLifecycleCalculator(coordinator)
-    state = calculator.get_lifecycle_state()
+    lifecycle = TibberPricesLifecycle(coordinator)
+    lifecycle.end_fetch(last_update, fetched=True)
+    state = lifecycle.state
 
     assert state == "turnover_pending"
 
@@ -325,17 +323,17 @@ def test_lifecycle_state_priority_refreshing_over_all() -> None:
     Expected: State is 'refreshing' (checked first)
     """
     coordinator = Mock()
-    coordinator.time = Mock()
+    coordinator.time = _time_mock()
 
     # 23:58 (approaching midnight) + error + refreshing
     current_time = datetime(2025, 11, 22, 23, 58, 0, tzinfo=ZoneInfo("Europe/Oslo"))
     coordinator.time.now.return_value = current_time
     coordinator.time.as_local.side_effect = lambda dt: dt
-    coordinator._is_fetching = True  # noqa: SLF001 - Currently fetching!
     coordinator.last_exception = Exception("Previous error")
 
-    calculator = TibberPricesLifecycleCalculator(coordinator)
-    state = calculator.get_lifecycle_state()
+    lifecycle = TibberPricesLifecycle(coordinator)
+    lifecycle.start_fetch(current_time)
+    state = lifecycle.state
 
     assert state == "refreshing"
 
@@ -349,7 +347,7 @@ def test_lifecycle_state_exact_threshold_boundaries() -> None:
     Scenario 2: Exactly 300 seconds to midnight → should be 'turnover_pending'
     """
     coordinator = Mock()
-    coordinator.time = Mock()
+    coordinator.time = _time_mock()
 
     # Test 1: Exactly 5 minutes old (boundary case)
     current_time = datetime(2025, 11, 22, 14, 30, 0, tzinfo=ZoneInfo("Europe/Oslo"))
@@ -357,17 +355,16 @@ def test_lifecycle_state_exact_threshold_boundaries() -> None:
 
     coordinator.time.now.return_value = current_time
     coordinator.time.as_local.side_effect = lambda dt: dt
-    coordinator._is_fetching = False  # noqa: SLF001
     coordinator.last_exception = None
-    coordinator._last_price_update = last_update  # noqa: SLF001
 
     today_midnight = datetime(2025, 11, 22, 0, 0, 0, tzinfo=ZoneInfo("Europe/Oslo"))
     tomorrow_midnight = datetime(2025, 11, 23, 0, 0, 0, tzinfo=ZoneInfo("Europe/Oslo"))
     coordinator.time.get_day_boundaries.return_value = (today_midnight, tomorrow_midnight)
-    coordinator._needs_tomorrow_data.return_value = False  # noqa: SLF001
+    coordinator.needs_tomorrow_data.return_value = False
 
-    calculator = TibberPricesLifecycleCalculator(coordinator)
-    state = calculator.get_lifecycle_state()
+    lifecycle = TibberPricesLifecycle(coordinator)
+    lifecycle.end_fetch(last_update, fetched=True)
+    state = lifecycle.state
 
     # At exactly 5 minutes, threshold is <= 5 min, so should still be fresh
     assert state == "fresh"
@@ -376,10 +373,10 @@ def test_lifecycle_state_exact_threshold_boundaries() -> None:
     current_time_turnover = datetime(2025, 11, 22, 23, 55, 0, tzinfo=ZoneInfo("Europe/Oslo"))
     coordinator.time.now.return_value = current_time_turnover
     last_update_turnover = current_time_turnover - timedelta(minutes=10)
-    coordinator._last_price_update = last_update_turnover  # noqa: SLF001
 
-    calculator2 = TibberPricesLifecycleCalculator(coordinator)
-    state2 = calculator2.get_lifecycle_state()
+    lifecycle2 = TibberPricesLifecycle(coordinator)
+    lifecycle2.end_fetch(last_update_turnover, fetched=True)
+    state2 = lifecycle2.state
 
     # Exactly 5 minutes (300 seconds) to midnight → should be turnover_pending
     assert state2 == "turnover_pending"
