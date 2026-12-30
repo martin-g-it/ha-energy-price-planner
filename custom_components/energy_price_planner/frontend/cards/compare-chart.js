@@ -39,7 +39,7 @@ export class EnergyPricePlannerCompareChartCard extends TibberPricesChartCard {
     const id = this._entities && this._entities.compare_price;
     const raw = id && this._hass.states[id];
     if (!raw) return d;
-    const stateObj = priceState(this._hass, raw, this._priceSource());
+    const stateObj = priceState(raw, this._priceSource());
     const { factor } = priceUnit(stateObj, this._config.price_unit);
     const series = quarterSeries(stateObj, factor);
     if (!series) return d;
