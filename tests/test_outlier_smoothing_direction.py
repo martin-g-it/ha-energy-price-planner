@@ -5,7 +5,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from custom_components.energy_price_planner.coordinator.period_handlers.outlier_filtering import filter_price_outliers
+from custom_components.energy_price_planner.logic.period_handlers.outlier_filtering import filter_price_outliers
 
 INDEX_2000 = 80
 

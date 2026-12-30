@@ -203,7 +203,7 @@ def test_outlook_attributes_carry_mean_spread_and_level_in_display_unit(berlin: 
             _intervals(datetime(2026, 10, 15, 0, tzinfo=berlin), datetime(2026, 10, 17, 23, 45, tzinfo=berlin))
         )
     ]
-    coordinator = MagicMock(data={"priceInfo": intervals, "referenceTime": now, "currency": "EUR"})
+    coordinator = MagicMock(data={"priceInfo": intervals, "currency": "EUR"})
     attributes: dict[str, Any] = {}
 
     _add_outlook_attributes(
@@ -239,6 +239,8 @@ def test_outlook_attributes_carry_mean_spread_and_level_in_display_unit(berlin: 
     # its extremes over the whole day (a chart marks them where they fall in view)
     assert attributes["outlook_yesterday"] == {
         "date": "2026-10-15",
+        "start": "2026-10-15T00:00:00+02:00",
+        "end": "2026-10-16T00:00:00+02:00",
         "price_mean": 11.5,
         "price_median": 11.5,
         "price_reference": 11.5,
@@ -284,7 +286,7 @@ def test_quarters_reach_back_as_far_as_the_strips(berlin: ZoneInfo) -> None:
             datetime(2026, 10, 14, 0, tzinfo=berlin), datetime(2026, 10, 16, 23, 45, tzinfo=berlin)
         )
     ]
-    coordinator = MagicMock(data={"priceInfo": intervals, "referenceTime": now, "currency": "EUR"})
+    coordinator = MagicMock(data={"priceInfo": intervals, "currency": "EUR"})
     attributes: dict[str, Any] = {}
 
     _add_outlook_attributes(
@@ -333,9 +335,7 @@ def test_past_periods_cover_what_the_strips_show_before_today(berlin: ZoneInfo) 
         "best_price": {"periods": [period(13, 3, 5), period(15, 2, 4), period(16, 1, 3)]},
         "peak_price": {"periods": [period(15, 18, 20)]},
     }
-    coordinator = MagicMock(
-        data={"priceInfo": intervals, "referenceTime": now, "currency": "EUR", "pricePeriods": periods}
-    )
+    coordinator = MagicMock(data={"priceInfo": intervals, "currency": "EUR", "pricePeriods": periods})
     attributes: dict[str, Any] = {}
 
     _add_outlook_attributes(
@@ -389,6 +389,46 @@ def test_days_are_today_and_tomorrow_once_complete(berlin: ZoneInfo) -> None:
 
 
 @pytest.mark.unit
+@pytest.mark.parametrize(
+    ("now", "dates"),
+    [
+        # 01:15 in Berlin, tomorrow's prices not out yet: Home Assistant's day runs an hour past them
+        (datetime(2026, 12, 14, 0, 15, tzinfo=UTC), ["2026-12-14"]),
+        # 00:15 in Berlin, still 13 December in Home Assistant: the home's day has turned over
+        (datetime(2026, 12, 13, 23, 15, tzinfo=UTC), ["2026-12-14"]),
+    ],
+)
+def test_days_follow_the_homes_timezone_when_home_assistant_runs_in_another(
+    now: datetime, dates: list[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Home Assistant on UTC, home in Berlin: the days are Tibber's, whole, and today is there."""
+    from unittest.mock import MagicMock  # noqa: PLC0415
+
+    from custom_components.energy_price_planner.coordinator.time_service import TibberPricesTimeService  # noqa: PLC0415
+    from custom_components.energy_price_planner.sensor.attributes.interval import (
+        _add_outlook_attributes,  # noqa: PLC0415
+    )
+    from homeassistant.util import dt as dt_util  # noqa: PLC0415
+
+    monkeypatch.setattr(dt_util, "DEFAULT_TIME_ZONE", UTC)
+    berlin = ZoneInfo("Europe/Berlin")
+    intervals = [
+        {**interval, "startsAt": interval["startsAt"].isoformat(), "level": "NORMAL"}
+        for interval in _intervals(datetime(2026, 12, 12, tzinfo=berlin), datetime(2026, 12, 14, 23, 45, tzinfo=berlin))
+    ]
+    time = TibberPricesTimeService(reference_time=now, home_timezone=berlin)
+    coordinator = MagicMock(data={"priceInfo": intervals, "currency": "EUR"})
+    attributes: dict[str, Any] = {}
+
+    _add_outlook_attributes(attributes, coordinator, time=time, config_entry=MagicMock(options={}))
+
+    days = attributes["outlook_days"]
+    assert [day["date"] for day in days] == dates
+    assert all(day["start"].endswith("T00:00:00+01:00") for day in days)
+    assert attributes["outlook_yesterday"]["date"] == "2026-12-13"
+
+
+@pytest.mark.unit
 def test_outlook_is_built_again_only_when_its_inputs_change(berlin: ZoneInfo) -> None:
     """Read on every state write, the outlook is rebuilt for new data or the next quarter hour only."""
     from unittest.mock import MagicMock, patch  # noqa: PLC0415
@@ -406,7 +446,7 @@ def test_outlook_is_built_again_only_when_its_inputs_change(berlin: ZoneInfo) ->
             datetime(2026, 10, 15, 0, tzinfo=berlin), datetime(2026, 10, 16, 23, 45, tzinfo=berlin)
         )
     ]
-    coordinator = MagicMock(data={"priceInfo": intervals, "referenceTime": now, "currency": "EUR"})
+    coordinator = MagicMock(data={"priceInfo": intervals, "currency": "EUR"})
     config_entry = MagicMock(options={})
     build = MagicMock(side_effect=_build_outlook_attributes)
 

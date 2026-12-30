@@ -10,8 +10,8 @@ from custom_components.energy_price_planner.const import (
     get_display_precision,
 )
 from custom_components.energy_price_planner.entity_utils import get_price_value
-from custom_components.energy_price_planner.utils.average import calculate_median
-from custom_components.energy_price_planner.utils.price import aggregate_level_data, aggregate_rating_data
+from custom_components.energy_price_planner.logic.price.aggregation import aggregate_level_data, aggregate_rating_data
+from custom_components.energy_price_planner.logic.stats import calculate_median
 
 from .base import TibberPricesBaseCalculator
 

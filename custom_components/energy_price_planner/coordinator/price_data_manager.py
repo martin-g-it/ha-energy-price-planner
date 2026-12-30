@@ -36,7 +36,7 @@ from custom_components.energy_price_planner.api import (
     TibberPricesApiClientUnreachableError,
 )
 from custom_components.energy_price_planner.const import DOMAIN, get_default_currency_for_home
-from custom_components.energy_price_planner.utils.subscription import (
+from custom_components.energy_price_planner.logic.subscription import (
     PHASE_ACTIVE,
     PHASE_ENDED,
     PHASE_PENDING,
@@ -158,7 +158,7 @@ class TibberPricesPriceDataManager:
         return get_subscription_phase(subscription, dt_util.now())
 
     def _has_no_price_yet(self, subscription: dict[str, Any] | None) -> bool:
-        """Return True if no current price is to be expected (see utils.subscription.has_no_price_yet)."""
+        """Return True if no current price is to be expected (see logic.subscription.has_no_price_yet)."""
         return not self._historical and has_no_price_yet(subscription, dt_util.now())
 
     @property

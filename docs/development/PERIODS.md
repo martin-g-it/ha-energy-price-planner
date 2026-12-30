@@ -11,16 +11,16 @@ user-facing explanation is [`docs/user/docs/period-calculation.md`](../user/docs
 | File (under `custom_components/tibber_prices/coordinator/`) | Does                                                                                 |
 | ----------------------------------------------------------- | ------------------------------------------------------------------------------------ |
 | `periods.py`                                                | `TibberPricesPeriodCalculator`: reads the options, caches by hash, calls the package |
-| `period_handlers/relaxation.py`                             | `calculate_periods_with_relaxation()`: per-day loops, flex steps, fallback           |
-| `period_handlers/core.py`                                   | `calculate_periods()`: one pass with one configuration, `MAX_SAFE_FLEX`              |
-| `period_handlers/level_filtering.py`                        | `check_interval_criteria()`: the flex and min_distance tests, low-price scaling      |
-| `period_handlers/period_building.py`                        | `build_periods()`: walks the intervals, cross-day validation and bridging            |
-| `period_handlers/outlier_filtering.py`                      | spike smoothing before the periods are built                                         |
-| `period_handlers/period_overlap.py`                         | merging relaxed periods into the existing ones, with the quality gate                |
-| `period_handlers/period_statistics.py`                      | the per-period attributes, including the day volatility values                       |
-| `period_handlers/day_pattern.py`                            | classifies the day's shape and finds the knee points of a valley or peak             |
-| `period_handlers/shape_extension.py`                        | optional extension of a period into adjacent very cheap / very expensive intervals   |
-| `period_handlers/types.py`                                  | `TibberPricesPeriodConfig`, `TibberPricesIntervalCriteria`, shared constants         |
+| `logic/period_handlers/relaxation.py`                       | `calculate_periods_with_relaxation()`: per-day loops, flex steps, fallback           |
+| `logic/period_handlers/core.py`                             | `calculate_periods()`: one pass with one configuration, `MAX_SAFE_FLEX`              |
+| `logic/period_handlers/level_filtering.py`                  | `check_interval_criteria()`: the flex and min_distance tests, low-price scaling      |
+| `logic/period_handlers/period_building.py`                  | `build_periods()`: walks the intervals, cross-day validation and bridging            |
+| `logic/period_handlers/outlier_filtering.py`                | spike smoothing before the periods are built                                         |
+| `logic/period_handlers/period_overlap.py`                   | merging relaxed periods into the existing ones, with the quality gate                |
+| `logic/period_handlers/period_statistics.py`                | the per-period attributes, including the day volatility values                       |
+| `logic/period_handlers/day_pattern.py`                      | classifies the day's shape and finds the knee points of a valley or peak             |
+| `logic/period_handlers/shape_extension.py`                  | optional extension of a period into adjacent very cheap / very expensive intervals   |
+| `logic/period_handlers/types.py`                            | `TibberPricesPeriodConfig`, `TibberPricesIntervalCriteria`, shared constants         |
 
 `periods.py` caches the result and recalculates only when `_compute_periods_hash()` changes: today's and tomorrow's
 interval signatures, both period configurations and both level filters. A new setting that affects the result has to
@@ -50,7 +50,7 @@ applies with any level filter, `any` included. Without it, an interval a fractio
 split a single peak in two, and relaxation counted the halves towards `min_periods`.
 
 Each interval is judged against **its own day's** reference prices (`ref_date = date_key` in `build_periods()`),
-also inside a period that started the day before. Why: [day boundaries](decisions/20261123-period-day-boundaries.md).
+also inside a period that started the day before. Why: [day boundaries](decisions/20261219-period-overnight-extreme.md).
 
 ## When flex and min_distance conflict
 
@@ -94,6 +94,10 @@ only**:
 3. At each flex level the original level filter is tried first, then `level_filter="any"`.
 4. The day stops as soon as it reaches its target.
 
+A period counts towards a day's target on the day it **starts** (`group_periods_by_start_day()`). One that runs past
+midnight, or ends exactly at 00:00, does not satisfy the next day; otherwise that day stops its relaxation at one period
+and never gets one of its own.
+
 `resolve_period_overlaps()` (`period_overlap.py`) adds a relaxed candidate that neither overlaps nor touches an
 existing period as a period of its own. One that does only extends that period: outward from its edges, by intervals
 within `RELAXED_EXTENSION_REACH` (two relaxation steps of flex, on the interval's own day) of the period's mean, and one
@@ -133,7 +137,10 @@ in the currency's major unit (0.10 = 10 ct / øre / öre). Why they are not opti
 
 - **Overnight validation**: an interval before `CROSS_DAY_OVERNIGHT_VALIDATION_HOUR` (06:00) must also pass the
   previous day's flex test. Otherwise it could qualify only because the neighbouring day has a more extreme reference.
-  Applies to best and peak.
+  Applies to best and peak, except on a day whose night comes within `OVERNIGHT_EXTREME_REACH` (10 % of the day's span) of the
+  reference price (minimum for best, maximum for peak): that night is the day's own valley or peak
+  (`_days_with_overnight_extreme()`). Likewise, supersession never drops a tomorrow-early peak period that holds
+  tomorrow's highest price.
 - **Bridging**: `extend_periods_across_midnight()` merges two periods split by midnight when both sides have a
   qualifying period, the gap is at most `CROSS_DAY_MAX_BRIDGE_GAP_INTERVALS` (one hour) and the merged CV stays within
   `PERIOD_MAX_CV`. A period that ended at 21:30 is never bridged; it ended because the price changed.

@@ -4,7 +4,7 @@ from datetime import date, time as dt_time
 from typing import TYPE_CHECKING, Any
 
 from custom_components.energy_price_planner.entity_utils.helpers import find_current_segment_in_data
-from custom_components.energy_price_planner.utils.price import find_price_data_for_interval
+from custom_components.energy_price_planner.utils.price_lookup import find_price_data_for_interval
 
 if TYPE_CHECKING:
     from custom_components.energy_price_planner.coordinator.core import TibberPricesDataUpdateCoordinator

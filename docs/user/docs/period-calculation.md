@@ -285,7 +285,7 @@ Safety limits:
 
 **Day-boundary artifact filtering:**
 Each day has its own min/max/avg — so the same absolute price can qualify as "cheap" or "peak" on one day but not the next. The integration catches these misleading artifacts with several automatic checks:
-- **Both Best _and_ Peak periods** near midnight (00:00-05:59) must qualify against **both** adjacent days' reference prices. Without this, a 7 ct interval could become "best" only because today's minimum happens to be lower than yesterday's, or a 30 ct interval could become "peak" only because tomorrow's maximum happens to be lower than today's.
+- **Both Best _and_ Peak periods** near midnight (00:00-05:59) must qualify against **both** adjacent days' reference prices. Without this, a 7 ct interval could become "best" only because today's minimum happens to be lower than yesterday's, or a 30 ct interval could become "peak" only because tomorrow's maximum happens to be lower than today's. The check does not apply to a day whose night is close to its own minimum (Best) or maximum (Peak): if the cheapest hours of a day are its night hours, they stay eligible even when the day before was cheaper overall.
 - **Peak periods** must exceed the daily average by at least 10% (overnight periods use the higher average of both days).
 - Early-morning "peaks" that are significantly weaker than yesterday's late-evening peak are recognized as artifacts and filtered out.
 
@@ -312,6 +312,8 @@ flowchart LR
 - Hard limit: flex never exceeds 50%
 - A period found next to or over an existing period does not replace it: the existing period only grows by the neighboring intervals priced close to its own average
 - The `relaxation_active` and `relaxation_level` attributes show if and how relaxation was applied; for a period that grew, they describe the larger part of it
+
+A period counts for the day it **starts** on. One that runs past midnight, or ends at 00:00, does not count for the next day, so that day is still relaxed until it has enough periods of its own.
 
 **See [Relaxation Guide](period-relaxation.md)** for a deep dive.
 

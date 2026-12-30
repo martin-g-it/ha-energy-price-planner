@@ -49,7 +49,7 @@ Style rules are `.agents/instructions/<name>.instructions.md`. A `haci-*` skill'
 | --------------------------------------------------------------- | ------------------------ | ---------------------------------------------------------------------- |
 | an entity platform or an individual entity                      | `haci-entity-platform`   | `blueprint.entities`, `tibber.entities`                                |
 | a service action                                                | `haci-service-action`    | `blueprint.service_actions`, `blueprint.services_yaml`                 |
-| config flow, options, reauth, discovery; `manifest.json`        | `haci-config-flow`       | `blueprint.config_flow`, `blueprint.manifest`                          |
+| config flow, options, reauth, discovery; `manifest.json`        | `haci-config-flow`       | `blueprint.config_flow`, `blueprint.manifest`, `tibber.config_flow`    |
 | the coordinator, the API client, debugging; diagnostics         | `haci-coordinator-debug` | `blueprint.coordinator`, `blueprint.diagnostics`, `tibber.coordinator` |
 | translations, `icons.json`, user docs in `docs/user/`           | `haci-translations`      | `blueprint.translations`, `tibber.translations`                        |
 | what users see: states, attributes, options, help text          | `haci-user-experience`   | —                                                                      |
@@ -122,7 +122,8 @@ These are the ones an agent typically breaks _before_ it realises a skill or ins
   upstream — existing ones keep working, new ones are not accepted. Older integrations are full of them; do not copy
   them. Use the trigger and condition platform instead (`haci-service-action`).
 - **A unique ID is a serial number, MAC, device ID or account ID** — never an IP address, hostname, URL, an email
-  address, a username, or a name the user chose. Normalise a MAC with `format_mac()`.
+  address, a username, or a name the user chose. Normalise a MAC with `format_mac()`. Without any of them:
+  `blueprint.config_flow`.
 - **Entity metadata comes from `EntityDescription` + `translation_key`** — never a hardcoded `name=` or `icon=`. The
   narrow exceptions are listed in `blueprint.entities`.
 - **Coordinator failures raise**: `ConfigEntryAuthFailed` (triggers reauth), `UpdateFailed` (retry),
@@ -170,10 +171,11 @@ Full "do not use → use instead" table: `haci-modern-apis` (`references/device-
 **Package organization — do not create packages outside this list:**
 
 - `api/` — API client and exceptions (absent when the integration fetches nothing)
-- `coordinator/` — data update coordinator
+- `coordinator/` — data update coordinator; with several sources, one adapter each in `coordinator/sources/`
 - `config_flow_handler/` — config flow, options, `validators/`, `schemas/`
 - `entity/` — base entity classes
 - `entity_utils/` — entity helpers (device info, state formatting)
+- `logic/` — data model and computation, without `homeassistant` (only when the integration computes)
 - `<platform>/` — entity platforms (sensor, switch, …), one entity class per file
 - `service_actions/` — service action implementations
 - `utils/` — integration-wide utilities
@@ -229,6 +231,7 @@ starts, and it sets up the checkout:
 - **A `haci-*` skill the routing table names but your skill list lacks**: where the developer turned its plugin off
   (`false` under `enabledPlugins` in `.claude/settings.local.json`), work their own way. Otherwise, in Claude Code, read
   its `SKILL.md` under `~/.claude/plugins/marketplaces/*/plugins/*/skills/` and follow it.
+- **No native Windows** — WSL2 or the dev container. Without symlinks, read `.agents/`.
 - **In Codex cloud**, the setup script is `script/setup/codex-cloud`. Nothing else needs configuring.
 
 ## Home Assistant test instance

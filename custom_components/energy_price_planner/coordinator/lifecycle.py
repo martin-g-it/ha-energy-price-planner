@@ -9,7 +9,7 @@ so there is exactly one computation of it.
 from datetime import date, datetime, timedelta
 from typing import TYPE_CHECKING
 
-from custom_components.energy_price_planner.utils.subscription import PHASE_ENDED, PHASE_PENDING
+from custom_components.energy_price_planner.logic.subscription import PHASE_ENDED, PHASE_PENDING
 
 from .constants import TOMORROW_DATA_CHECK_HOUR, UPDATE_INTERVAL
 

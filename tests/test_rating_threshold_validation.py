@@ -5,7 +5,8 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from custom_components.energy_price_planner.utils.price import _apply_rating_gap_tolerance, calculate_rating_level
+from custom_components.energy_price_planner.logic.price.gaps import _apply_rating_gap_tolerance
+from custom_components.energy_price_planner.logic.price.rating import calculate_rating_level
 
 if TYPE_CHECKING:
     from _pytest.logging import LogCaptureFixture

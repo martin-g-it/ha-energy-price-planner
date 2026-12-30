@@ -30,6 +30,7 @@ show_title: false # Optional: true shows a title inside the card, top left like 
 title: Strompreise # Optional: your own title (empty: “Electricity prices” in the card's language)
 price_unit: auto # Optional: auto (as set in the integration), base (€/kWh) or subunit (ct/kWh)
 price_source: total # Optional: total (taxes and fees included, default) or energy (the energy price alone)
+time_zone: home # Optional: the clock times are shown on: home (the home's time zone, default), server (Home Assistant's) or browser (the device's)
 average: mean # Optional: the average of the prices shown and the strips' dashed line: auto (as set for the ⌀ sensors), mean (default) or median
 show: # Optional, default: all four, in this order (shown in the order you list them)
   - now # The current price on today's scale and what to make of it
@@ -136,6 +137,7 @@ device_id: YOUR_HOME_DEVICE_ID
 style: tile # tile (default), gauge or clock
 price_unit: auto # Optional, as for the forecast card
 price_source: total # Optional: total (default) or energy, as for the forecast card
+time_zone: home # Optional: home (default), server or browser, as for the forecast card
 average: mean # Optional: the day's average on the scale: auto, mean (default) or median
 now_decimals: entity # Optional: decimals of the current price: entity (default) or 0–4
 hide: [] # Optional: verdict (what to make of it), trend (the icon top right)
@@ -181,11 +183,13 @@ header: chips # Optional: chips (the price with its chips in a line, default), d
 price_unit: auto # Optional: auto, base (€/kWh) or subunit (ct/kWh)
 price_source: total # Optional: total (default) or energy (the energy price alone)
 price_source_switch: false # Optional: true adds an “Energy price only” tick box beside the views, to switch while looking
+time_zone: home # Optional: home (default), server or browser, as for the forecast card
 average: mean # Optional: what the 60-minute prices and the dashed line are: mean (default), median or auto
 appearance: auto # Optional: auto, light or dark
 tomorrow_pending: placeholder # Optional: until tomorrow's prices are in, the tomorrow view says when they come (placeholder), stays away (hide) or shows yesterday instead (yesterday)
 all_views: # Optional: what every view does, unless its own options say otherwise
   resolution: switch # switch (15 / 60 min, starts at 15), switch_hour (starts at 60), quarter_hour or hour
+  compare: none # Optional: none (default) or previous_day (the day before at the same clock time, as a faded line)
   styles: # One or more ways to draw the curve; the first is the default
     - { line: level, fill: level, reference: true } # line: level, average or single; fill: level, average_shown or average_day; reference: the dashed average line
     - { line: average, fill: average_shown, reference: true, name: Simple }
@@ -195,6 +199,8 @@ all_views: # Optional: what every view does, unless its own options say otherwis
   header_level_at: [] # Optional: only at these levels, e.g. [very_cheap, very_expensive]
   header_delta: always # Optional: the gap from the average: always, reading or never
   header_delta_from: 0 # Optional: only from a gap of this many percent
+  header_rank: always # Optional: the rank in the day, as a mark on a small bar in the level's chip: always (default), reading or never
+  header_compare: always # Optional: the change from the day before, with compare: previous_day: always (default), reading or never
 today: # Optional: a view's own options, the same keys as all_views
   resolution: quarter_hour
 units: { header: full, tag: full, axis: none } # Optional, per place: full (ct/kWh), currency (ct) or none
@@ -215,13 +221,16 @@ tap_opens: nothing # Optional: nothing (default) or forecast (the forecast card 
 window_width: medium # Optional: narrow, medium, wide or full
 forecast: # Optional, with tap_opens: forecast: the forecast card's options
   show: [now, hours, day_parts, days]
+cursor_group: prices # Optional: chart and energy cards with the same name move their cursors together
 tap_action: # Optional, on the card's top line (the curve is the cursor's)
   action: more-info
 ```
 
 **Reading the curve:** with a mouse the cursor follows the pointer. On a phone, hold your finger on the curve for a moment (it ticks), then drag sideways: the cursor follows it, slot by slot, and stays where you let go, so you can read in peace. It goes back to now by itself after 30 seconds. A tap sets it at once; a vertical swipe scrolls the page as usual. With the keyboard, the arrow keys move it. The cursor's tag above the curve shows the time and price, with a badge on its corner in a best or peak price period (a ring when the period covers only part of an hour). At rest the cursor sits on the price now; in 15-minute views its halo breathes gently, a quiet sign that the card shows the live price (while you read prices, a line marks now instead).
 
-**The top line** shows the time, then the day as a pill (Now in its own color, with the quarter hour's price in 60-minute views; in a view of one day its tab names the day, so there's no pill), and below it the price with chips for how far it lies from the average, the average itself (where the chart has no dashed line), the price level and a best or peak price period. Everything has a fixed place, so the line stays calm while you move the cursor; changes ease over in a fraction of a second. **Top line** (`header`) can show the price in a **ring** instead (`dial`), filled as far as the price lies between the view's low and high, in the area's color, or nothing at all (`none`). Under **Level and gap in the top line** you decide per view whether the level and the gap show always, only while you read prices, or never, and only at certain levels or from a certain gap on.
+**The top line** shows the time, then the day as a pill (Now in its own color, with the quarter hour's price in 60-minute views; in a view of one day its tab names the day, so there's no pill), and below it the price with up to three chips. The first compares: how far the price lies from the average and, with the comparison curve, from the day before ("+12 % ⌀ | −5 % yesterday"), each half in the color of its direction. The second is the price level, with a small bar from the day's cheapest price to its dearest that marks the price's rank in the day (the full sentence, "cheaper than 80 % of the day", in its tooltip). The third is a best or peak price period. The average itself follows as text where the chart has no dashed line. Everything has a fixed place, so the line stays calm while you move the cursor; changes ease over in a fraction of a second. On a narrow card the line makes room step by step: the average's text goes first, then the level shrinks to its dot and bar and the period to its sign, then the day before goes, and only then the comparison. **Top line** (`header`) can show the price in a **ring** instead (`dial`), filled as far as the price lies between the view's low and high, in the area's color, or nothing at all (`none`); beside the ring the level's chip has no bar, and the rank is in the ring's tooltip. Under **Chips in the top line** you decide per view whether the level, the gap, the rank and the change from the day before show always, only while you read prices, or never, the level only at certain levels and the gap only from a certain size on.
+
+**The day before:** **Comparison curve** (`compare: previous_day`) draws the day before as a faded line behind the curve, at the same clock time: today's part against yesterday, tomorrow's against today. The comparison chip in the top line says how far the price lies from it ("−12 % yesterday"), and a small ring on the faded line marks it at the cursor. Where the day before's prices are no longer known, for **Yesterday** say, there is no line. On the days the clocks change, the hour that is skipped or repeated has no counterpart of its own.
 
 **Views and resolution:** each view is a tab under the curve. **Outlook** starts two hours before now and runs to the end of the known prices, **Today**, **Tomorrow** and **Yesterday** show one day, **2 days** today and tomorrow. Each shows 15-minute prices or hourly averages, or offers a **15 min | 60 min** switch in the chart (`resolution`). The resolution you pick holds for all views until you reload the page, and both share one scale, so switching never makes the curve jump.
 
@@ -234,6 +243,8 @@ tap_action: # Optional, on the card's top line (the curve is the cursor's)
 **Lines, axes and colors:** the price lines and the day line are thin and grey by default; their thickness and strength are a share of the text color, so one value suits light and dark themes. Midnight on the time axis is bold, and a soft shade off the day line falls towards the other day. The axes can carry titles and the unit; the price axis has as many decimals as fit the unit unless you set them. The prices in the head, at the cursor and on the curve (the day's lowest, highest and average price) have one decimal from 10 on (as in ct and øre) and two below (as in € and kr); **Decimals of the prices** (`price_decimals`) sets a fixed number, or **As the price entity** takes as many as **Current Electricity Price** (`current_interval_price`) shows in Home Assistant (set under the entity's display precision). **Line colors**, **Area colors** and **Day colors** take colors of your own per state, for light and dark separately; empty means the theme's.
 
 **Tap and windows:** the card's actions run on its top line (the curve is the cursor's). **Tap opens** (`tap_opens: forecast`) opens the forecast card in a window; see **[Cards inside cards](#cards-inside-cards)**.
+
+**Cursors moving together:** give chart and energy cards on one dashboard the same **Cursor group** (`cursor_group`), and moving the cursor in one moves it in the others to the same time, so you read the price and the solar production of one hour side by side. A card whose view doesn't show that time stays at now. The cursor goes back to now in all of them together.
 
 ![On a phone: the chart card](/img/cards/chart-phone.jpg#gh-light-mode-only)
 ![On a phone: the chart card](/img/cards/chart-phone-dark.jpg#gh-dark-mode-only)
@@ -275,7 +286,7 @@ all_views:
 
 **Units:** the solar axis picks its unit from what is in view, as the Energy dashboard does: W (Wh) below 1 kW, kW (kWh), MW (MWh) from 1000 kW. The values in the balloons and tiles do the same.
 
-**The tiles are the legend:** each tile lists its curves (only those with data, and a tile only where there is some). A tap on a curve's name switches it on or off, a tap on the tile's name switches all of its curves (off where one is on, else on); a tile with all its curves off is grey. Point at a tile or a name (or tab to it) and its curves come to the front while the others fade, and in the balloon its line stands out: a quick way to see one curve against the prices without switching anything. The choice is remembered per browser. Hidden curves leave no dot or balloon either, and with the prices off the card is a pure energy chart.
+**The tiles are the legend:** each tile lists its curves (only those with data, and a tile only where there is some). A tap on a curve's name switches it on or off, a tap on the tile's name switches all of its curves (off where one is on, else on); a tile with all its curves off is grey. Point at a tile or a name (or tab to it) and its curves come to the front while the others fade, and in the balloon its line stands out: a quick way to see one curve against the prices without switching anything. The choice is remembered per browser. Hidden curves leave no dot or balloon either, and with the prices off the card is a pure energy chart. Where a view compares with the day before (`compare: previous_day`), **The day before** stands beside the price and switches its faded line the same way; the price axis stays where it is either way.
 
 **Production first, then the forecast:** the production is drawn as far as there is data, the forecast only from there on: from the next hour on, and for later days. The hours before have the production or nothing: where the recording has a gap, the curve breaks, the card neither draws a line across it nor fills it with the forecast. In the energy mode the forecast goes on from what has been produced so far, so it shows where the day is heading. Only if there is no production data at all, the whole forecast shows.
 
@@ -287,11 +298,29 @@ all_views:
 
 **Colors, two axes, no area:** the prices are one neutral line (their level is in the balloon's price and the bars under the chart), the forecast is violet and dashed, the production orange (as the Energy dashboard draws solar), the battery indigo and cyan, the grid brown and magenta. Green and red are left out on purpose: they are the best and peak price periods' colors under the chart. The solar curves have their own axis at the right (kW or kWh) and both axes always name their unit. With more than one curve the area below the prices would hide the others, so the card leaves it out and offers no style switch.
 
+## Colors of the price levels
+
+All cards draw the five price levels in the same colors. A theme can set its own, and every card takes them: `tibber-prices-very-cheap-color`, `tibber-prices-cheap-color`, `tibber-prices-normal-color`, `tibber-prices-expensive-color` and `tibber-prices-very-expensive-color`.
+
+```yaml
+my_theme:
+  tibber-prices-very-cheap-color: "#1b5e20"
+  tibber-prices-very-expensive-color: "#b71c1c"
+```
+
+A color the theme leaves out keeps its usual one. The chart card's **Line colors** and **Area colors** still win over the theme for that card.
+
 ## Total price or energy price only
 
 Tibber sends two prices for every quarter hour: the **total** you pay, with taxes and fees, and the **energy price** on its own, without them. Every card shows the total by default, as Tibber bills it. Set `price_source: energy` (in the visual editor: **Price shown → Energy price only**) to see the energy price alone, for example to compare it with the exchange price. In the chart and energy cards, `price_source_switch: true` adds an **Energy price only** tick box beside the views, so you can switch while looking. After a reload, the card shows the price that's set again. A card opened in a window (the chart from the forecast card, say) shows the same price as the card it opened from, unless its own options set `price_source`.
 
 Only the numbers and the curve change. The price levels and their colors, the best and peak price periods and the volatility are the integration's, worked out from the total price, so the cards never disagree with your sensors and automations.
+
+## Days and clock times
+
+Tibber's days are the days of your home: "today", "tomorrow", the parts of the day, the day averages and where a day starts and ends always follow the home's time zone (`home_time_zone` on the price sensor), as in the integration's sensors. This cannot be changed, so the cards never disagree with your sensors and automations.
+
+The clock the times are shown on is yours to choose. By default (`time_zone: home`, in the visual editor: **Clock shown → The home's time zone**) it is the home's clock, so a holiday home abroad shows its prices on its own clock. Set `server` for Home Assistant's time zone or `browser` for the time zone of the device you open the dashboard on. On another clock than the home's, a day keeps the home's bounds: with a home in Berlin and the clock in London, "today" starts at 23:00 the evening before, and the morning reads 05–08 instead of 06–09. A card opened in a window shows the same clock as the card it opened from, unless its own options set `time_zone`.
 
 ## Cards inside cards
 
@@ -324,6 +353,7 @@ features_position: bottom # or inline: next to the name on wide tiles
 features:
   - type: custom:tibber-prices-outlook-feature
     price_source: total # Optional, YAML only: total (default) or energy (the energy price alone)
+    time_zone: home # Optional, YAML only: home (default), server or browser, as for the cards
 ```
 
 Below the tile the bars carry their hour; inline, where it's too narrow for labels, an outline marks the hour now. Home Assistant's own **Trend graph** feature fits the same tile well: it shows where the price came from, ours where it's going.

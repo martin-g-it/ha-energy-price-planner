@@ -31,21 +31,27 @@ custom_components/tibber_prices/
 │   ├── interval_pool/       # Persistent store of every fetched price interval
 │   ├── data_transformation.py # Enrichment, day patterns, periods -> coordinator.data
 │   ├── periods.py           # TibberPricesPeriodCalculator, hash-cached
-│   ├── period_handlers/     # The period algorithm (see PERIODS.md)
 │   ├── time_service.py      # TibberPricesTimeService, the one clock
 │   ├── listeners.py         # Quarter-hour and 30-second refresh timers
 │   ├── midnight_handler.py  # Midnight turnover, exactly once per day
 │   ├── cache.py             # Persistent user data and timestamps
 │   ├── repairs.py           # Runtime repair issues
 │   ├── helpers.py, constants.py
-├── config_flow_handler/     # user_flow.py, options_flow.py, subentry_flow.py, schemas.py, validators.py
+├── config_flow_handler/     # user_flow.py, options_flow.py, subentry_flow.py, schemas/, validators/
 ├── sensor/                  # core.py, definitions.py, value_getters.py, calculators/, attributes/
 ├── binary_sensor/           # core.py, definitions.py, attributes.py
 ├── number/, switch/         # Runtime overrides of period settings
 ├── entity/                  # TibberPricesEntity (base.py), base of every entity
 ├── entity_utils/            # device.py (the one DeviceInfo of an entry), attribute, icon, colour and window helpers
-├── utils/                   # Pure functions: price.py, average.py, trend.py, day_outlook.py, subscription.py, translations.py, …
-├── service_actions/         # One module per action; charging/ holds the plan_charging solver
+├── logic/                   # Computation without Home Assistant, called by coordinator/ and service_actions/
+│   ├── period_handlers/     # The period algorithm (see PERIODS.md)
+│   ├── charging/            # The plan_charging solver
+│   ├── price/               # Volatility, ratings, gap tolerance, aggregation, price trend
+│   ├── stats.py, trend.py, price_window.py, subscription.py
+│   ├── const.py             # The constants it needs; const.py re-exports them
+│   └── time.py              # TimeSource, the clock methods it may call
+├── utils/                   # Helpers that read coordinator data or the home timezone: average.py, price_lookup.py, day_outlook.py, translations.py, …
+├── service_actions/         # One module per action; the plan_charging solver lives in logic/charging/
 ├── frontend/                # The bundled dashboard cards (frontend/cards/)
 ├── blueprints/              # Automation and script blueprints shipped with the integration
 ├── translations/            # Home Assistant translations (de, en, nb, nl, sv)
@@ -74,7 +80,7 @@ coordinator.data ──► sensor/, binary_sensor/, number/, switch/, service_ac
    refreshed daily and kept in `coordinator/cache.py`. Prices come from the interval pool, which asks the API only
    for intervals it does not hold yet.
 3. **Enrich.** `TibberPricesDataTransformer` passes every quarter-hour interval through
-   `enrich_price_info_with_differences()` (`utils/price.py`). It compares each price with the trailing 24-hour
+   `enrich_price_info_with_differences()` (`logic/price/rating.py`). It compares each price with the trailing 24-hour
    average and adds the `difference` in percent and the `rating_level`, with hysteresis and gap tolerance against
    flicker; it also smooths isolated changes of Tibber's own `level`:
 
@@ -89,8 +95,7 @@ coordinator.data ──► sensor/, binary_sensor/, number/, switch/, service_ac
 4. **Periods.** Day patterns are detected first, then `TibberPricesPeriodCalculator` finds the best and peak price
    periods, cached by a hash of prices and settings ([`PERIODS.md`](PERIODS.md)).
 5. **Publish.** `coordinator.data` holds `priceInfo` (one flat list of enriched intervals, from the day before yesterday to tomorrow),
-   `pricePeriods`, `dayPatterns`, `currency`, `home_id` and `referenceTime`, the coordinator's own "now". Entities
-   read only from there.
+   `pricePeriods`, `dayPatterns`, `currency` and `home_id`. Entities read only from there.
 
 Prices are never used raw: entities, periods and actions all rely on the enriched fields.
 
@@ -98,11 +103,13 @@ Prices are never used raw: entities, periods and actions all rely on the enriche
 
 ### API client
 
-`api/client.py` talks to Tibber's GraphQL API with Home Assistant's shared aiohttp session and maps failures to the
-exceptions in `api/exceptions.py` without retrying; the coordinator's next update is the retry. `api/queries.py` defines the query types:
-`PRICE_INFO` for recent prices, `PRICE_INFO_RANGE` for anything older than the window that query covers, and `USER`.
-Which one a request needs is decided in `coordinator/interval_pool/routing.py` against real time, because the
-boundary belongs to Tibber's API, not to the clock of a view.
+`api/` imports nothing from `homeassistant` or the rest of the integration (`script/architecture-check` enforces it):
+the caller hands the client the shared aiohttp session, the finished `User-Agent` and the clock. `api/client.py` talks
+to Tibber's GraphQL API and maps failures to the exceptions in `api/exceptions.py` without retrying; the coordinator's
+next update is the retry. `api/queries.py` defines the query types: `PRICE_INFO` for recent prices, `PRICE_INFO_RANGE`
+for anything older than the window that query covers, and `USER`. Which one a request needs is decided in
+`coordinator/interval_pool/routing.py` against real time, because the boundary belongs to Tibber's API, not to the clock
+of a view.
 
 ### Coordinator
 
@@ -129,7 +136,7 @@ instance from `_create_time_service()`, so everything that reads `coordinator.ti
 
 ### Subscription phases
 
-`utils/subscription.py` sorts a contract into pending, active or ended. A pending contract has no prices yet, so only
+`logic/subscription.py` sorts a contract into pending, active or ended. A pending contract has no prices yet, so only
 diagnostic entities exist; once it starts, the coordinator schedules one reload of the entry. An ended contract
 fetches nothing new: the clock is clamped to its last quarter hour and intervals from `validTo` on are dropped, so
 its last day stays "today".
@@ -177,7 +184,7 @@ charts group by clock hour (`aggregate_to_hourly()` in `utils/chart_formatters.p
 
 `service_actions/` has one module per action — price lookup, cheapest and most expensive blocks and hours,
 scheduling, chart data, ApexCharts and dashboard YAML, user data refresh — registered by `async_setup_services()`
-from `async_setup()`. `service_actions/charging/` holds the solver behind `plan_charging`.
+from `async_setup()`. `logic/charging/` holds the solver behind `plan_charging`.
 
 ## Dashboard cards
 
