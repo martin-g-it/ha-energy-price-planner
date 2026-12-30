@@ -6,9 +6,9 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from custom_components.energy_price_planner.coordinator.period_handlers.core import calculate_periods
-from custom_components.energy_price_planner.coordinator.period_handlers.types import TibberPricesPeriodConfig
 from custom_components.energy_price_planner.coordinator.time_service import TibberPricesTimeService
+from custom_components.energy_price_planner.logic.period_handlers.core import calculate_periods
+from custom_components.energy_price_planner.logic.period_handlers.types import TibberPricesPeriodConfig
 
 
 def create_price_interval(dt: datetime, price: float) -> dict:

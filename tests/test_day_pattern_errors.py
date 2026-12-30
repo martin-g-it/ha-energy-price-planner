@@ -6,7 +6,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from custom_components.energy_price_planner.coordinator.period_handlers import day_pattern
+from custom_components.energy_price_planner.logic.period_handlers import day_pattern
 
 
 @pytest.mark.parametrize("error", [ZeroDivisionError(), IndexError(), KeyError("total"), TypeError(), ValueError()])

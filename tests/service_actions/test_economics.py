@@ -1,6 +1,6 @@
 """Unit tests for charging round-trip economics helpers."""
 
-from custom_components.energy_price_planner.service_actions.charging.economics import (
+from custom_components.energy_price_planner.logic.charging.economics import (
     calculate_break_even_price,
     calculate_plan_economics,
     calculate_round_trip_efficiency,

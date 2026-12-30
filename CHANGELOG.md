@@ -1,5 +1,65 @@
 # Changelog
 
+## [1.1.0](https://github.com/jpawlowski/hass.tibber_prices/compare/v1.1.0-beta.2...v1.1.0) (2026-12-29)
+
+
+### Maintenance
+
+* release 1.1.0 ([#446](https://github.com/jpawlowski/hass.tibber_prices/issues/446)) ([a2bdc14](https://github.com/jpawlowski/hass.tibber_prices/commit/a2bdc14f7ee9a9aa99528235a142de64d98ee8eb))
+
+## [1.1.0-beta.2](https://github.com/jpawlowski/hass.tibber_prices/compare/v1.1.0-beta.1...v1.1.0-beta.2) (2026-12-26)
+
+
+### 🎉 What's new
+
+* **blueprints:** ask for a 255-character memory helper ([#435](https://github.com/jpawlowski/hass.tibber_prices/issues/435)) ([fb021b9](https://github.com/jpawlowski/hass.tibber_prices/commit/fb021b941f5dd9706afca95f90aff1579b1a10da))
+* **blueprints:** dishwasher unload reminders, household phones, start by hand ([#419](https://github.com/jpawlowski/hass.tibber_prices/issues/419)) ([d16ed4f](https://github.com/jpawlowski/hass.tibber_prices/commit/d16ed4f9095af909eed79da9dabeacc8489cf19b))
+* **blueprints:** learn the duration and remember a dropped delayed start ([#434](https://github.com/jpawlowski/hass.tibber_prices/issues/434)) ([27e0ce6](https://github.com/jpawlowski/hass.tibber_prices/commit/27e0ce6fbdd9eb1a46d6a8f9506eea2de4fa1bb9))
+* **blueprints:** report a dropped delayed start and an assumed duration ([#432](https://github.com/jpawlowski/hass.tibber_prices/issues/432)) ([ff58c4d](https://github.com/jpawlowski/hass.tibber_prices/commit/ff58c4d90f8fdcb83185969136d82dded0eadf78))
+
+
+### 🐛 Fixed
+
+* **coordinator:** count a period towards min_periods only on its start day ([#423](https://github.com/jpawlowski/hass.tibber_prices/issues/423)) ([d234cf4](https://github.com/jpawlowski/hass.tibber_prices/commit/d234cf41b6f05e5529806be3abd31c73d0562144))
+* **coordinator:** keep a day's own night valley out of the overnight cross-day check ([#422](https://github.com/jpawlowski/hass.tibber_prices/issues/422)) ([5fcaab0](https://github.com/jpawlowski/hass.tibber_prices/commit/5fcaab0ea04b731cdb5c5c65741ba387ae0be1ae))
+* **frontend:** keep the hour arrows pointing the way the price went ([#420](https://github.com/jpawlowski/hass.tibber_prices/issues/420)) ([d523899](https://github.com/jpawlowski/hass.tibber_prices/commit/d523899244187185bfe6f306d78e42fd2afdd8ab))
+
+
+### Maintenance
+
+* release 1.1.0-beta.2 ([#424](https://github.com/jpawlowski/hass.tibber_prices/issues/424)) ([03bc909](https://github.com/jpawlowski/hass.tibber_prices/commit/03bc9096eff38967433cc88fbe11b34677d41be8))
+
+## [1.1.0-beta.1](https://github.com/jpawlowski/hass.tibber_prices/compare/v1.0.0...v1.1.0-beta.1) (2026-12-19)
+
+
+### ⚠ BREAKING CHANGES
+
+* **blueprints:** the older appliance blueprints and the Notify Residents script are no longer shipped and cannot be imported or re-imported; copies already imported keep working, so move their automations to the appliance blueprint of your integration.
+
+### 🎉 What's new
+
+* **blueprints:** one appliance blueprint per integration, installed on request ([e1e9369](https://github.com/jpawlowski/hass.tibber_prices/commit/e1e93695b78d8fea9de73763a70ee569630d907e))
+* **cards:** rank, day-before curve, theme colors and shared cursors ([#392](https://github.com/jpawlowski/hass.tibber_prices/issues/392)) ([ed18aae](https://github.com/jpawlowski/hass.tibber_prices/commit/ed18aae70f55dff6b0f345d47df11022e7f366de))
+* **cards:** show the home's days and add a clock option ([#402](https://github.com/jpawlowski/hass.tibber_prices/issues/402)) ([2eb7629](https://github.com/jpawlowski/hass.tibber_prices/commit/2eb7629376d8827a2369913e042a39233037f61b))
+* **service-actions:** compare block results with starting now ([#388](https://github.com/jpawlowski/hass.tibber_prices/issues/388)) ([d5fbef1](https://github.com/jpawlowski/hass.tibber_prices/commit/d5fbef1e6322170f011fa5f6a5d7ddd64f8c0838))
+* **service-actions:** rebuild the ApexCharts generator for ApexCharts Card 3 ([6d882cf](https://github.com/jpawlowski/hass.tibber_prices/commit/6d882cfd71d1a2489a91be4254d4b0e41cb07188))
+
+
+### 🐛 Fixed
+
+* **blueprints:** show the price unit once in appliance notifications ([#389](https://github.com/jpawlowski/hass.tibber_prices/issues/389)) ([c78344c](https://github.com/jpawlowski/hass.tibber_prices/commit/c78344c5700ba0d7e44ff6deea367c8e291140ce))
+* **coordinator:** cut the days on the home's timezone ([#397](https://github.com/jpawlowski/hass.tibber_prices/issues/397)) ([71fa0ca](https://github.com/jpawlowski/hass.tibber_prices/commit/71fa0ca155966763814297726c9efa30554eac94))
+* count rolling windows and horizons in real hours through the repeated hour ([#407](https://github.com/jpawlowski/hass.tibber_prices/issues/407)) ([f843a87](https://github.com/jpawlowski/hass.tibber_prices/commit/f843a87b607a0f3074524d474e189c4f73403af0))
+* **service-actions:** show the price levels in get_apexcharts_yaml charts of a view ([6d882cf](https://github.com/jpawlowski/hass.tibber_prices/commit/6d882cfd71d1a2489a91be4254d4b0e41cb07188))
+* step and compare times in UTC through the repeated hour in periods and price windows ([#401](https://github.com/jpawlowski/hass.tibber_prices/issues/401)) ([4433205](https://github.com/jpawlowski/hass.tibber_prices/commit/443320577bfa7e0221cf736131f22629c4afd823))
+* **translations:** stop calling ApexCharts Card unmaintained and require 3.0.0 ([#385](https://github.com/jpawlowski/hass.tibber_prices/issues/385)) ([5e2c68d](https://github.com/jpawlowski/hass.tibber_prices/commit/5e2c68d17cf4e07ba1922ab21a80f676aac1083f))
+
+
+### Maintenance
+
+* release 1.1.0-beta.1 ([#418](https://github.com/jpawlowski/hass.tibber_prices/issues/418)) ([c51db61](https://github.com/jpawlowski/hass.tibber_prices/commit/c51db61b661fc28722539575a81de3e3aab103af))
+* set the next release to 1.1.0 ([#405](https://github.com/jpawlowski/hass.tibber_prices/issues/405)) ([7c12c69](https://github.com/jpawlowski/hass.tibber_prices/commit/7c12c693fe16f6c29c88ca8a5bf029665654381c))
+
 ## [1.0.0](https://github.com/jpawlowski/hass.tibber_prices/compare/v0.40.0...v1.0.0) (2026-12-12)
 
 

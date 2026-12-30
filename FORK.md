@@ -53,7 +53,8 @@ Branch `upstream-rebranded` holds upstream with only the mechanical rename appli
 git fetch upstream --tags
 git checkout upstream-rebranded
 git rm -rq . && git checkout <new-tag> -- .   # whole tree, so files upstream dropped go too
-tools/fork/rebrand.sh .
+git show main:tools/fork/rebrand.sh > /tmp/rebrand.sh   # upstream's tree has no tools/fork/
+bash /tmp/rebrand.sh .
 git commit -am "chore(fork): rebrand upstream <new-tag>"
 git checkout main && git merge upstream-rebranded
 pytest                                 # then release

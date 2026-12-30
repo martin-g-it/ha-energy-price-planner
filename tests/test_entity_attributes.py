@@ -21,10 +21,10 @@ from custom_components.energy_price_planner.binary_sensor.definitions import ENT
 from custom_components.energy_price_planner.const import CONF_AVERAGE_SENSOR_DISPLAY, get_default_options
 from custom_components.energy_price_planner.coordinator.core import TibberPricesDataUpdateCoordinator
 from custom_components.energy_price_planner.coordinator.time_service import TibberPricesTimeService
+from custom_components.energy_price_planner.logic.price.rating import enrich_price_info_with_differences
 from custom_components.energy_price_planner.sensor.core import TibberPricesSensor
 from custom_components.energy_price_planner.sensor.definitions import ENTITY_DESCRIPTIONS as SENSOR_DESCRIPTIONS
 from custom_components.energy_price_planner.utils import attribute_specs
-from custom_components.energy_price_planner.utils.price import enrich_price_info_with_differences
 from homeassistant.components.recorder.db_schema import StateAttributes
 from homeassistant.const import EVENT_STATE_CHANGED
 from homeassistant.core import Event, HomeAssistant
@@ -122,7 +122,6 @@ def coordinator(monkeypatch: pytest.MonkeyPatch) -> TibberPricesDataUpdateCoordi
     coordinator = _Coordinator.__new__(_Coordinator)
     coordinator.time = time
     coordinator.data = {
-        "referenceTime": NOW,
         "priceInfo": _price_info(time),
         "currency": "EUR",
         "home_id": "home",

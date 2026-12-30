@@ -48,6 +48,7 @@ from custom_components.energy_price_planner.time_travel import (
     tomorrow_arrival_hour,
     uses_realistic_tomorrow,
 )
+from homeassistant.util import dt as dt_util
 
 TZ = ZoneInfo("Europe/Berlin")
 
@@ -261,45 +262,24 @@ def test_day_offsets_resolve_against_reference_time() -> None:
     """
     Test day-offset filtering follows the shifted clock.
 
-    Scenario: Data spanning two days, queried with a referenceTime on the
-        earlier day (as a time-travel coordinator would write it).
+    Scenario: Data spanning two days, queried with a reference on the earlier
+        day (as a time-travel coordinator's time service gives it).
     Expected: Offset 0 returns that earlier day, not the real today.
     """
     shifted_today = datetime(2026, 7, 31, 12, 0, tzinfo=TZ)
+    time = TibberPricesTimeService(reference_time=shifted_today)
     data = {
         "priceInfo": [
             _interval(datetime(2026, 7, 31, 8, 0, tzinfo=TZ)),
             _interval(datetime(2026, 8, 1, 8, 0, tzinfo=TZ)),
         ],
-        "referenceTime": shifted_today,
     }
 
-    today = get_intervals_for_day_offsets(data, [0])
-    tomorrow = get_intervals_for_day_offsets(data, [1])
+    today = get_intervals_for_day_offsets(data, [0], time=time)
+    tomorrow = get_intervals_for_day_offsets(data, [1], time=time)
 
     assert [i["startsAt"].date() for i in today] == [shifted_today.date()]
     assert [i["startsAt"].date() for i in tomorrow] == [date(2026, 8, 1)]
-
-
-@pytest.mark.unit
-def test_explicit_reference_time_wins() -> None:
-    """
-    Test an explicit reference overrides the one carried in the data.
-
-    Scenario: Data says "today is the 31st", caller passes the 1st.
-    Expected: The caller's reference decides.
-    """
-    data = {
-        "priceInfo": [
-            _interval(datetime(2026, 7, 31, 8, 0, tzinfo=TZ)),
-            _interval(datetime(2026, 8, 1, 8, 0, tzinfo=TZ)),
-        ],
-        "referenceTime": datetime(2026, 7, 31, 12, 0, tzinfo=TZ),
-    }
-
-    today = get_intervals_for_day_offsets(data, [0], reference_time=datetime(2026, 8, 1, 12, 0, tzinfo=TZ))
-
-    assert [i["startsAt"].date() for i in today] == [date(2026, 8, 1)]
 
 
 @pytest.mark.unit
@@ -572,6 +552,7 @@ def test_flow_rejects_useless_offsets() -> None:
     )
 
     handler = TibberPricesSubentryFlowHandler()
+    handler._real_now = dt_util.now  # noqa: SLF001 - no entry behind the bare handler
 
     nothing = handler._validate(_normalize_offset({CONF_VIRTUAL_TIME_OFFSET_DAYS: 0}, MODE_DAYS))  # noqa: SLF001
     too_far = handler._validate(_normalize_offset({CONF_VIRTUAL_TIME_OFFSET_DAYS: -3650}, MODE_DAYS))  # noqa: SLF001
@@ -644,6 +625,7 @@ def test_flow_accepts_offsets_that_move_the_clock(label: str, user_input: dict, 
     )
 
     handler = TibberPricesSubentryFlowHandler()
+    handler._real_now = dt_util.now  # noqa: SLF001 - no entry behind the bare handler
 
     assert handler._validate(_normalize_offset(user_input, mode)) == {}, label  # noqa: SLF001
 

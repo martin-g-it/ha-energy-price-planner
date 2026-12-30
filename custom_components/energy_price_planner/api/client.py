@@ -31,6 +31,7 @@ compute_level).
 """
 
 import asyncio
+from collections.abc import Callable
 from datetime import date, datetime, timedelta
 import logging
 from typing import TYPE_CHECKING, Any
@@ -90,9 +91,9 @@ def extract_home_timezones(user_data: dict[str, Any]) -> dict[str, str]:
     return {home["id"]: home["timeZone"] for home in homes if home.get("id") and home.get("timeZone")}
 
 
-def calculate_day_before_yesterday_midnight(home_timezone: str | None) -> datetime:
-    """Return day-before-yesterday midnight (real time) in the home's timezone."""
-    now = dt_util.now()
+def calculate_day_before_yesterday_midnight(home_timezone: str | None, now: datetime | None = None) -> datetime:
+    """Return day-before-yesterday midnight (real time) in the home's timezone (`now` as upstream v1.1)."""
+    now = now or dt_util.now()
     try:
         local = now.astimezone(ZoneInfo(home_timezone)) if home_timezone else dt_util.as_local(now)
     except KeyError, ValueError, OSError:
@@ -149,6 +150,8 @@ class TibberPricesApiClient:
         session: aiohttp.ClientSession | None = None,
         version: str = "",
         *,
+        user_agent: str = "",
+        now: Callable[[], datetime] | None = None,
         hass: HomeAssistant | None = None,
         entry: ConfigEntry | None = None,
         source: dict[str, Any] | None = None,
@@ -160,13 +163,16 @@ class TibberPricesApiClient:
             access_token: Unused (kept for interface compatibility).
             session: Unused (kept for interface compatibility).
             version: Integration version (informational).
+            user_agent: Unused (upstream v1.1 passes it instead of version).
+            now: Real-time clock (upstream v1.1); defaults to dt_util.now.
             hass: Home Assistant instance (required to call Nord Pool).
             entry: Config entry; source and pricing parameters are read from it.
             source: Source settings when no entry exists yet (config flow).
 
         """
         del access_token, session
-        self._version = version
+        self._version = version or user_agent
+        self._now = now or dt_util.now
         self._hass = hass
         self._entry = entry
         self._source = dict(source or (entry.data.get("source", {}) if entry else {}))
@@ -428,6 +434,10 @@ class TibberPricesApiClient:
         """Return home_id -> timezone from user_data."""
         return extract_home_timezones(user_data)
 
+    def day_before_yesterday_midnight(self, home_timezone: str | None) -> datetime:
+        """Return where the recent-price window starts for a home, by the client's clock (upstream v1.1)."""
+        return calculate_day_before_yesterday_midnight(home_timezone, self._now())
+
     def _calculate_day_before_yesterday_midnight(self, home_timezone: str | None) -> datetime:
         """Return day-before-yesterday midnight (real time) in the home's timezone."""
-        return calculate_day_before_yesterday_midnight(home_timezone)
+        return self.day_before_yesterday_midnight(home_timezone)

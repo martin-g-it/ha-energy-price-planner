@@ -8,8 +8,8 @@ from custom_components.energy_price_planner.const import (
 )
 from custom_components.energy_price_planner.coordinator.helpers import get_intervals_for_day_offsets
 from custom_components.energy_price_planner.entity_utils import get_rolling_hour_window
+from custom_components.energy_price_planner.logic.price.aggregation import aggregate_level_data, aggregate_rating_data
 from custom_components.energy_price_planner.sensor.helpers import aggregate_average_data
-from custom_components.energy_price_planner.utils.price import aggregate_level_data, aggregate_rating_data
 
 from .base import TibberPricesBaseCalculator
 
@@ -48,7 +48,7 @@ class TibberPricesRollingHourCalculator(TibberPricesBaseCalculator):
             return None
 
         # Get all available price data (yesterday, today, tomorrow)
-        all_prices = get_intervals_for_day_offsets(self.coordinator_data, [-1, 0, 1])
+        all_prices = get_intervals_for_day_offsets(self.coordinator_data, [-1, 0, 1], time=self.coordinator.time)
 
         if not all_prices:
             return None

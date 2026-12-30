@@ -152,7 +152,7 @@ def test_a_failed_build_keeps_the_previous_version(workdir: Path) -> None:
     assert _versions(workdir) == ["2026.12.0b1"]
 
 
-def _install(workdir: Path, *, download: str = "-", uv: str = "-") -> subprocess.CompletedProcess[str]:
+def _install(workdir: Path, *, download: str = "-", uv: str = "-", **env: str) -> subprocess.CompletedProcess[str]:
     """Build 2026.11.2 with the real install; the _download and uv stubs record calls and fail on a name ending."""
     script = f"""
 source {LIB / "ha_envs.sh"}
@@ -161,7 +161,7 @@ _download() {{ [[ $1 == *"{download}" ]] && return 1; echo "download $1" >>"$PWD
 uv() {{ [[ "$*" == *"{uv}" ]] && return 1; echo "uv $*" >>"$PWD/calls"; }}
 ha_envs_build 2026.11.2
 """
-    return _bash(workdir, script)
+    return _bash(workdir, script, **env)
 
 
 @pytest.mark.unit
@@ -178,6 +178,29 @@ def test_a_failed_install_step_fails_the_build(workdir: Path, failing: dict[str,
     assert "Could not build the Home Assistant 2026.11.2 environment" in result.stdout + result.stderr
     assert not (_root(workdir) / "versions" / "2026.11.2").exists()
     assert "homeassistant==2026.11.2" not in (workdir / "calls").read_text(encoding="utf-8")
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("installed", [False, True])
+def test_a_failed_requirements_install_names_a_missing_autoconf(
+    workdir: Path, system_path: str, *, installed: bool
+) -> None:
+    """The build error scrolls by among hundreds of lines; with autoconf there, the cause is another one."""
+    tools = workdir / "tools"
+    tools.mkdir()
+    # Without /usr/bin, where a Linux machine has an autoconf of its own.
+    for name in ["cat", "cut", "date", "dirname", "grep", "head", "id", "mkdir", "mktemp", "rm", "sed", "touch", "tr"]:
+        tool = shutil.which(name, path="/usr/bin:/bin")
+        assert tool is not None
+        (tools / name).symlink_to(tool)
+    if installed:
+        (tools / "autoconf").write_text("#!/bin/sh\n", encoding="utf-8")
+        (tools / "autoconf").chmod(0o755)
+
+    result = _install(workdir, uv="/requirements_all.txt", PATH=f"{system_path.split(':', maxsplit=1)[0]}:{tools}")
+
+    assert result.returncode == 1
+    assert ("autoconf is not installed" in result.stdout + result.stderr) is not installed
 
 
 @pytest.mark.unit
@@ -768,45 +791,150 @@ def test_install_falls_back_to_the_pinned_fixtures_on_the_same_or_a_newer_releas
     assert f"homeassistant=={version}" in (workdir / "uv.calls").read_text(encoding="utf-8")
 
 
-@pytest.mark.unit
-def test_a_venv_root_linked_into_an_environment_that_is_gone_is_dropped(workdir: Path) -> None:
-    """A checkout bootstrapped in the dev container leaves that link behind, and `mkdir -p` cannot get past it."""
-    root = _root(workdir)
-    root.parent.mkdir(parents=True)
-    root.symlink_to("/home/vscode/ha-venv")
-
-    result = _bash(workdir, 'ha_envs_drop_dead_root; mkdir -p "$(ha_venv_preferred_path)"')
-
-    assert result.returncode == 0, result.stderr
-    assert root.is_dir() and not root.is_symlink()
-    assert "/home/vscode/ha-venv" in result.stdout
+def _host_root(workdir: Path) -> Path:
+    return workdir / ".local" / "ha-venv-host"
 
 
 @pytest.mark.unit
-def test_a_venv_root_whose_target_exists_is_left_alone(workdir: Path) -> None:
-    """In the dev container that link is the intended result, so only a target that is gone makes it wrong."""
-    target = workdir / "elsewhere" / "ha-venv"
-    target.mkdir(parents=True)
-    root = _root(workdir)
-    root.parent.mkdir(parents=True)
-    root.symlink_to(target)
-
-    result = _bash(workdir, "ha_envs_drop_dead_root")
+def test_a_local_checkout_keeps_its_environments_where_the_dev_container_does_not_look(workdir: Path) -> None:
+    """The dev container points .local/ha-venv at its volume, so the host's root must sit under another name."""
+    result = _bash(workdir, "ha_envs_link_host_root")
 
     assert result.returncode == 0, result.stderr
-    assert root.is_symlink() and root.readlink() == target
+    assert _root(workdir).readlink() == Path("ha-venv-host")
+    assert _host_root(workdir).is_dir()
 
 
 @pytest.mark.unit
-def test_a_venv_root_that_is_a_directory_is_left_alone(workdir: Path) -> None:
-    """The ordinary case: the root holds the environments, and dropping it would delete every one of them."""
-    root = _root(workdir)
-    (root / "versions" / "2026.11.2").mkdir(parents=True)
+def test_the_link_back_from_the_dev_container_is_repointed_without_a_rebuild(workdir: Path) -> None:
+    """Switching back moves nothing: the host's root was never touched, only the link pointed at the volume."""
+    assert _bash(workdir, "ha_envs_link_host_root; ha_envs_refresh minimum; ha_envs_use minimum").returncode == 0
+    _root(workdir).unlink()
+    _root(workdir).symlink_to("/home/vscode/ha-venv")
 
-    result = _bash(workdir, "ha_envs_drop_dead_root")
+    result = _bash(workdir, "resolve_venv_path")
 
     assert result.returncode == 0, result.stderr
-    assert (root / "versions" / "2026.11.2").is_dir()
+    assert _root(workdir).readlink() == Path("ha-venv-host")
+    assert (_host_root(workdir) / "versions" / "2026.11.2" / "installs").read_text(encoding="utf-8") == "2026.11.2\n"
+
+
+@pytest.mark.unit
+def test_script_ha_env_finds_the_host_root_first_thing_back_from_the_dev_container(workdir: Path) -> None:
+    """script/ha-env never resolves the venv itself; it goes straight to the slots behind the preferred path."""
+    assert _bash(workdir, "ha_envs_link_host_root; ha_envs_refresh minimum").returncode == 0
+    _root(workdir).unlink()
+    _root(workdir).symlink_to("/home/vscode/ha-venv")
+
+    result = _bash(workdir, "ha_envs_version_of minimum")
+
+    assert result.returncode == 0, result.stderr
+    assert result.stdout == "2026.11.2\n"
+
+
+@pytest.mark.unit
+def test_a_root_an_older_bootstrap_kept_at_the_link_is_taken_over(workdir: Path) -> None:
+    """Moved once, not rebuilt: the venvs inside name .local/ha-venv, which leads to them again through the link."""
+    (_root(workdir) / "versions" / "2026.11.2").mkdir(parents=True)
+
+    result = _bash(workdir, "ha_envs_link_host_root")
+
+    assert result.returncode == 0, result.stderr
+    assert _root(workdir).is_symlink()
+    assert (_root(workdir) / "versions" / "2026.11.2").is_dir()
+
+
+@pytest.mark.unit
+def test_a_root_the_dev_container_set_aside_is_taken_back(workdir: Path) -> None:
+    """The container moved an older host root aside; the host's next bootstrap needs no hand to move it back."""
+    (workdir / ".local" / "ha-venv.host-20261213-120000" / "versions" / "2026.11.2").mkdir(parents=True)
+    _root(workdir).symlink_to("/home/vscode/ha-venv")
+
+    result = _bash(workdir, "ha_envs_link_host_root")
+
+    assert result.returncode == 0, result.stderr
+    assert list((workdir / ".local").glob("ha-venv.host-*")) == []
+    assert (_host_root(workdir) / "versions" / "2026.11.2").is_dir()
+
+
+@pytest.mark.unit
+def test_a_root_at_the_link_beside_an_existing_host_root_is_set_aside(workdir: Path) -> None:
+    """Two roots for one checkout: .local/ha-venv-host wins, the other is kept under a free name."""
+    (_host_root(workdir) / "versions" / "2026.11.2").mkdir(parents=True)
+    (_root(workdir) / "versions" / "2026.12.0").mkdir(parents=True)
+
+    result = _bash(workdir, "ha_envs_link_host_root")
+
+    assert result.returncode == 0, result.stderr
+    assert (_root(workdir) / "versions" / "2026.11.2").is_dir()
+    [aside] = (workdir / ".local").glob("ha-venv.host-*")
+    assert (aside / "versions" / "2026.12.0").is_dir()
+
+
+@pytest.mark.unit
+def test_a_directory_at_the_link_that_is_no_root_stays_on_the_host(workdir: Path) -> None:
+    """Someone put it there on purpose; bootstrap warns and leaves the link out."""
+    (_root(workdir) / "notes.txt").parent.mkdir(parents=True)
+    (_root(workdir) / "notes.txt").write_text("mine\n", encoding="utf-8")
+
+    result = _bash(workdir, "ha_envs_link_host_root")
+
+    assert result.returncode == 0, result.stderr
+    assert (_root(workdir) / "notes.txt").is_file()
+    assert "Skipping" in result.stdout + result.stderr
+
+
+@pytest.mark.unit
+def test_a_host_venv_root_in_the_workspace_is_moved_aside_in_the_container(workdir: Path) -> None:
+    """A host-first checkout keeps its environments, but the container no longer runs the host's interpreter."""
+    link = workdir / ".local" / "ha-venv"
+    (link / "versions" / "2026.11.2").mkdir(parents=True)
+
+    result = _bash(workdir, "ha_envs_set_aside_host_root .local/ha-venv")
+
+    assert result.returncode == 0, result.stderr
+    assert not link.exists()
+    [aside] = (workdir / ".local").glob("ha-venv.host-*")
+    assert (aside / "versions" / "2026.11.2").is_dir()
+    assert aside.name in result.stdout
+
+
+@pytest.mark.unit
+def test_a_second_host_venv_root_in_the_same_second_is_not_moved_into_the_first(workdir: Path) -> None:
+    """Moving onto a name already taken would nest the second root inside the first."""
+    script = "for n in 1 2 3; do mkdir -p .local/ha-venv/versions/$n; ha_envs_set_aside_host_root .local/ha-venv; done"
+
+    result = _bash(workdir, script)
+
+    assert result.returncode == 0, result.stderr
+    asides = sorted((workdir / ".local").glob("ha-venv.host-*"))
+    assert [sorted(p.name for p in (aside / "versions").iterdir()) for aside in asides] == [["1"], ["2"], ["3"]]
+
+
+@pytest.mark.unit
+def test_an_empty_directory_in_place_of_the_link_is_removed(workdir: Path) -> None:
+    """Nothing in it to keep, so the link can take its place without a warning."""
+    link = workdir / ".local" / "ha-venv"
+    link.mkdir(parents=True)
+
+    result = _bash(workdir, "ha_envs_set_aside_host_root .local/ha-venv")
+
+    assert result.returncode == 0, result.stderr
+    assert not link.exists()
+    assert list((workdir / ".local").glob("ha-venv.host-*")) == []
+
+
+@pytest.mark.unit
+def test_a_directory_that_is_no_venv_root_is_left_where_it_is(workdir: Path) -> None:
+    """Someone put it there on purpose; bootstrap only warns and skips the link."""
+    link = workdir / ".local" / "ha-venv"
+    link.mkdir(parents=True)
+    (link / "notes.txt").write_text("mine\n", encoding="utf-8")
+
+    result = _bash(workdir, "ha_envs_set_aside_host_root .local/ha-venv")
+
+    assert result.returncode == 0, result.stderr
+    assert (link / "notes.txt").is_file()
 
 
 def _require_minimum(workdir: Path, slot: str, installed: str, minimum: str) -> subprocess.CompletedProcess[str]:

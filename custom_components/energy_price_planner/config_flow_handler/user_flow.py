@@ -39,8 +39,8 @@ from custom_components.energy_price_planner.const import (
     get_default_currency_for_home,
     get_default_options,
 )
+from custom_components.energy_price_planner.logic.subscription import PHASE_ENDED, PHASE_PENDING, get_subscription_phase
 from custom_components.energy_price_planner.time_travel import SUBENTRY_TYPE_TIME_TRAVEL
-from custom_components.energy_price_planner.utils.subscription import PHASE_ENDED, PHASE_PENDING, get_subscription_phase
 from custom_components.energy_price_planner.utils.translations import get_translation
 from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlow
 from homeassistant.const import CONF_ACCESS_TOKEN

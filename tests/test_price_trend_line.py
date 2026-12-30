@@ -1,4 +1,4 @@
-"""Tests for the price trend line and its confirmed timeline (utils/trend.py, trend calculator)."""
+"""Tests for the price trend line and its confirmed timeline (logic/trend.py, trend calculator)."""
 
 from datetime import datetime, timedelta
 import math
@@ -7,14 +7,14 @@ from types import SimpleNamespace
 import pytest
 
 from custom_components.energy_price_planner.coordinator.time_service import TibberPricesTimeService
-from custom_components.energy_price_planner.sensor.calculators.trend import TibberPricesTrendCalculator
-from custom_components.energy_price_planner.utils.trend import (
+from custom_components.energy_price_planner.logic.trend import (
     TREND_DIRECTION_GROUPS,
     TrendSegment,
     build_trend_segments,
     calculate_trend_line_change,
     trend_for_group,
 )
+from custom_components.energy_price_planner.sensor.calculators.trend import TibberPricesTrendCalculator
 from homeassistant.util import dt as dt_util
 
 # ---------------------------------------------------------------------------
@@ -138,7 +138,7 @@ def _calculator(now: datetime, prices: list[float]) -> TibberPricesTrendCalculat
         for i, price in enumerate(prices)
     ]
     coordinator = SimpleNamespace(
-        data={"priceInfo": intervals, "referenceTime": now, "currency": "EUR"},
+        data={"priceInfo": intervals, "currency": "EUR"},
         time=TibberPricesTimeService(reference_time=now),
         config_entry=SimpleNamespace(options={"currency_display_mode": "base"}),
         hass=None,

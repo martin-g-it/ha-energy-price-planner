@@ -6,17 +6,15 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from custom_components.energy_price_planner.coordinator.period_handlers.core import calculate_periods
-from custom_components.energy_price_planner.coordinator.period_handlers.period_building import build_periods
-from custom_components.energy_price_planner.coordinator.period_handlers.period_statistics import (
+from custom_components.energy_price_planner.coordinator.time_service import TibberPricesTimeService
+from custom_components.energy_price_planner.logic.period_handlers.core import calculate_periods
+from custom_components.energy_price_planner.logic.period_handlers.period_building import build_periods
+from custom_components.energy_price_planner.logic.period_handlers.period_statistics import (
     _add_interval_flag_counts,
     _strip_geo_from_edges,
 )
-from custom_components.energy_price_planner.coordinator.period_handlers.relaxation import (
-    calculate_periods_with_relaxation,
-)
-from custom_components.energy_price_planner.coordinator.period_handlers.types import TibberPricesPeriodConfig
-from custom_components.energy_price_planner.coordinator.time_service import TibberPricesTimeService
+from custom_components.energy_price_planner.logic.period_handlers.relaxation import calculate_periods_with_relaxation
+from custom_components.energy_price_planner.logic.period_handlers.types import TibberPricesPeriodConfig
 
 TZ = ZoneInfo("Europe/Berlin")
 BASE = datetime(2025, 4, 25, tzinfo=TZ)
@@ -107,7 +105,7 @@ def test_single_evening_peak_stays_one_period(prices_2026_12_06: list[dict]) -> 
 def test_midnight_boundary_artifact_is_not_bridged(prev_day_avg: float, expected: int) -> None:
     """An overnight interval rejected against the previous day stays a hard break, not a flex gap."""
     day1, day2 = date(2025, 4, 25), date(2025, 4, 26)
-    night = [60.0, 60.0, 60.0, 60.0, 53.0, 60.0, 60.0, 60.0]
+    night = [55.0, 55.0, 55.0, 55.0, 53.0, 55.0, 55.0, 55.0]
     intervals = [
         {"startsAt": datetime(2025, 4, 26, 1, tzinfo=TZ) + timedelta(minutes=15 * i), "total": price}
         for i, price in enumerate(night)

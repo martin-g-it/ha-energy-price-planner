@@ -2,11 +2,15 @@
 
 This guide showcases the different chart configurations available through the `tibber_prices.get_apexcharts_yaml` action.
 
-:::caution ApexCharts Card is no longer maintained
-ApexCharts Card has been [archived](https://github.com/RomRider/apexcharts-card) since December 2026 and gets no more fixes, so we no longer recommend starting with it. For new dashboards, use the integration's own **[Chart Card](dashboard-cards.md#chart-card)**. The generator stays as a starting point for existing setups.
+:::info ApexCharts Card or the integration's own Chart Card
+For new dashboards we recommend the integration's own **[Chart Card](dashboard-cards.md#chart-card)**: nothing to install, and it is developed together with the integration. [ApexCharts Card](https://github.com/RomRider/apexcharts-card) is maintained again, and the integration keeps supplying its data through `get_chartdata`. The generator on this page stays a basic starting point: we don't develop it further ourselves, but contributions with better configurations are welcome.
 :::
 
-> **Quick Start for existing ApexCharts setups:** Call the action with your desired parameters, copy the generated YAML, and paste it into your Lovelace dashboard!
+:::caution ApexCharts Card 3.0.0 or later
+Versions 2.5.0 and 2.5.1 of ApexCharts Card draw empty charts with the data of this integration. Update the card to 3.0.0 or later in the Marketplace.
+:::
+
+> **Quick Start:** Call the action with your desired parameters, copy the generated YAML, and paste it into your Lovelace dashboard!
 
 > **Using another card or integration?** See **[Third-Party Cards & Integrations](chart-third-party.md)**.
 
@@ -24,16 +28,19 @@ Every example below contains `entry_id: YOUR_CONFIG_ENTRY_ID`. This value identi
 
 ## Overview
 
-The integration generates four chart modes. Think of them as **zoom levels**: instead of zooming in by hand, pick the view that fits the question you have.
+The integration generates four chart modes. Think of them as **zoom levels**: instead of zooming in by hand, pick the view that fits the question you have. All of them need ApexCharts Card alone.
 
-| Mode | `day` value | Shows | Best for | Dependencies |
-|------|-------------|-------|----------|--------------|
-| **Outlook** | `rolling_window_autozoom` | 2 hours back + everything ahead | Default view: what's coming? | ApexCharts + Config Template Card |
-| **Today** | `today` | Today, 00:00–23:59 | Reviewing the whole day | ApexCharts Card |
-| **Tomorrow** | `tomorrow` | Tomorrow, 00:00–23:59 | Planning tomorrow (once prices are published) | ApexCharts Card |
-| **2 days** | `rolling_window` (or omit `day`) | 48 hours | The big picture | ApexCharts + Config Template Card |
+| Mode | `day` value | Shows | Best for |
+|------|-------------|-------|----------|
+| **Outlook** | `rolling_window_autozoom` | 2 hours back + everything ahead | Default view: what's coming? |
+| **Today** | `today` | Today, 00:00–23:59 | Reviewing the whole day |
+| **Tomorrow** | `tomorrow` | Tomorrow, 00:00–23:59 | Planning tomorrow (once prices are published) |
+| **2 days** | `rolling_window` (or omit `day`) | 48 hours | The big picture |
+| **Switchable** | `switchable` | All four in one card, with buttons | One card instead of four |
 
-Add `resolution: hourly` to any mode for one value per clock hour (:00–:59) instead of 15-minute intervals.
+Add `resolution: hourly` to any mode for one value per clock hour (:00–:59) instead of 15-minute intervals, or `resolution: switchable` for 15 min and 60 min buttons in the card. With `day: switchable`, the buttons switch the period, so the resolution stays fixed.
+
+Every chart shows the current price with the lowest, average and highest price of the period in its header, a dashed line at the average, and a tooltip with the price, its level and the best or peak price period it falls in.
 
 All examples use `level_type: level`, so the chart colors match the price level sensors (VERY_CHEAP … VERY_EXPENSIVE). The action's default is `rating_level`; see **[Level type options](#comparison-level-type-options)** below.
 
@@ -43,14 +50,12 @@ All examples use `level_type: level`, so the chart colors match the price level 
 
 **When to use:** As your default chart. It hides the past and stays focused on what's coming.
 
-**Dependencies:** ApexCharts Card + Config Template Card
-
 **Generate:**
 <details>
 <summary>Show YAML: Outlook (auto-zoom)</summary>
 
 ```yaml
-service: tibber_prices.get_apexcharts_yaml
+action: tibber_prices.get_apexcharts_yaml
 data:
     entry_id: YOUR_CONFIG_ENTRY_ID
     day: rolling_window_autozoom
@@ -85,14 +90,12 @@ data:
 
 **When to use:** Looking at the whole day at once, including the hours already behind you.
 
-**Dependencies:** ApexCharts Card only
-
 **Generate:**
 <details>
 <summary>Show YAML: Today</summary>
 
 ```yaml
-service: tibber_prices.get_apexcharts_yaml
+action: tibber_prices.get_apexcharts_yaml
 data:
     entry_id: YOUR_CONFIG_ENTRY_ID
     day: today
@@ -112,7 +115,6 @@ data:
 - ✅ Static 24-hour view (00:00–23:59)
 - ✅ Best price periods as shaded bands
 - ✅ Peak price periods available via the legend (hidden until you click **▲ Peak Price Period**)
-- ✅ Works with ApexCharts Card alone
 
 ---
 
@@ -120,14 +122,12 @@ data:
 
 **When to use:** Planning tomorrow. Tibber usually publishes tomorrow's prices in the early afternoon; before that, this chart is empty.
 
-**Dependencies:** ApexCharts Card only
-
 **Generate:**
 <details>
 <summary>Show YAML: Tomorrow</summary>
 
 ```yaml
-service: tibber_prices.get_apexcharts_yaml
+action: tibber_prices.get_apexcharts_yaml
 data:
     entry_id: YOUR_CONFIG_ENTRY_ID
     day: tomorrow
@@ -153,14 +153,12 @@ Wrap the card in a `visibility` condition on the **Tomorrow's Data Available** b
 
 **When to use:** The big picture across two days.
 
-**Dependencies:** ApexCharts Card + Config Template Card
-
 **Generate:**
 <details>
 <summary>Show YAML: 2 days</summary>
 
 ```yaml
-service: tibber_prices.get_apexcharts_yaml
+action: tibber_prices.get_apexcharts_yaml
 data:
     entry_id: YOUR_CONFIG_ENTRY_ID
     day: rolling_window
@@ -181,6 +179,31 @@ data:
 - ✅ Switches automatically when tomorrow's prices arrive (usually early afternoon)
 - ✅ Peak price periods available via the legend (hidden by default)
 - ✅ **Dynamic Y-axis scaling** via the `chart_metadata` sensor
+
+---
+
+### 5. Switchable
+
+**When to use:** One chart on the dashboard that does all of the above. Buttons in the card switch between Outlook, Today, Tomorrow and 2 days; Tomorrow is passed over while its prices aren't in.
+
+**Generate:**
+<details>
+<summary>Show YAML: Switchable</summary>
+
+```yaml
+action: tibber_prices.get_apexcharts_yaml
+data:
+    entry_id: YOUR_CONFIG_ENTRY_ID
+    day: switchable
+    level_type: level
+    highlight_best_price: true
+    highlight_peak_price: true
+```
+
+</details>
+
+![Switchable: one chart with buttons for Outlook, Today, Tomorrow and 2 days](/img/charts/switchable.jpg#gh-light-mode-only)
+![Switchable: one chart with buttons for Outlook, Today, Tomorrow and 2 days](/img/charts/switchable-dark.jpg#gh-dark-mode-only)
 
 ---
 
@@ -208,14 +231,14 @@ The integration's own **rating relative to the trailing 24-hour average**, using
 
 **Best for:** A simpler three-color view tuned to your own thresholds.
 
-![The same 48 hours colored by rating level (3 series)](/img/charts/rolling-window.jpg#gh-light-mode-only)
-![The same 48 hours colored by rating level (3 series)](/img/charts/rolling-window-dark.jpg#gh-dark-mode-only)
+![The same 48 hours colored by rating level (3 series)](/img/charts/rating-level.jpg#gh-light-mode-only)
+![The same 48 hours colored by rating level (3 series)](/img/charts/rating-level-dark.jpg#gh-dark-mode-only)
 
 ---
 
 ## Dynamic Y-Axis Scaling
 
-The **Outlook** and **2 days** modes automatically use the `chart_metadata` sensor for optimal scaling:
+The **Outlook**, **2 days** and **Switchable** modes automatically use the `chart_metadata` sensor for optimal scaling:
 
 **Without chart_metadata sensor (disabled):**
 <details>
@@ -248,14 +271,9 @@ The **Outlook** and **2 days** modes automatically use the `chart_metadata` sens
 
 </details>
 
-**Requirements:**
+The `sensor.<home_name>_chart_metadata` is enabled by default. While it's disabled, the chart scales the axis itself; once you enable it, the chart uses it without generating the YAML again.
 
-- ✅ The `sensor.<home_name>_chart_metadata` must be **enabled** (it's enabled by default!)
-- ✅ That's it! The generated YAML automatically uses the sensor for dynamic scaling
-
-**Important:** Do NOT disable the `chart_metadata` sensor if you want optimal Y-axis scaling in the **Outlook** and **2 days** modes!
-
-**Note:** Fixed day views (`today`, `tomorrow`) use ApexCharts' built-in auto-scaling and don't require the metadata sensor.
+Fixed day views (`today`, `tomorrow`) use ApexCharts' built-in auto-scaling and don't need the metadata sensor.
 
 ---
 
@@ -284,7 +302,7 @@ Price
 
 **Features:**
 - Automatic detection based on your configuration (see [Period Calculation Guide](period-calculation.md))
-- Tooltip shows "Best Price Period" label
+- The tooltip names the period under the price
 - Only appears when periods are configured and detected
 - Can be disabled with `highlight_best_price: false`
 
@@ -313,20 +331,7 @@ The examples above enable it for **Today**, **Tomorrow** and **2 days**. For **O
 
 </details>
 
-### Required for Outlook and 2 days
-
-- **[Config Template Card](https://github.com/iantrich/config-template-card)**: Enables dynamic configuration
-<details>
-<summary>Show shell command: Config Template Card</summary>
-
-  ```bash
-  # Install from the Marketplace
-  Settings → Marketplace → Search "Config Template Card" → Download
-  ```
-
-</details>
-
-**Note:** **Today** and **Tomorrow** work with ApexCharts Card alone.
+Every mode works with ApexCharts Card alone.
 
 ---
 
@@ -334,19 +339,16 @@ The examples above enable it for **Today**, **Tomorrow** and **2 days**. For **O
 
 ### Customizing Colors
 
-Edit the `colors` array in the generated YAML:
+Each price level is a series with its own `color` in the generated YAML; change it there:
 
 <details>
-<summary>Show YAML: Custom Color Palette</summary>
+<summary>Show YAML: Custom Color of a Level</summary>
 
 ```yaml
-apex_config:
-    colors:
-        - "#2ecc71"  # VERY_CHEAP (rating_level: LOW)
-        - "#27ae60"  # CHEAP
-        - "#f1c40f"  # NORMAL
-        - "#e67e22"  # EXPENSIVE
-        - "#e74c3c"  # VERY_EXPENSIVE (rating_level: HIGH)
+series:
+    - id: very_cheap
+      color: "#2ecc71"
+      # ... the rest as generated
 ```
 
 </details>

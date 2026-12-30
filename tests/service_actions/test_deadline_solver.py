@@ -5,7 +5,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from custom_components.energy_price_planner.service_actions.charging.deadline_solver import (
+from custom_components.energy_price_planner.logic.charging.deadline_solver import (
     build_deadline_schedule,
     get_deadline_events,
     resolve_deadline,

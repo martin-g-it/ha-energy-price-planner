@@ -15,11 +15,11 @@ from unittest.mock import Mock
 
 import pytest
 
-from custom_components.energy_price_planner.coordinator.period_handlers import (
+from custom_components.energy_price_planner.coordinator.time_service import TibberPricesTimeService
+from custom_components.energy_price_planner.logic.period_handlers import (
     TibberPricesPeriodConfig,
     calculate_periods_with_relaxation,
 )
-from custom_components.energy_price_planner.coordinator.time_service import TibberPricesTimeService
 from homeassistant.util import dt as dt_util
 
 

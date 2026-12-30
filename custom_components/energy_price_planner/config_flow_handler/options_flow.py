@@ -15,6 +15,7 @@ from custom_components.energy_price_planner.config_flow_handler.entity_check imp
 from custom_components.energy_price_planner.config_flow_handler.schemas import (
     ConfigOverrides,
     get_best_price_schema,
+    get_blueprints_schema,
     get_chart_data_export_schema,
     get_display_settings_schema,
     get_options_init_schema,
@@ -85,6 +86,7 @@ from custom_components.energy_price_planner.const import (
     get_display_unit_string,
 )
 from custom_components.energy_price_planner.time_travel import entry_log
+from custom_components.energy_price_planner.utils.blueprints import async_apply_selection, async_load_selection
 from custom_components.energy_price_planner.utils.currency import get_entry_currency
 from custom_components.energy_price_planner.utils.translations import async_load_translations, get_translation
 from homeassistant.config_entries import ConfigFlowResult, OptionsFlow
@@ -436,6 +438,7 @@ class TibberPricesOptionsFlowHandler(OptionsFlow):
                 "peak_price",
                 "price_trend",
                 "chart_data_export",
+                "blueprints",
                 "reset_to_defaults",
                 "finish",
             ],
@@ -459,6 +462,17 @@ class TibberPricesOptionsFlowHandler(OptionsFlow):
                 "area": str(source.get("area", "")),
                 "price_type": str(source.get("price_type", "")),
             },
+        )
+
+    async def async_step_blueprints(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Select which appliance blueprints the integration installs."""
+        if user_input is not None:
+            await async_apply_selection(self.hass, user_input.get("blueprints", []))
+            return await self.async_step_init()
+
+        return self.async_show_form(
+            step_id="blueprints",
+            data_schema=get_blueprints_schema(await async_load_selection(self.hass)),
         )
 
     async def async_step_reset_to_defaults(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -866,7 +880,7 @@ class TibberPricesOptionsFlowHandler(OptionsFlow):
         # Show info-only form with status-dependent description
         return self.async_show_form(
             step_id="chart_data_export",
-            data_schema=get_chart_data_export_schema(self.config_entry.options),
+            data_schema=get_chart_data_export_schema(),
             description_placeholders={
                 "sensor_status_info": await self._get_chart_export_status_info(is_enabled=is_enabled),
             },

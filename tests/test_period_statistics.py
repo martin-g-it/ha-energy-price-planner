@@ -4,10 +4,8 @@ from datetime import datetime
 
 import pytest
 
-from custom_components.energy_price_planner.coordinator.period_handlers.period_statistics import (
-    build_period_summary_dict,
-)
-from custom_components.energy_price_planner.coordinator.period_handlers.types import (
+from custom_components.energy_price_planner.logic.period_handlers.period_statistics import build_period_summary_dict
+from custom_components.energy_price_planner.logic.period_handlers.types import (
     TibberPricesPeriodData,
     TibberPricesPeriodStatistics,
 )

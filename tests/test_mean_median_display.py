@@ -15,8 +15,8 @@ from unittest.mock import Mock
 import pytest
 
 from custom_components.energy_price_planner.const import CONF_AVERAGE_SENSOR_DISPLAY, DEFAULT_AVERAGE_SENSOR_DISPLAY
+from custom_components.energy_price_planner.logic.stats import calculate_mean, calculate_median
 from custom_components.energy_price_planner.sensor.attributes.helpers import add_alternate_average_attribute
-from custom_components.energy_price_planner.utils.average import calculate_mean, calculate_median
 
 
 @pytest.fixture

@@ -1,9 +1,9 @@
 ---
 name: "Tibber Periods"
 description: "Best and peak price period calculation: flex, min_distance, relaxation, outlier smoothing, day boundaries"
-applyTo: "custom_components/tibber_prices/coordinator/period_handlers/**, custom_components/tibber_prices/coordinator/periods.py"
+applyTo: "custom_components/tibber_prices/logic/period_handlers/**, custom_components/tibber_prices/coordinator/periods.py"
 paths:
-  - "custom_components/tibber_prices/coordinator/period_handlers/**"
+  - "custom_components/tibber_prices/logic/period_handlers/**"
   - "custom_components/tibber_prices/coordinator/periods.py"
 ---
 
@@ -52,9 +52,19 @@ period calculation. The design and every filter in detail: [`PERIODS.md`](../../
   period grows into the next, and overlapping periods count twice towards `min_periods`.
 - **Judge each interval against its own day's reference (`ref_date = date_key`), not the period's start day.** A
   period across midnight would otherwise lend one day's threshold to the other.
-  Source: docs/development/decisions/20261123-period-day-boundaries.md
-- **Read time from the `time` service passed in, never `dt_util.now()`.** A time-travel view runs this code on a
-  shifted clock, and real time would pick the wrong day.
+  Source: docs/development/decisions/20261219-period-overnight-extreme.md
+- **The overnight check against the previous day (before 06:00) does not apply on a day whose night comes within
+  `OVERNIGHT_EXTREME_REACH` of the day's reference price, and a tomorrow-early peak holding tomorrow's maximum is never
+  dropped as superseded.** Applied there, they remove the day's own cheapest or most expensive hours whenever the day
+  is dearer or cheaper than the one before.
+  Source: docs/development/decisions/20261219-period-overnight-extreme.md
+- **Count a period towards `min_periods` only on the day it starts (`group_periods_by_start_day()`).** Counted on every
+  day it touches, one period ending at 00:00 satisfies the next day, which then stops relaxing before it has a period of
+  its own.
+- **Read time and zone from the `time` service passed in, never `dt_util.now()`, `utcnow()`, `as_local()`,
+  `start_of_local_day()` or `get_default_time_zone()`.** A time-travel view runs this code on a shifted clock, and
+  Home Assistant's zone is UTC in Docker; either picks the wrong day. Pure conversions such as `dt_util.as_utc()` are
+  fine. `script/architecture-check` enforces it (`script/hooks/period_handlers_clock.py`).
 - **A setting that changes the result goes into `_compute_periods_hash()` in `periods.py`.** The calculator returns
   the cached periods while the hash matches, so a missing input keeps the old periods on screen.
 - **Indent period log lines with the `INDENT_L0` … `INDENT_L5` constants, one level per nesting step.** The debug
