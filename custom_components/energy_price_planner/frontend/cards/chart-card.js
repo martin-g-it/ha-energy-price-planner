@@ -1650,6 +1650,11 @@ export class TibberPricesChartCard extends TibberPricesCardBase {
     return [];
   }
 
+  // The prices the axis is fitted to: the card's own and those of added curves
+  _scaleOf(own, extra) {
+    return own.concat(extra);
+  }
+
   /** The curve of the view in the plot's size; the cursor goes on top (see _drawCursor) */
   _draw() {
     const root = this.shadowRoot;
@@ -1706,7 +1711,7 @@ export class TibberPricesChartCard extends TibberPricesCardBase {
       }
     }
     // Added curves on the price axis (the fork's compare line) widen the scale too
-    scaleValues = scaleValues.concat(this._extraScaleValues(scaleFrom, to));
+    scaleValues = this._scaleOf(scaleValues, this._extraScaleValues(scaleFrom, to));
     const min = Math.min(...scaleValues);
     const max = Math.max(...scaleValues);
     // The top row holds the day names, and the switches at its right end (taller then)

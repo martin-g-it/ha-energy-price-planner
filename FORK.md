@@ -32,7 +32,9 @@ come from upstream unchanged. Only the **price source** is different:
   "Nord Pool" (applied by `tools/fork/rebrand.sh`).
 - `frontend/cards/compare-chart.js` - chart card option `compare_device_id`: a second, dashed
   price line (e.g. feed-in next to consumption); the header shows ↓ own price and ↑ compared
-  price for the slot under the cursor, or now. `chart-card.js` got two small hooks for it.
+  price for the slot under the cursor, or now. Buttons *Import* / *Export* show or hide each
+  line (`series_toggle: false` leaves them out). `chart-card.js` got small hooks for it
+  (`_extraScaleValues`, `_scaleOf`, `y` for `_extraParts`).
 - `tests/test_fork_nordpool_source.py` - tests for the above.
 
 ## Versions

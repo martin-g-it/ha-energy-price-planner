@@ -22,7 +22,8 @@ price periods, forecasts, trends, scheduling actions, blueprints and dashboard c
 - **Consumption and feed-in** - add the integration twice. With net metering (*salderen*) ending
   in the Netherlands on 1 January 2027, the feed-in price matters as much as the price you pay.
 - **Compare both in one chart** - the chart card draws a second (dashed) curve with
-  `compare_device_id` and shows ↓ buy and ↑ feed-in price for the moment you point at.
+  `compare_device_id` and shows ↓ buy and ↑ feed-in price for the moment you point at. Two
+  buttons (*Import* / *Export*) show or hide each line; the price axis fits the lines shown.
 
 ## Installation
 
@@ -53,6 +54,9 @@ device_id: <consumption device>
 compare_device_id: <feed-in device>
 views: [outlook, today, tomorrow, two_days]
 ```
+
+The *Import* and *Export* buttons at the top right show or hide each line (one always stays);
+the choice is remembered per browser. `series_toggle: false` leaves the buttons out.
 
 ## Documentation
 
