@@ -33,6 +33,7 @@ const SERIES_STRINGS = {
 // high, the average line with its number, and the cursor's marks on it
 const SERIES_STYLE = `
   .series-toggles { flex: none; display: flex; gap: 6px; }
+  .readout:has(> .to-now[hidden]) .value-line { margin-right: calc(-1 * var(--series-room, 0px)); }
   .series-toggle { box-sizing: border-box; gap: 6px; font-family: inherit; cursor: pointer; color: var(--toggle-text);
                    border: 1px solid var(--toggle-edge); background: var(--toggle-fill); }
   .series-toggle.import { --toggle-text: var(--primary-text-color);
@@ -82,7 +83,18 @@ export class EnergyPricePlannerCompareChartCard extends TibberPricesChartCard {
 
   _render() {
     super._render();
-    if (this._els && this._els.series) this._renderSeries();
+    if (!this._els || !this._els.series) return;
+    this._renderSeries();
+    const room = this._els.series.hidden ? "0px" : `${this._els.series.offsetWidth + 8}px`;
+    if (this._data && room !== this._els.readout.style.getPropertyValue("--series-room")) this._draw();
+  }
+
+  // The buttons take room beside the time only: the line with the price and its chips reaches
+  // under them (see SERIES_STYLE), so the chips keep their text
+  _draw() {
+    const group = this._els && this._els.series;
+    if (group) this._els.readout.style.setProperty("--series-room", group.hidden ? "0px" : `${group.offsetWidth + 8}px`);
+    super._draw();
   }
 
   // The buttons only with a compared line to switch, and not turned off
@@ -106,6 +118,7 @@ export class EnergyPricePlannerCompareChartCard extends TibberPricesChartCard {
     storeValue(this._seriesKey, this._series.import && this._series.export ? "both" : this._series.import ? "import" : "export");
     this._renderSeries();
     if (this._data) this._draw();
+    else this._els.readout.style.removeProperty("--series-room");
   }
 
   _renderSeries() {
